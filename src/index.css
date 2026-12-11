@@ -1,0 +1,98 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-brand: var(--brand);
+  --color-brand-dark: var(--brand-dark);
+  --color-brand-soft: var(--brand-soft);
+  --color-ink: var(--ink);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-ad: var(--ad);
+  --color-ad-soft: var(--ad-soft);
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+/* Default Dark Black Theme */
+:root {
+  --bg: #050507;
+  --surface: #0c0e13;
+  --surface-2: #141720;
+  --text: #f8fafc;
+  --muted: #8b95a7;
+  --line: rgba(255, 255, 255, 0.08);
+  --brand: #ff4d30;
+  --brand-dark: #e03a1f;
+  --brand-soft: rgba(255, 77, 48, 0.14);
+  --ink: #030305;
+  --accent: #10b981;
+  --accent-soft: rgba(16, 185, 129, 0.14);
+  --ad: #fbbf24;
+  --ad-soft: rgba(251, 191, 36, 0.14);
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --surface-2: #f0f2f5;
+  --text: #0f172a;
+  --muted: #5b6474;
+  --line: #e4e7ec;
+  --brand: #e5482d;
+  --brand-dark: #c43a22;
+  --brand-soft: #fdeeea;
+  --ink: #0b0d12;
+  --accent: #0e7c66;
+  --accent-soft: #e5f4f0;
+  --ad: #8a6d00;
+  --ad-soft: #fff6d6;
+  color-scheme: light;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 76px;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--bg);
+  color: var(--text);
+}
+
+/* Custom range slider styling */
+input[type="range"].c1-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  outline: none;
+}
+input[type="range"].c1-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--brand);
+  cursor: pointer;
+  border: 2px solid #fff;
+  box-shadow: 0 0 12px rgba(255, 77, 48, 0.45);
+}
+input[type="range"].c1-range::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--brand);
+  cursor: pointer;
+  border: 2px solid #fff;
+  box-shadow: 0 0 12px rgba(255, 77, 48, 0.45);
+}
