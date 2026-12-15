@@ -120,8 +120,8 @@ export default function NewLaunchesPage() {
                 <CarVisual
                   model={active}
                   useCutout
+                  priority
                   imgClassName="max-h-full w-auto object-contain drop-shadow-[0_24px_32px_rgba(0,0,0,0.65)]"
-                  fallbackClassName="w-4/5 max-w-[360px] h-auto"
                 />
               </div>
             </div>

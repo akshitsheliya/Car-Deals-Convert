@@ -4,6 +4,7 @@ import { MapPin, Clock, CheckCircle2, ExternalLink, Car } from 'lucide-react';
 import { findDealer, getDealerStock, getOpenState, getDealerPhotos } from '../data/dealers';
 import { useApp } from '../context/AppContext';
 import BrandLogo from '../components/BrandLogo';
+import SmoothImage from '../components/SmoothImage';
 import { ModelCard } from '../components/ModelCard';
 
 export default function DealerDetailPage() {
@@ -51,7 +52,13 @@ export default function DealerDetailPage() {
       <div className="bg-surface border border-line rounded-3xl overflow-hidden">
         {photos.length > 0 && (
           <div className="h-56 sm:h-72 relative bg-surface-2 overflow-hidden">
-            <img src={photos[0].src} alt={photos[0].place} className="w-full h-full object-cover" />
+            <SmoothImage
+              src={photos[0].src}
+              alt={photos[0].place}
+              priority
+              wrapperClassName="w-full h-full"
+              className="w-full h-full object-cover"
+            />
             <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
             <span className="absolute bottom-3 right-4 text-[11px] text-white/80">
               Representative showroom · {photos[0].artist} ({photos[0].license})

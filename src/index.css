@@ -26,9 +26,9 @@
   --text: #f8fafc;
   --muted: #8b95a7;
   --line: rgba(255, 255, 255, 0.08);
-  --brand: #ff4d30;
-  --brand-dark: #e03a1f;
-  --brand-soft: rgba(255, 77, 48, 0.14);
+  --brand: #800020;
+  --brand-dark: #610018;
+  --brand-soft: rgba(128, 0, 32, 0.22);
   --ink: #030305;
   --accent: #10b981;
   --accent-soft: rgba(16, 185, 129, 0.14);
@@ -44,9 +44,9 @@
   --text: #0f172a;
   --muted: #5b6474;
   --line: #e4e7ec;
-  --brand: #e5482d;
-  --brand-dark: #c43a22;
-  --brand-soft: #fdeeea;
+  --brand: #800020;
+  --brand-dark: #610018;
+  --brand-soft: #f9e6ea;
   --ink: #0b0d12;
   --accent: #0e7c66;
   --accent-soft: #e5f4f0;
@@ -85,7 +85,7 @@ input[type="range"].c1-range::-webkit-slider-thumb {
   background: var(--brand);
   cursor: pointer;
   border: 2px solid #fff;
-  box-shadow: 0 0 12px rgba(255, 77, 48, 0.45);
+  box-shadow: 0 0 12px rgba(128, 0, 32, 0.5);
 }
 input[type="range"].c1-range::-moz-range-thumb {
   width: 18px;
@@ -94,5 +94,5 @@ input[type="range"].c1-range::-moz-range-thumb {
   background: var(--brand);
   cursor: pointer;
   border: 2px solid #fff;
-  box-shadow: 0 0 12px rgba(255, 77, 48, 0.45);
+  box-shadow: 0 0 12px rgba(128, 0, 32, 0.5);
 }

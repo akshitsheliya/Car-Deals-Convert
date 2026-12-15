@@ -11,6 +11,7 @@ import { getRoster, getOpenState } from '../data/dealers';
 import { useApp } from '../context/AppContext';
 import { ModelCard } from '../components/ModelCard';
 import CarVisual from '../components/CarVisual';
+import SmoothImage from '../components/SmoothImage';
 import BrandLogo from '../components/BrandLogo';
 import { price, inr } from '../utils/format';
 
@@ -115,10 +116,12 @@ export default function HomePage() {
       {/* FULL-SCREEN AD BANNER */}
       <section className="relative bg-ink text-white overflow-hidden border-b border-line" aria-label="Featured advertisements">
         <div className="relative h-[440px] sm:h-[500px] lg:h-[560px] max-w-[1440px] mx-auto">
-          <img
+          <SmoothImage
             src={activeBanner.src}
             alt={activeBanner.alt}
-            className="w-full h-full object-cover opacity-85 transition-opacity duration-500"
+            priority
+            wrapperClassName="w-full h-full"
+            className="w-full h-full object-cover opacity-85"
           />
           <div className="absolute inset-0 bg-gradient-to-r from-[#050507] via-[#050507]/65 to-transparent" />
           <div className="absolute inset-0 bg-gradient-to-t from-[#050507] via-transparent to-[#050507]/30" />
@@ -144,7 +147,7 @@ export default function HomePage() {
               )}
               <Link
                 to={activeBanner.href}
-                className="px-6 py-3 rounded-xl bg-brand hover:bg-brand-dark text-white font-bold text-sm transition shadow-[0_0_24px_rgba(255,77,48,0.35)]"
+                className="px-6 py-3 rounded-xl bg-brand hover:bg-brand-dark text-white font-bold text-sm transition shadow-[0_0_24px_rgba(128,0,32,0.5)]"
               >
                 {activeBanner.cta}
               </Link>

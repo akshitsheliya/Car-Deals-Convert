@@ -31,7 +31,7 @@ export default function VariantDetailPage() {
 
       <div className="bg-surface border border-line rounded-3xl p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
         <div className="lg:col-span-5 h-60 rounded-2xl bg-surface-2 overflow-hidden flex items-center justify-center">
-          <CarVisual model={model} imgClassName="w-full h-full object-cover" />
+          <CarVisual model={model} priority imgClassName="w-full h-full object-cover" />
         </div>
 
         <div className="lg:col-span-7 space-y-4">

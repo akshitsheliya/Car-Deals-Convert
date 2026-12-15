@@ -11,6 +11,7 @@ import { useApp, MAX_COMPARE } from '../context/AppContext';
 import { price, priceRange, lakh, inr, onRoadPrice, onRoadPct } from '../utils/format';
 import { specGroups, analyseModel, getSampleReviews } from '../utils/specs';
 import CarVisual from '../components/CarVisual';
+import SmoothImage from '../components/SmoothImage';
 import BrandLogo from '../components/BrandLogo';
 
 export default function ModelDetailPage() {
@@ -113,9 +114,11 @@ export default function ModelDetailPage() {
           >
             {galleryItems.length > 0 ? (
               <>
-                <img
+                <SmoothImage
                   src={galleryItems[galleryIdx]?.src}
                   alt={galleryItems[galleryIdx]?.part || model.full}
+                  priority
+                  wrapperClassName="w-full h-full"
                   className="w-full h-full object-cover"
                 />
                 {galleryItems.length > 1 && (
