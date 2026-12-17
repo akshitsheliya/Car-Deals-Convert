@@ -5,6 +5,7 @@ import Header from './components/Header';
 import Footer from './components/Footer';
 import CompareTray from './components/CompareTray';
 import { CityModal, LeadModal, Toast } from './components/Modals';
+import ImageViewerModal from './components/ImageViewerModal';
 
 import HomePage from './pages/HomePage';
 import NewCarsPage from './pages/NewCarsPage';
@@ -69,6 +70,7 @@ export default function App() {
           <CompareTray />
           <CityModal />
           <LeadModal />
+          <ImageViewerModal />
           <Toast />
         </div>
       </AppProvider>

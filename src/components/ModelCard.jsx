@@ -1,12 +1,13 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Heart, Star, Shield, Fuel, Zap, Gauge, Droplets, MapPin, Cog, Armchair } from 'lucide-react';
+import { Heart, Star, Shield, Fuel, Zap, Gauge, Droplets, MapPin, Cog, Armchair, Maximize2 } from 'lucide-react';
+import { CAR_PHOTOS, CAR_GALLERY, BODY_FALLBACK_PHOTOS } from '../data/media';
 import { useApp } from '../context/AppContext';
 import { price, priceRange } from '../utils/format';
 import CarVisual from './CarVisual';
 
 export function ModelCard({ model }) {
-  const { favs, toggleFav, compare, toggleCompare, openLead } = useApp();
+  const { favs, toggleFav, compare, toggleCompare, openLead, openImageViewer } = useApp();
   const base = model.variants[0];
   const isFav = favs.has(model.id);
   const isCmp = compare.includes(base.id);
@@ -48,6 +49,25 @@ export function ModelCard({ model }) {
         />
         <div className="absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-surface to-transparent pointer-events-none" />
       </Link>
+
+      <button
+        type="button"
+        onClick={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const gallery = CAR_GALLERY[model.id];
+          const photo = CAR_PHOTOS[model.id];
+          const fallback = BODY_FALLBACK_PHOTOS[model.body] || BODY_FALLBACK_PHOTOS.suv;
+          const items = gallery?.length
+            ? gallery
+            : [{ src: photo?.src || fallback.src, part: model.full, cat: 'Exterior' }];
+          openImageViewer(items, 0, model.full);
+        }}
+        aria-label={`View full image of ${model.name}`}
+        className="absolute bottom-[calc(100%-10.75rem)] right-3 z-10 w-7 h-7 rounded-lg flex items-center justify-center bg-black/60 text-white/80 border border-white/15 hover:text-white opacity-0 group-hover:opacity-100 transition backdrop-blur-md cursor-pointer"
+      >
+        <Maximize2 className="w-3.5 h-3.5" />
+      </button>
 
       <button
         type="button"

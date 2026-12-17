@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { MapPin, Clock, CheckCircle2, ExternalLink, Car } from 'lucide-react';
+import { MapPin, Clock, CheckCircle2, ExternalLink, Car, Maximize2 } from 'lucide-react';
 import { findDealer, getDealerStock, getOpenState, getDealerPhotos } from '../data/dealers';
 import { useApp } from '../context/AppContext';
 import BrandLogo from '../components/BrandLogo';
@@ -9,7 +9,7 @@ import { ModelCard } from '../components/ModelCard';
 
 export default function DealerDetailPage() {
   const [searchParams] = useSearchParams();
-  const { openLead } = useApp();
+  const { openLead, openImageViewer } = useApp();
 
   const dealer = useMemo(
     () =>
@@ -51,15 +51,27 @@ export default function DealerDetailPage() {
       {/* Showroom Hero */}
       <div className="bg-surface border border-line rounded-3xl overflow-hidden">
         {photos.length > 0 && (
-          <div className="h-56 sm:h-72 relative bg-surface-2 overflow-hidden">
+          <div
+            className="h-56 sm:h-72 relative bg-surface-2 overflow-hidden cursor-pointer group"
+            onClick={() =>
+              openImageViewer(
+                photos.map((p) => ({ src: p.src, part: p.place, cat: 'Showroom', credit: `${p.artist} (${p.license})` })),
+                0,
+                dealer.name
+              )
+            }
+          >
             <SmoothImage
               src={photos[0].src}
               alt={photos[0].place}
               priority
               wrapperClassName="w-full h-full"
-              className="w-full h-full object-cover"
+              className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent pointer-events-none" />
+            <span className="absolute top-3 right-4 px-2.5 py-1 rounded-lg bg-black/60 border border-white/15 text-white text-[11px] font-semibold inline-flex items-center gap-1.5 backdrop-blur-md">
+              <Maximize2 className="w-3.5 h-3.5" /> View full image
+            </span>
             <span className="absolute bottom-3 right-4 text-[11px] text-white/80">
               Representative showroom · {photos[0].artist} ({photos[0].license})
             </span>

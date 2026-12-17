@@ -38,6 +38,7 @@ export function AppProvider({ children }) {
   const [toastMsg, setToastMsg] = useState(null);
   const [cityModalOpen, setCityModalOpen] = useState(false);
   const [leadModal, setLeadModal] = useState(null); // { title: string, subtitle?: string } | null
+  const [imageViewer, setImageViewer] = useState(null); // { images: [{ src, part?, cat?, credit? }], index: number, title?: string } | null
 
   const showToast = useCallback((msg) => {
     setToastMsg({ text: msg, id: Date.now() });
@@ -117,6 +118,15 @@ export function AppProvider({ children }) {
     setLeadModal({ title, subtitle });
   }, []);
 
+  const openImageViewer = useCallback((images, index = 0, title = '') => {
+    if (!images || !images.length) return;
+    setImageViewer({ images, index, title });
+  }, []);
+
+  const closeImageViewer = useCallback(() => {
+    setImageViewer(null);
+  }, []);
+
   const toggleTheme = useCallback(() => {
     setThemeState((prev) => (prev === 'light' ? 'dark' : 'light'));
   }, []);
@@ -140,6 +150,9 @@ export function AppProvider({ children }) {
         leadModal,
         setLeadModal,
         openLead,
+        imageViewer,
+        openImageViewer,
+        closeImageViewer,
       }}
     >
       {children}

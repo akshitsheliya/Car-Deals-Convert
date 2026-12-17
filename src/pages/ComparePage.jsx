@@ -1,15 +1,16 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Plus, X, Check, Minus, RefreshCw } from 'lucide-react';
+import { Plus, X, Check, Minus, RefreshCw, Search, Trophy, Shield, Gauge, Fuel, MapPin } from 'lucide-react';
 import { BRANDS, MODELS, getModel, getVariant } from '../data/cars';
+import { CAR_PHOTOS, BODY_FALLBACK_PHOTOS } from '../data/media';
 import { useApp, MAX_COMPARE } from '../context/AppContext';
-import { specGroups } from '../utils/specs';
-import { price } from '../utils/format';
+import { specGroups, analyseModel } from '../utils/specs';
+import { price, lakh, onRoadPrice } from '../utils/format';
 import CarVisual from '../components/CarVisual';
 
 export default function ComparePage() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const { compare, setCompare, openLead } = useApp();
+  const { city, setCityModalOpen, compare, setCompare, openImageViewer } = useApp();
 
   const initialIds = useMemo(() => {
     const fromQs = (searchParams.get('v') || '')
@@ -32,9 +33,33 @@ export default function ComparePage() {
   }, [ids]);
 
   const variants = useMemo(() => ids.map(getVariant).filter(Boolean), [ids]);
-  const allGroups = useMemo(() => variants.map((v) => specGroups(v)), [variants]);
+  const allGroups = useMemo(() => {
+    return variants.map((v) => {
+      const groups = specGroups(v);
+      const orp = onRoadPrice(v.price, v.model.isEV);
+      const overview = groups[0];
+      if (overview) {
+        overview.rows = [
+          overview.rows[0],
+          { label: `On-road price (${city})`, text: `₹ ${lakh(orp)} Lakh`, num: orp, better: 'low' },
+          ...overview.rows.slice(1),
+        ];
+      }
+      return groups;
+    });
+  }, [variants, city]);
 
   const groupKeys = allGroups[0] || [];
+
+  // Quick verdict highlights across compared cars
+  const verdict = useMemo(() => {
+    if (variants.length < 2) return null;
+    const cheapest = [...variants].sort((a, b) => a.price - b.price)[0];
+    const powerful = [...variants].sort((a, b) => b.engine.bhp - a.engine.bhp)[0];
+    const efficient = [...variants].sort((a, b) => (b.mileage || 0) - (a.mileage || 0))[0];
+    const safest = [...variants].sort((a, b) => (b.model.ncap || 0) - (a.model.ncap || 0))[0];
+    return { cheapest, powerful, efficient, safest };
+  }, [variants]);
 
   const removeCar = (idx) => {
     if (ids.length <= 1) return;
@@ -43,41 +68,108 @@ export default function ComparePage() {
 
   return (
     <div className="max-w-[1240px] mx-auto px-4 py-8">
-      <div className="mb-6">
-        <div className="text-xs text-muted mb-2 flex items-center gap-1.5">
-          <Link to="/" className="hover:text-brand">Home</Link>
-          <span>›</span>
-          <b className="text-text">Compare cars</b>
-        </div>
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-text">
-          {variants.length > 0 ? (
-            variants.map((v, i) => (
-              <React.Fragment key={v.id}>
-                {i > 0 && <span className="text-muted font-normal mx-2 text-lg">vs</span>}
-                <span>
-                  {v.model.name} {v.name}
-                </span>
-              </React.Fragment>
-            ))
-          ) : (
-            'Compare cars'
-          )}
-        </h1>
-        <div className="flex flex-wrap items-center gap-4 mt-2 text-xs text-muted">
-          <span>
-            {variants.length >= 2
-              ? 'Side-by-side comparison of price, specs and features.'
-              : 'Add at least one more car to start comparing.'}
-          </span>
-          <span className="inline-flex items-center gap-3">
-            <span className="inline-flex items-center gap-1">
-              <i className="w-2.5 h-2.5 rounded-xs bg-amber-500/25 border border-amber-500/50 inline-block" /> Different
+      <div className="mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <div className="text-xs text-muted mb-2 flex items-center gap-1.5">
+            <Link to="/" className="hover:text-brand">Home</Link>
+            <span>›</span>
+            <b className="text-text">Compare cars</b>
+          </div>
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-text">
+            {variants.length > 0 ? (
+              variants.map((v, i) => (
+                <React.Fragment key={v.id}>
+                  {i > 0 && <span className="text-muted font-normal mx-2 text-lg">vs</span>}
+                  <span>
+                    {v.model.name} {v.name}
+                  </span>
+                </React.Fragment>
+              ))
+            ) : (
+              'Compare cars'
+            )}
+          </h1>
+          <div className="flex flex-wrap items-center gap-4 mt-2 text-xs text-muted">
+            <span>
+              {variants.length >= 2
+                ? `Comparing price (on-road in ${city}), specs and features side by side.`
+                : 'Add at least one more car to start comparing.'}
             </span>
-            <span className="inline-flex items-center gap-1">
-              <i className="w-2.5 h-2.5 rounded-xs bg-accent/25 border border-accent/50 inline-block" /> Best value
+            <span className="inline-flex items-center gap-3">
+              <span className="inline-flex items-center gap-1">
+                <i className="w-2.5 h-2.5 rounded-xs bg-amber-500/25 border border-amber-500/50 inline-block" /> Different
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <i className="w-2.5 h-2.5 rounded-xs bg-accent/25 border border-accent/50 inline-block" /> Best value
+              </span>
             </span>
-          </span>
+          </div>
         </div>
+
+        <button
+          type="button"
+          onClick={() => setCityModalOpen(true)}
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-line bg-surface text-xs font-semibold hover:bg-surface-2 cursor-pointer self-start"
+        >
+          <MapPin className="w-3.5 h-3.5 text-brand" /> On-road prices: {city}
+        </button>
+      </div>
+
+      {/* Quick Verdict Summary */}
+      {verdict && (
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
+          <div className="bg-surface border border-line rounded-2xl p-4">
+            <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-accent">
+              <Trophy className="w-3.5 h-3.5" /> Most affordable
+            </span>
+            <div className="text-sm font-extrabold text-text mt-1 truncate">
+              {verdict.cheapest.model.name} {verdict.cheapest.name}
+            </div>
+            <div className="text-xs text-muted mt-0.5">{price(verdict.cheapest.price)} ex-showroom</div>
+          </div>
+          <div className="bg-surface border border-line rounded-2xl p-4">
+            <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-brand">
+              <Gauge className="w-3.5 h-3.5" /> Most powerful
+            </span>
+            <div className="text-sm font-extrabold text-text mt-1 truncate">
+              {verdict.powerful.model.name} {verdict.powerful.name}
+            </div>
+            <div className="text-xs text-muted mt-0.5">{verdict.powerful.engine.bhp} bhp · {verdict.powerful.engine.nm} Nm</div>
+          </div>
+          <div className="bg-surface border border-line rounded-2xl p-4">
+            <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-amber-400">
+              <Fuel className="w-3.5 h-3.5" /> Best efficiency
+            </span>
+            <div className="text-sm font-extrabold text-text mt-1 truncate">
+              {verdict.efficient.model.name} {verdict.efficient.name}
+            </div>
+            <div className="text-xs text-muted mt-0.5">{verdict.efficient.mileageText}</div>
+          </div>
+          <div className="bg-surface border border-line rounded-2xl p-4">
+            <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-accent">
+              <Shield className="w-3.5 h-3.5" /> Top safety
+            </span>
+            <div className="text-sm font-extrabold text-text mt-1 truncate">
+              {verdict.safest.model.name} {verdict.safest.name}
+            </div>
+            <div className="text-xs text-muted mt-0.5">
+              {verdict.safest.model.ncap ? `${verdict.safest.model.ncap}-star NCAP` : 'Not tested'}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Section quick-jump pills */}
+      <div className="flex flex-wrap gap-1.5 mb-4">
+        {groupKeys.map((g) => (
+          <a
+            key={g.key}
+            href={`#cmp-${g.key}`}
+            className="px-3 py-1.5 rounded-xl bg-surface border border-line text-xs font-semibold text-muted hover:text-text hover:border-white/25 transition"
+          >
+            {g.title}
+          </a>
+        ))}
       </div>
 
       {/* Mobile toggles */}
@@ -109,7 +201,7 @@ export default function ComparePage() {
           <thead>
             <tr className="border-b border-line align-top">
               <th className="w-52 p-4 text-left bg-surface-2/40 align-bottom">
-                <div className="space-y-2 text-xs font-medium text-text">
+                <div className="space-y-2.5 text-xs font-medium text-text">
                   <label className="flex items-center gap-2 cursor-pointer">
                     <input
                       type="checkbox"
@@ -131,55 +223,80 @@ export default function ComparePage() {
                 </div>
               </th>
 
-              {variants.map((v, i) => (
-                <th key={v.id} className="p-4 text-left border-l border-line relative min-w-[200px]">
-                  {variants.length > 1 && (
-                    <button
-                      type="button"
-                      onClick={() => removeCar(i)}
-                      aria-label={`Remove ${v.model.name} ${v.name}`}
-                      className="absolute top-2.5 right-2.5 w-6 h-6 rounded-full bg-surface-2 hover:bg-line flex items-center justify-center text-muted hover:text-text cursor-pointer"
+              {variants.map((v, i) => {
+                const orp = onRoadPrice(v.price, v.model.isEV);
+                const score10 = analyseModel(v.model).expert10;
+                const photo = CAR_PHOTOS[v.model.id] || BODY_FALLBACK_PHOTOS[v.model.body] || BODY_FALLBACK_PHOTOS.suv;
+                return (
+                  <th key={v.id} className="p-4 text-left border-l border-line relative min-w-[215px]">
+                    {variants.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={() => removeCar(i)}
+                        aria-label={`Remove ${v.model.name} ${v.name}`}
+                        className="absolute top-2.5 right-2.5 z-10 w-6 h-6 rounded-full bg-black/60 hover:bg-brand text-white flex items-center justify-center cursor-pointer"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                    <div
+                      onClick={() =>
+                        openImageViewer(
+                          [{ src: photo.src, part: `${v.model.full} ${v.name}`, cat: 'Exterior' }],
+                          0,
+                          v.model.full
+                        )
+                      }
+                      className="block h-32 rounded-xl bg-surface-2 overflow-hidden flex items-center justify-center mb-3 cursor-pointer group"
                     >
-                      <X className="w-3.5 h-3.5" />
-                    </button>
-                  )}
-                  <Link
-                    to={`/model/${v.model.id}`}
-                    className="block h-28 rounded-xl bg-surface-2 overflow-hidden flex items-center justify-center mb-3"
-                  >
-                    <CarVisual model={v.model} imgClassName="w-full h-full object-cover" />
-                  </Link>
-                  <div className="text-[11px] font-semibold text-muted uppercase">{v.model.brandName}</div>
-                  <Link to={`/model/${v.model.id}`} className="text-sm font-extrabold text-text hover:text-brand block">
-                    {v.model.name}
-                  </Link>
-                  <div className="text-xs font-medium text-muted mb-2">{v.name}</div>
-                  <div className="text-base font-extrabold text-brand mb-3">{price(v.price)}</div>
-                  <div className="flex gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => setPickerIdx(i)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-line hover:bg-surface-2 text-[11px] font-semibold text-text cursor-pointer"
-                    >
-                      <RefreshCw className="w-3 h-3" /> Change
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => openLead(`${v.model.full} ${v.name}`)}
-                      className="flex-1 px-2.5 py-1.5 rounded-lg bg-brand hover:bg-brand-dark text-white text-[11px] font-semibold cursor-pointer"
-                    >
-                      Get price
-                    </button>
-                  </div>
-                </th>
-              ))}
+                      <CarVisual
+                        model={v.model}
+                        imgClassName="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      />
+                    </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-bold text-muted uppercase tracking-wider">{v.model.brandName}</span>
+                      <span className="px-2 py-0.5 rounded-md bg-accent-soft text-accent text-[10px] font-bold">
+                        {score10}/10
+                      </span>
+                    </div>
+                    <Link to={`/model/${v.model.id}`} className="text-sm font-extrabold text-text hover:text-brand block mt-0.5">
+                      {v.model.name}
+                    </Link>
+                    <div className="text-xs font-medium text-muted mb-2">{v.name}</div>
+
+                    {/* Direct On-Road Price when location is selected (no Get price button) */}
+                    <div className="p-2.5 rounded-xl bg-surface-2/70 border border-line mb-3">
+                      <div className="text-[10px] uppercase tracking-wider text-muted">On-road in {city}</div>
+                      <div className="text-base font-extrabold text-brand">₹ {lakh(orp)} Lakh</div>
+                      <div className="text-[11px] text-muted">Ex-showroom {price(v.price)}</div>
+                    </div>
+
+                    <div className="flex gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setPickerIdx(i)}
+                        className="flex-1 inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg border border-line hover:bg-surface-2 text-[11px] font-semibold text-text cursor-pointer"
+                      >
+                        <RefreshCw className="w-3 h-3" /> Change
+                      </button>
+                      <Link
+                        to={`/emi?v=${v.id}`}
+                        className="px-2.5 py-1.5 rounded-lg bg-surface-2 hover:bg-line text-[11px] font-semibold text-text"
+                      >
+                        EMI
+                      </Link>
+                    </div>
+                  </th>
+                );
+              })}
 
               {variants.length < MAX_COMPARE && (
-                <th className="p-4 border-l border-line align-middle text-center min-w-[160px]">
+                <th className="p-4 border-l border-line align-middle text-center min-w-[170px]">
                   <button
                     type="button"
                     onClick={() => setPickerIdx(-1)}
-                    className="w-full h-44 rounded-2xl border-2 border-dashed border-line hover:border-brand flex flex-col items-center justify-center gap-2 text-muted hover:text-brand transition cursor-pointer"
+                    className="w-full h-48 rounded-2xl border-2 border-dashed border-line hover:border-brand flex flex-col items-center justify-center gap-2 text-muted hover:text-brand transition cursor-pointer"
                   >
                     <Plus className="w-6 h-6" />
                     <span className="text-xs font-bold">Add a car</span>
@@ -191,7 +308,6 @@ export default function ComparePage() {
 
           <tbody>
             {groupKeys.map((g, gi) => {
-              // Gather union of row labels in this group
               const labels = [];
               allGroups.forEach((gs) => {
                 gs[gi]?.rows.forEach((r) => {
@@ -206,7 +322,6 @@ export default function ComparePage() {
                   const allSame = texts.every((t) => t === texts[0]);
                   if (onlyDiff && allSame && variants.length > 1) return null;
 
-                  // Best value calculation
                   let bestVal = null;
                   const nums = cells.map((c) => c.num).filter((n) => typeof n === 'number' && !Number.isNaN(n));
                   const better = cells.find((c) => c.better)?.better;
@@ -222,8 +337,11 @@ export default function ComparePage() {
 
               return (
                 <React.Fragment key={g.key}>
-                  <tr className="bg-surface-2/70 border-y border-line">
-                    <th colSpan={variants.length + (variants.length < MAX_COMPARE ? 2 : 1)} className="px-4 py-2.5 text-left text-xs font-extrabold uppercase tracking-wider text-text">
+                  <tr id={`cmp-${g.key}`} className="bg-surface-2/70 border-y border-line scroll-mt-24">
+                    <th
+                      colSpan={variants.length + (variants.length < MAX_COMPARE ? 2 : 1)}
+                      className="px-4 py-2.5 text-left text-xs font-extrabold uppercase tracking-wider text-text"
+                    >
                       {g.title}
                     </th>
                   </tr>
@@ -291,15 +409,24 @@ function CarPickerModal({ currentId, existingIds, onClose, onSelect }) {
   const activeBrands = useMemo(() => BRANDS.filter((b) => MODELS.some((m) => m.brand === b.slug)), []);
   const currentVar = currentId ? getVariant(currentId) : null;
 
+  const [search, setSearch] = useState('');
   const [brand, setBrand] = useState(currentVar ? currentVar.model.brand : activeBrands[0].slug);
-  const modelsForBrand = useMemo(() => MODELS.filter((m) => m.brand === brand), [brand]);
-  const [modelId, setModelId] = useState(currentVar ? currentVar.model.id : modelsForBrand[0]?.id || '');
-  const selectedModel = useMemo(() => getModel(modelId) || modelsForBrand[0], [modelId, modelsForBrand]);
+  const modelsForView = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (q) return MODELS.filter((m) => m.full.toLowerCase().includes(q));
+    return MODELS.filter((m) => m.brand === brand);
+  }, [brand, search]);
+
+  const [modelId, setModelId] = useState(currentVar ? currentVar.model.id : modelsForView[0]?.id || '');
+  const selectedModel = useMemo(() => getModel(modelId) || modelsForView[0], [modelId, modelsForView]);
   const [variantId, setVariantId] = useState(
-    currentVar ? currentVar.id : selectedModel?.variants.find((v) => !existingIds.includes(v.id))?.id || selectedModel?.variants[0]?.id || ''
+    currentVar
+      ? currentVar.id
+      : selectedModel?.variants.find((v) => !existingIds.includes(v.id))?.id || selectedModel?.variants[0]?.id || ''
   );
 
-  const handleBrandChange = (bSlug) => {
+  const handleBrandSelect = (bSlug) => {
+    setSearch('');
     setBrand(bSlug);
     const ms = MODELS.filter((m) => m.brand === bSlug);
     const firstM = ms[0];
@@ -308,81 +435,161 @@ function CarPickerModal({ currentId, existingIds, onClose, onSelect }) {
     setVariantId(firstV?.id || '');
   };
 
-  const handleModelChange = (mId) => {
-    setModelId(mId);
-    const m = getModel(mId);
-    const firstV = m?.variants.find((v) => !existingIds.includes(v.id)) || m?.variants[0];
+  const handleModelSelect = (m) => {
+    setModelId(m.id);
+    const firstV = m.variants.find((v) => !existingIds.includes(v.id)) || m.variants[0];
     setVariantId(firstV?.id || '');
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4" onClick={onClose}>
-      <div className="bg-surface border border-line rounded-2xl w-full max-w-md p-6 shadow-2xl relative" onClick={(e) => e.stopPropagation()}>
-        <button
-          type="button"
-          onClick={onClose}
-          className="absolute top-4 right-4 p-2 rounded-full hover:bg-surface-2 text-muted cursor-pointer"
-        >
-          <X className="w-5 h-5" />
-        </button>
-
-        <h3 className="text-lg font-bold text-text">{currentId ? 'Change car' : 'Add a car to compare'}</h3>
-        <p className="text-xs text-muted mt-1">Choose a brand, model and variant.</p>
-
-        <div className="mt-4 space-y-3.5">
+    <div
+      className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4"
+      onClick={onClose}
+    >
+      <div
+        className="bg-surface border border-line rounded-3xl w-full max-w-2xl max-h-[88vh] flex flex-col shadow-2xl overflow-hidden"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Header */}
+        <div className="p-5 border-b border-line flex items-center justify-between gap-4">
           <div>
-            <label className="block text-xs font-semibold text-text mb-1">Brand</label>
-            <select
-              value={brand}
-              onChange={(e) => handleBrandChange(e.target.value)}
-              className="w-full px-3 py-2.5 rounded-xl bg-surface-2 border border-line text-sm text-text"
-            >
+            <h3 className="text-lg font-extrabold text-text">
+              {currentId ? 'Change car in comparison' : 'Add a car to compare'}
+            </h3>
+            <p className="text-xs text-muted mt-0.5">Search any car or pick a brand, model and variant.</p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close"
+            className="w-8 h-8 rounded-full hover:bg-surface-2 text-muted hover:text-text flex items-center justify-center cursor-pointer"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        {/* Search + Brands */}
+        <div className="p-4 border-b border-line space-y-3 bg-surface-2/30">
+          <div className="relative">
+            <Search className="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search car or brand (e.g. Creta, Nexon, Dzire)..."
+              className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-surface border border-line text-sm text-text focus:outline-none focus:border-brand"
+            />
+          </div>
+
+          {!search.trim() && (
+            <div className="flex gap-1.5 overflow-x-auto pb-1">
               {activeBrands.map((b) => (
-                <option key={b.slug} value={b.slug}>
+                <button
+                  key={b.slug}
+                  type="button"
+                  onClick={() => handleBrandSelect(b.slug)}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap border transition cursor-pointer ${
+                    brand === b.slug
+                      ? 'bg-brand text-white border-brand'
+                      : 'bg-surface border-line text-muted hover:text-text'
+                  }`}
+                >
                   {b.name}
-                </option>
+                </button>
               ))}
-            </select>
-          </div>
+            </div>
+          )}
+        </div>
 
+        {/* Body: Models + Variants */}
+        <div className="flex-1 overflow-y-auto p-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {/* Model list */}
           <div>
-            <label className="block text-xs font-semibold text-text mb-1">Model</label>
-            <select
-              value={selectedModel?.id || ''}
-              onChange={(e) => handleModelChange(e.target.value)}
-              className="w-full px-3 py-2.5 rounded-xl bg-surface-2 border border-line text-sm text-text"
-            >
-              {modelsForBrand.map((m) => (
-                <option key={m.id} value={m.id}>
-                  {m.name}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-text mb-1">Variant</label>
-            <select
-              value={variantId}
-              onChange={(e) => setVariantId(e.target.value)}
-              className="w-full px-3 py-2.5 rounded-xl bg-surface-2 border border-line text-sm text-text"
-            >
-              {selectedModel?.variants.map((v) => {
-                const used = existingIds.includes(v.id);
+            <div className="text-[11px] font-bold uppercase tracking-wider text-muted mb-2">
+              Models ({modelsForView.length})
+            </div>
+            <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
+              {modelsForView.map((m) => {
+                const active = selectedModel?.id === m.id;
                 return (
-                  <option key={v.id} value={v.id} disabled={used}>
-                    {v.name} · {price(v.price)} {used ? '(already added)' : ''}
-                  </option>
+                  <button
+                    key={m.id}
+                    type="button"
+                    onClick={() => handleModelSelect(m)}
+                    className={`w-full flex items-center gap-3 p-2.5 rounded-xl border text-left transition cursor-pointer ${
+                      active
+                        ? 'bg-brand-soft border-brand'
+                        : 'bg-surface-2/40 border-line hover:border-white/25'
+                    }`}
+                  >
+                    <div className="w-16 h-11 rounded-lg overflow-hidden bg-surface-2 shrink-0">
+                      <CarVisual model={m} imgClassName="w-full h-full object-cover" />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="text-xs font-bold text-text truncate">{m.full}</div>
+                      <div className="text-[11px] text-muted">{price(m.min)} onwards</div>
+                    </div>
+                  </button>
                 );
               })}
-            </select>
+              {!modelsForView.length && <p className="text-xs text-muted py-4">No matching models.</p>}
+            </div>
           </div>
 
+          {/* Variant list */}
+          <div>
+            <div className="text-[11px] font-bold uppercase tracking-wider text-muted mb-2">
+              Variants {selectedModel ? `· ${selectedModel.name}` : ''}
+            </div>
+            <div className="space-y-1.5 max-h-72 overflow-y-auto pr-1">
+              {selectedModel?.variants.map((v) => {
+                const used = existingIds.includes(v.id);
+                const active = variantId === v.id;
+                return (
+                  <button
+                    key={v.id}
+                    type="button"
+                    disabled={used}
+                    onClick={() => setVariantId(v.id)}
+                    className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl border text-left transition cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed ${
+                      active
+                        ? 'bg-brand-soft border-brand'
+                        : 'bg-surface-2/40 border-line hover:border-white/25'
+                    }`}
+                  >
+                    <div className="min-w-0">
+                      <div className="text-xs font-bold text-text truncate">{v.name}</div>
+                      <div className="text-[11px] text-muted">
+                        {v.fuel} · {v.transName}
+                      </div>
+                    </div>
+                    <div className="text-right shrink-0">
+                      <div className="text-xs font-extrabold text-brand">{price(v.price)}</div>
+                      {used && <div className="text-[10px] text-muted">Added</div>}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+
+        {/* Footer */}
+        <div className="p-4 border-t border-line bg-surface-2/40 flex items-center justify-between gap-4">
+          <div className="text-xs text-muted truncate">
+            {selectedModel && variantId ? (
+              <>
+                Selected: <b className="text-text">{selectedModel.full} · {getVariant(variantId)?.name}</b>
+              </>
+            ) : (
+              'Select a variant to continue'
+            )}
+          </div>
           <button
             type="button"
             disabled={!variantId || existingIds.includes(variantId)}
             onClick={() => onSelect(variantId)}
-            className="w-full py-2.5 rounded-xl bg-brand hover:bg-brand-dark disabled:opacity-50 text-white text-sm font-semibold cursor-pointer"
+            className="px-5 py-2.5 rounded-xl bg-brand hover:bg-brand-dark disabled:opacity-50 text-white text-xs font-bold transition cursor-pointer shrink-0"
           >
             {currentId ? 'Update comparison' : 'Add to comparison'}
           </button>

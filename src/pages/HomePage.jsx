@@ -47,7 +47,7 @@ const NEWS = [
 ];
 
 export default function HomePage() {
-  const { city, openLead, setCityModalOpen } = useApp();
+  const { city, openLead, setCityModalOpen, openImageViewer } = useApp();
   const navigate = useNavigate();
 
   // Banner carousel state
@@ -115,21 +115,33 @@ export default function HomePage() {
     <div>
       {/* FULL-SCREEN AD BANNER */}
       <section className="relative bg-ink text-white overflow-hidden border-b border-line" aria-label="Featured advertisements">
-        <div className="relative h-[440px] sm:h-[500px] lg:h-[560px] max-w-[1440px] mx-auto">
+        <div
+          className="relative h-[440px] sm:h-[500px] lg:h-[560px] max-w-[1440px] mx-auto cursor-pointer group"
+          onClick={() =>
+            openImageViewer(
+              HOME_BANNERS.map((b) => ({ src: b.src, part: `${b.advertiser} — ${b.title}`, cat: 'Featured' })),
+              slideIdx,
+              activeBanner.title
+            )
+          }
+        >
           <SmoothImage
             src={activeBanner.src}
             alt={activeBanner.alt}
             priority
             wrapperClassName="w-full h-full"
-            className="w-full h-full object-cover opacity-85"
+            className="w-full h-full object-cover opacity-85 transition-transform duration-700 group-hover:scale-[1.02]"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#050507] via-[#050507]/65 to-transparent" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#050507] via-transparent to-[#050507]/30" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#050507] via-[#050507]/65 to-transparent pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#050507] via-transparent to-[#050507]/30 pointer-events-none" />
           <span className="absolute top-5 right-5 px-3 py-1 rounded-full bg-black/60 border border-white/15 backdrop-blur-md text-[10px] font-bold uppercase tracking-widest text-white/80">
-            Sponsored
+            Sponsored · Click to view full image
           </span>
 
-          <div className="absolute inset-x-0 bottom-20 sm:bottom-24 max-w-[1240px] mx-auto px-4">
+          <div
+            className="absolute inset-x-0 bottom-20 sm:bottom-24 max-w-[1240px] mx-auto px-4"
+            onClick={(e) => e.stopPropagation()}
+          >
             <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-brand mb-2.5">
               <span className="w-2 h-2 rounded-full bg-brand animate-pulse" />
               {activeBanner.advertiser}
@@ -155,7 +167,10 @@ export default function HomePage() {
           </div>
 
           {/* Carousel Controls */}
-          <div className="absolute inset-x-0 bottom-5 max-w-[1240px] mx-auto px-4 flex items-center justify-between gap-4">
+          <div
+            className="absolute inset-x-0 bottom-5 max-w-[1240px] mx-auto px-4 flex items-center justify-between gap-4"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="flex items-center gap-2 overflow-x-auto">
               {HOME_BANNERS.map((b, i) => (
                 <button

@@ -242,7 +242,19 @@ export function getOpenState(now = new Date()) {
   return { open: false, text: `Closed · opens ${next}` };
 }
 
+const FALLBACK_SHOWROOM_PHOTOS = [
+  { src: '/assets/dealers/nexa-kollam.jpg', kind: 'outside', place: 'Authorised car showroom exterior', artist: 'CarsOne', license: 'CC BY-SA 4.0' },
+  { src: '/assets/dealers/hyundai-bhubaneswar.jpg', kind: 'outside', place: 'Authorised dealership facade', artist: 'CarsOne', license: 'CC BY-SA 4.0' },
+  { src: '/assets/dealers/honda-showroom-inside.jpg', kind: 'inside', place: 'Showroom display floor', artist: 'CarsOne', license: 'CC BY-SA 4.0' },
+  { src: '/assets/dealers/toyota-cuttack.jpg', kind: 'outside', place: 'Authorised sales & service centre', artist: 'CarsOne', license: 'CC BY-SA 4.0' },
+  { src: '/assets/dealers/skoda-johnsons.jpg', kind: 'outside', place: 'Dealership showroom', artist: 'CarsOne', license: 'CC BY-SA 2.0' },
+  { src: '/assets/dealers/honda-lounge.jpg', kind: 'lounge', place: 'Customer lounge & delivery bay', artist: 'CarsOne', license: 'CC BY-SA 4.0' },
+];
+
 export function getDealerPhotos(dealer) {
   const key = dealer.channel ? `${dealer.brand.slug}|${dealer.channel}` : dealer.brand.slug;
-  return BRAND_SHOWROOM_PHOTOS[key] || BRAND_SHOWROOM_PHOTOS[dealer.brand.slug] || [];
+  const specific = BRAND_SHOWROOM_PHOTOS[key] || BRAND_SHOWROOM_PHOTOS[dealer.brand.slug];
+  if (specific && specific.length) return specific;
+  const idx = hash(`${dealer.brand.slug}|${dealer.id}`) % FALLBACK_SHOWROOM_PHOTOS.length;
+  return [FALLBACK_SHOWROOM_PHOTOS[idx]];
 }

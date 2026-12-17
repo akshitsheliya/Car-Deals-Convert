@@ -2,7 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
   Star, Shield, Heart, MapPin, Check, X, ThumbsUp, ChevronLeft, ChevronRight,
-  Image as ImageIcon, ExternalLink, Clock, Gift
+  Image as ImageIcon, ExternalLink, Clock, Gift, Maximize2
 } from 'lucide-react';
 import { getModel, getBrand, TIER_FEATURES, OFFERS } from '../data/cars';
 import { CAR_GALLERY, CAR_PHOTOS } from '../data/media';
@@ -18,7 +18,7 @@ export default function ModelDetailPage() {
   const { id } = useParams();
   const model = getModel(id) || getModel('dzire');
   const brand = getBrand(model.brand);
-  const { city, favs, toggleFav, compare, toggleCompare, openLead, setCityModalOpen, showToast } = useApp();
+  const { city, favs, toggleFav, compare, toggleCompare, openLead, setCityModalOpen, showToast, openImageViewer } = useApp();
 
   const [selectedColorIdx, setSelectedColorIdx] = useState(0);
   const [galleryIdx, setGalleryIdx] = useState(0);
@@ -107,7 +107,12 @@ export default function ModelDetailPage() {
         {/* Gallery */}
         <div className="lg:col-span-6 space-y-4">
           <div
-            className="relative h-72 sm:h-96 rounded-2xl overflow-hidden flex items-center justify-center bg-surface-2"
+            className="relative h-72 sm:h-96 rounded-2xl overflow-hidden flex items-center justify-center bg-surface-2 cursor-pointer group"
+            onClick={() => {
+              if (galleryItems.length > 0) {
+                openImageViewer(galleryItems, galleryIdx, model.full);
+              }
+            }}
             style={{
               background: `linear-gradient(180deg, color-mix(in srgb, ${activeColor?.[1] || model.color} 16%, var(--surface)), var(--surface-2))`,
             }}
@@ -119,20 +124,29 @@ export default function ModelDetailPage() {
                   alt={galleryItems[galleryIdx]?.part || model.full}
                   priority
                   wrapperClassName="w-full h-full"
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
                 />
+                <span className="absolute top-3 right-3 px-2.5 py-1.5 rounded-lg bg-black/60 border border-white/15 text-white text-[11px] font-semibold inline-flex items-center gap-1.5 backdrop-blur-md opacity-85 group-hover:opacity-100">
+                  <Maximize2 className="w-3.5 h-3.5" /> Full view
+                </span>
                 {galleryItems.length > 1 && (
                   <>
                     <button
                       type="button"
-                      onClick={() => setGalleryIdx((i) => (i - 1 + galleryItems.length) % galleryItems.length)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setGalleryIdx((i) => (i - 1 + galleryItems.length) % galleryItems.length);
+                      }}
                       className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/50 text-white flex items-center justify-center hover:bg-black/70 cursor-pointer"
                     >
                       <ChevronLeft className="w-5 h-5" />
                     </button>
                     <button
                       type="button"
-                      onClick={() => setGalleryIdx((i) => (i + 1) % galleryItems.length)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setGalleryIdx((i) => (i + 1) % galleryItems.length);
+                      }}
                       className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/50 text-white flex items-center justify-center hover:bg-black/70 cursor-pointer"
                     >
                       <ChevronRight className="w-5 h-5" />
