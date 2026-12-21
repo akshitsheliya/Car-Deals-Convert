@@ -11,8 +11,7 @@ import { useApp, MAX_COMPARE } from '../context/AppContext';
 import { price, priceRange, lakh, inr, onRoadPrice, onRoadPct } from '../utils/format';
 import { specGroups, analyseModel, getSampleReviews } from '../utils/specs';
 import { useLockBodyScroll } from '../utils/useLockBodyScroll';
-import CarVisual from '../components/CarVisual';
-import SmoothImage from '../components/SmoothImage';
+import CarMediaGallery from '../components/CarMediaGallery';
 import BrandLogo from '../components/BrandLogo';
 
 export default function ModelDetailPage() {
@@ -21,16 +20,12 @@ export default function ModelDetailPage() {
   const brand = getBrand(model.brand);
   const { city, favs, toggleFav, compare, toggleCompare, openLead, setCityModalOpen, showToast, openImageViewer } = useApp();
 
-  const [selectedColorIdx, setSelectedColorIdx] = useState(0);
-  const [galleryIdx, setGalleryIdx] = useState(0);
   const [breakupOpen, setBreakupOpen] = useState(false);
   const [engFilter, setEngFilter] = useState('');
   const [transFilter, setTransFilter] = useState('');
   const [activeSpecTab, setActiveSpecTab] = useState('engine');
   const [helpfulIds, setHelpfulIds] = useState({});
   useLockBodyScroll(breakupOpen);
-
-  const galleryItems = useMemo(() => getModelGallery(model), [model]);
 
   const baseVariant = model.variants[0];
   const isFav = favs.has(model.id);
@@ -83,8 +78,6 @@ export default function ModelDetailPage() {
     return out;
   };
 
-  const activeColor = model.colors[selectedColorIdx] || model.colors[0];
-
   return (
     <div className="max-w-[1060px] mx-auto px-4 sm:px-6 py-8">
       {/* Breadcrumbs */}
@@ -98,106 +91,10 @@ export default function ModelDetailPage() {
         <b className="text-text">{model.name}</b>
       </nav>
 
-      {/* Hero Section */}
+      {/* Hero Section with CarWale-Style Categorized Gallery & 3D Studio */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 bg-surface border border-line rounded-3xl p-5 sm:p-8">
-        {/* Gallery */}
-        <div className="lg:col-span-6 space-y-4">
-          <div
-            className="relative h-72 sm:h-96 rounded-2xl overflow-hidden flex items-center justify-center bg-surface-2 cursor-pointer group"
-            onClick={() => {
-              if (galleryItems.length > 0) {
-                openImageViewer(galleryItems, galleryIdx, model.full);
-              }
-            }}
-            style={{
-              background: `linear-gradient(180deg, color-mix(in srgb, ${activeColor?.[1] || model.color} 16%, var(--surface)), var(--surface-2))`,
-            }}
-          >
-            {galleryItems.length > 0 ? (
-              <>
-                <SmoothImage
-                  src={galleryItems[galleryIdx]?.src}
-                  alt={galleryItems[galleryIdx]?.part || model.full}
-                  priority
-                  wrapperClassName="w-full h-full"
-                  className="w-full h-full object-cover"
-                />
-                <span className="absolute top-3 right-3 px-2.5 py-1.5 rounded-lg bg-black/60 border border-white/15 text-white text-[11px] font-semibold inline-flex items-center gap-1.5 backdrop-blur-md opacity-85 group-hover:opacity-100">
-                  <Maximize2 className="w-3.5 h-3.5" /> Full view
-                </span>
-                {galleryItems.length > 1 && (
-                  <>
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setGalleryIdx((i) => (i - 1 + galleryItems.length) % galleryItems.length);
-                      }}
-                      className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/50 text-white flex items-center justify-center hover:bg-black/70 cursor-pointer"
-                    >
-                      <ChevronLeft className="w-5 h-5" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setGalleryIdx((i) => (i + 1) % galleryItems.length);
-                      }}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/50 text-white flex items-center justify-center hover:bg-black/70 cursor-pointer"
-                    >
-                      <ChevronRight className="w-5 h-5" />
-                    </button>
-                  </>
-                )}
-                <div className="absolute bottom-3 left-3 px-2.5 py-1 rounded-lg bg-black/60 text-white text-[11px] font-medium flex items-center gap-1.5">
-                  <ImageIcon className="w-3.5 h-3.5" />
-                  {galleryItems[galleryIdx]?.part}
-                </div>
-              </>
-            ) : (
-              <CarVisual model={{ ...model, color: activeColor?.[1] || model.color }} fallbackClassName="w-4/5 max-w-[320px] h-auto" />
-            )}
-          </div>
-
-          {galleryItems.length > 1 && (
-            <div className="flex gap-2 overflow-x-auto pb-1">
-              {galleryItems.map((g, i) => (
-                <button
-                  key={g.src}
-                  type="button"
-                  onClick={() => setGalleryIdx(i)}
-                  className={`w-20 h-14 rounded-xl overflow-hidden border-2 shrink-0 cursor-pointer ${
-                    i === galleryIdx ? 'border-brand' : 'border-transparent opacity-70 hover:opacity-100'
-                  }`}
-                >
-                  <img src={g.src} alt={g.part} className="w-full h-full object-cover" />
-                </button>
-              ))}
-            </div>
-          )}
-
-          {/* Color swatches */}
-          <div className="pt-2">
-            <div className="text-xs font-semibold text-muted mb-2">
-              Colour: <b className="text-text">{activeColor?.[0]}</b>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {model.colors.map(([cname, c1, c2], idx) => (
-                <button
-                  key={cname}
-                  type="button"
-                  title={cname}
-                  onClick={() => setSelectedColorIdx(idx)}
-                  className={`w-7 h-7 rounded-full border-2 transition cursor-pointer ${
-                    idx === selectedColorIdx ? 'border-brand scale-110 ring-2 ring-brand/30' : 'border-line'
-                  }`}
-                  style={{
-                    background: c2 ? `linear-gradient(135deg, ${c1} 50%, ${c2} 50%)` : c1,
-                  }}
-                />
-              ))}
-            </div>
-          </div>
+        <div className="lg:col-span-6">
+          <CarMediaGallery car={model} />
         </div>
 
         {/* Info */}

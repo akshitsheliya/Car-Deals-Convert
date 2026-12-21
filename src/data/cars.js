@@ -263,6 +263,30 @@
   const effFor = (eng, tr) => (typeof eng.eff === 'object' ? eng.eff[tr] ?? Object.values(eng.eff)[0] : eng.eff);
   const span = (arr, unit) => { const lo = Math.min(...arr), hi = Math.max(...arr); return `${lo}${lo !== hi ? '–' + hi : ''} ${unit}`; };
 
+  const DEFAULT_GALLERY = {
+    dashboard: [
+      { url: 'https://images.unsplash.com/photo-1542282088-72c9c27ed0cd?auto=format&fit=crop&w=1400&q=80', title: 'Cockpit & Dual Digital Displays' },
+      { url: 'https://images.unsplash.com/photo-1590362891991-f776e747a588?auto=format&fit=crop&w=1400&q=80', title: 'Minimalist Dashboard Overview' },
+      { url: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1400&q=80', title: 'Center Console & Ambient Lighting' },
+    ],
+    infotainment: [
+      { url: 'https://images.unsplash.com/photo-1617814076367-b759c7d7e738?auto=format&fit=crop&w=1400&q=80', title: '10.25-inch HD Touchscreen with Wireless CarPlay' },
+      { url: 'https://images.unsplash.com/photo-1508974239320-0a029497e820?auto=format&fit=crop&w=1400&q=80', title: 'Full Digital Instrument Cluster' },
+    ],
+    seats: [
+      { url: 'https://images.unsplash.com/photo-1563720223185-11003d516935?auto=format&fit=crop&w=1400&q=80', title: 'Front Ventilated Leatherette Seats' },
+      { url: 'https://images.unsplash.com/photo-1584345604476-8ec5e12e42dd?auto=format&fit=crop&w=1400&q=80', title: 'Spacious 60:40 Split Rear Row with Armrest' },
+    ],
+    acAndControls: [
+      { url: 'https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=1400&q=80', title: 'Dual-Zone Automatic Climate Control Panel' },
+      { url: 'https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=1400&q=80', title: 'Multifunction Steering Wheel & Cruise Controls' },
+    ],
+    highlights: [
+      { url: 'https://images.unsplash.com/photo-1511919884226-fd3cad34687c?auto=format&fit=crop&w=1400&q=80', title: 'Voice-Assisted Panoramic Electric Sunroof' },
+      { url: 'https://images.unsplash.com/photo-1553440569-bcc63803a83d?auto=format&fit=crop&w=1400&q=80', title: 'Deep Boot Space with Flat Floor' },
+    ],
+  };
+
   const MODELS = RAW.map((r) => {
     const brand = brandBySlug[r.b];
     const engines = buildEngines(r);
@@ -275,6 +299,7 @@
       trims: r.trims || r.tiers || brand.tiers, features: r.features || null, trimAdds: r.trimAdds || null,
       fuels: fuelCodes.map((k) => F[k]), isEV: fuelCodes.includes('E'),
       colors: r.colors || [[`Signature ${r.n}`, r.color], ...DEFAULT_COLOURS],
+      gallery: r.gallery || DEFAULT_GALLERY,
     };
     const list = r.variants || genVariants(r, m.trims);
     m.variants = list

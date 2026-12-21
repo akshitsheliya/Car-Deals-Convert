@@ -213,41 +213,116 @@ export const CAR_GALLERY = {
   ],
 };
 
-export const HOME_BANNERS = [
+export const HERO_SLIDES = [
   {
-    src: '/assets/cars/be6.jpg',
-    alt: 'Voltra X7 electric SUV',
-    href: '/model/voltra-x7',
-    advertiser: 'Voltra Motors',
-    title: 'The all-electric Voltra X7',
-    sub: '520 km range · Free home charger for the first 5,000 buyers',
-    price: '₹ 21.50 Lakh*',
-    cta: 'Book a test drive',
-    leadTarget: 'Voltra X7',
+    id: 'bmw-alpina-rolling',
+    brand: 'BMW ALPINA LUXURY',
+    name: 'The All-New BMW i7 M70',
+    tagline: '544 hp • 625 km Pure Electric Range • 31.3" Theatre Screen',
+    price: '₹ 2.03 Cr*',
+    badge: '✦ 2026 FLAGSHIP LAUNCH',
+    image: '/assets/banners/hero-1.jpg',
+    shortLabel: 'Front 3/4 Rolling',
+    link: '/model/be6',
+    specs: [
+      { label: '0–100 km/h', value: '3.7s' },
+      { label: 'Range', value: '625 km' },
+      { label: 'Top Speed', value: '250 km/h' },
+    ],
   },
   {
-    src: '/assets/cars/grand-vitara.jpg',
-    alt: 'Nordic Atlas 7-seater SUV',
-    href: '/offers',
-    advertiser: 'Nordic Cars',
-    title: 'Nordic Atlas 7-Seater',
-    sub: 'Year-end offer: free 5-year warranty',
-    price: '₹ 24.99 Lakh*',
-    cta: 'Get on-road price',
-    leadTarget: 'Nordic Atlas 7-Seater',
+    id: 'bmw-alpina-front',
+    brand: 'FLAGSHIP PERFORMANCE',
+    name: 'BMW i7 Precision Stance',
+    tagline: 'Adaptive Dual-Axle Air Suspension • Integral Active Steering',
+    price: '₹ 2.03 Cr*',
+    badge: '✦ TRACK PROVING GROUND',
+    image: '/assets/banners/hero-2.jpg',
+    shortLabel: 'Front Stance',
+    link: '/model/slavia',
+    specs: [
+      { label: 'Power', value: '650 bhp' },
+      { label: 'Drivetrain', value: 'xDrive AWD' },
+      { label: 'Charging', value: '195 kW DC' },
+    ],
   },
   {
-    src: '/assets/cars/swift.jpg',
-    alt: 'Kairo Zest hatchback',
-    href: '/offers',
-    advertiser: 'Kairo',
-    title: 'Kairo Zest Hatch',
-    sub: 'EMI from ₹ 9,999 a month',
-    price: '₹ 6.29 Lakh*',
-    cta: 'Check offers',
-    leadTarget: 'Kairo Zest Hatch',
+    id: 'bmw-alpina-rear',
+    brand: 'EXECUTIVE GRAND TOURER',
+    name: 'Sculpted Aerodynamic Rear',
+    tagline: 'Quad Exhaust Signature • Active Rear-Axle Dynamics • 5-Star Safety',
+    price: '₹ 1.95 Cr*',
+    badge: '✦ EXECUTIVE LOUNGE EDITION',
+    image: '/assets/banners/hero-3.jpg',
+    shortLabel: 'Rear 3/4 View',
+    link: '/model/city',
+    specs: [
+      { label: 'Safety', value: '5-Star NCAP' },
+      { label: 'Torque', value: '1,100 Nm' },
+      { label: 'Fast Charge', value: '10–80% in 34m' },
+    ],
+  },
+  {
+    id: 'bmw-alpina-side',
+    brand: 'HIGH-SPEED DYNAMICS',
+    name: 'Long-Wheelbase Silhouette',
+    tagline: '5.39m Limousine Proportions • Acoustic Laminated Glass Cabin',
+    price: '₹ 2.03 Cr*',
+    badge: '✦ CHAUFFEUR CLASS',
+    image: '/assets/banners/hero-4.jpg',
+    shortLabel: 'Side Profile',
+    link: '/model/creta',
+    specs: [
+      { label: 'Wheelbase', value: '3,215 mm' },
+      { label: 'Audio', value: 'Bowers & Wilkins' },
+      { label: 'ADAS', value: 'Level 2+ Suite' },
+    ],
+  },
+  {
+    id: 'bmw-alpina-track',
+    brand: 'MOTORSPORT TESTING',
+    name: 'Track-Calibrated Chassis',
+    tagline: 'Active Roll Stabilization • M Sport Braking System • Launch Control',
+    price: '₹ 2.15 Cr*',
+    badge: '⚡ PERFORMANCE SERIES',
+    image: '/assets/banners/hero-5.jpg',
+    shortLabel: 'Track Action',
+    link: '/model/xuv3xo',
+    specs: [
+      { label: '0–100 km/h', value: '3.7s' },
+      { label: 'Suspension', value: 'Adaptive Pro' },
+      { label: 'Brakes', value: 'M Compound' },
+    ],
+  },
+  {
+    id: 'bmw-alpina-oval',
+    brand: 'ENDURANCE PROVING',
+    name: 'Autobahn High-Speed Oval',
+    tagline: 'Engineered for Effortless Long-Distance Cruise & Zero Fatigue',
+    price: '₹ 2.03 Cr*',
+    badge: '✦ GLOBAL HOMOLOGATION',
+    image: '/assets/banners/hero-6.jpg',
+    shortLabel: 'High-Speed Oval',
+    link: '/model/grand-vitara',
+    specs: [
+      { label: 'Top Speed', value: '250 km/h' },
+      { label: 'Drag Coeff', value: '0.24 Cd' },
+      { label: 'Warranty', value: '8 Yr Battery' },
+    ],
   },
 ];
+
+export const HOME_BANNERS = HERO_SLIDES.map((s) => ({
+  src: s.image,
+  alt: s.name,
+  href: s.link,
+  advertiser: s.brand,
+  title: s.name,
+  sub: s.tagline,
+  price: s.price,
+  cta: 'Explore 360° & Specs',
+  leadTarget: s.name,
+}));
 
 export const LAUNCH_SLIDES = [
   { car: 'be6', type: 'studio' },
@@ -257,6 +332,8 @@ export const LAUNCH_SLIDES = [
   { car: 'dzire', type: 'studio' },
 ];
 
+import { getCarImageUrl, EXTERIOR_ANGLES, resolveCarApiQuery } from '../services/carImagesApi';
+
 export function getModelGallery(model) {
   if (!model) return [];
   const custom = CAR_GALLERY[model.id] || [];
@@ -265,44 +342,53 @@ export function getModelGallery(model) {
   const mainSrc = photo?.src || fallback.src;
   const cutSrc = photo?.cut || fallback.cut || mainSrc;
   const credit = photo ? `Photo: ${photo.artist} · ${photo.license}` : 'CarOne gallery';
+  const query = resolveCarApiQuery(model);
+  const g = model.gallery || {};
 
-  const exterior = custom.filter((g) => g.cat === 'Exterior');
+  const apiExterior = EXTERIOR_ANGLES.map((ang) => ({
+    src: getCarImageUrl({ make: query.make, model: query.model, year: query.year, view: ang.view, width: 1200 }),
+    fallbackSrc: mainSrc,
+    part: `${model.full} — ${ang.name}`,
+    cat: 'Exterior',
+    credit: 'CarImagesAPI Studio · Multi-Angle View',
+  }));
+
+  const exterior = custom.filter((item) => item.cat === 'Exterior');
   const exteriorList = exterior.length
-    ? exterior
+    ? [
+        ...exterior.map((item) => ({ ...item, fallbackSrc: mainSrc })),
+        ...apiExterior.slice(1, 6),
+      ]
     : [
-        { src: mainSrc, part: `${model.full} — Right Front Three Quarter`, cat: 'Exterior', credit },
-        { src: cutSrc, part: `${model.full} — Studio Front View`, cat: 'Exterior', credit },
-        { src: '/assets/cars/fronx/side-profile.jpg', part: `${model.name} — Side Profile & Roofline`, cat: 'Exterior', credit },
-        { src: '/assets/cars/fronx/mirror.jpg', part: `${model.name} — Outside Mirror & Indicator`, cat: 'Exterior', credit },
+        { src: mainSrc, fallbackSrc: cutSrc, part: `${model.full} — Right Front Three Quarter`, cat: 'Exterior', credit },
+        ...apiExterior.slice(1),
       ];
 
-  const highlights = custom.filter((g) => g.cat === 'Highlights');
-  const styling = custom.filter((g) => g.cat === 'Styling');
+  const mapRich = (arr, catName) =>
+    (arr || []).map((item) => ({
+      src: item.url,
+      fallbackSrc: mainSrc,
+      part: `${model.name} — ${item.title}`,
+      cat: catName,
+      credit: 'Curated Interior & Feature Gallery',
+    }));
+
+  const highlightsCustom = custom.filter((item) => item.cat === 'Highlights').map((item) => ({ ...item, fallbackSrc: mainSrc }));
+  const stylingCustom = custom.filter((item) => item.cat === 'Styling').map((item) => ({ ...item, fallbackSrc: mainSrc }));
 
   return [
     ...exteriorList,
-    { src: '/assets/dealers/honda-showroom-inside.jpg', part: `${model.name} — Cabin & Dashboard Overview`, cat: 'Dashboard', credit: 'Interior showcase' },
-    { src: mainSrc, part: `${model.name} — Driver Cockpit View`, cat: 'Dashboard', credit },
-    { src: '/assets/dealers/honda-lounge.jpg', part: `${model.name} — Infotainment & Connected Tech`, cat: 'Infotainment', credit: 'Cabin feature view' },
-    { src: '/assets/cars/fronx/headlamp.jpg', part: `${model.name} — Digital Display & Lighting`, cat: 'Infotainment', credit },
-    { src: '/assets/dealers/honda-lounge.jpg', part: `${model.name} — Front & Rear Seating Comfort`, cat: 'Seats', credit: 'Cabin seating view' },
-    { src: '/assets/dealers/honda-showroom-inside.jpg', part: `${model.name} — Rear Seat Legroom`, cat: 'Seats', credit: 'Cabin seating view' },
-    { src: '/assets/cars/fronx/grille.jpg', part: `${model.name} — Climate Control & Air Vents`, cat: 'AC', credit },
-    { src: '/assets/dealers/honda-showroom-inside.jpg', part: `${model.name} — Automatic AC & Rear Vents`, cat: 'AC', credit },
-    { src: '/assets/cars/fronx/front-wheel.jpg', part: `${model.name} — Steering & Drive Controls`, cat: 'Control', credit },
-    { src: '/assets/cars/fronx/mirror.jpg', part: `${model.name} — Mirror & Window Controls`, cat: 'Control', credit },
-    ...(highlights.length
-      ? highlights
+    ...mapRich(g.dashboard, 'Dashboard'),
+    ...mapRich(g.infotainment, 'Infotainment'),
+    ...mapRich(g.seats, 'Seats'),
+    ...mapRich(g.acAndControls, 'AC & Controls'),
+    ...highlightsCustom,
+    ...mapRich(g.highlights, 'Highlights'),
+    ...(stylingCustom.length
+      ? stylingCustom
       : [
-          { src: '/assets/cars/fronx/headlamp.jpg', part: `${model.name} — LED Headlamp & DRL`, cat: 'Highlights', credit },
-          { src: cutSrc, part: `${model.name} — Key Exterior Highlights`, cat: 'Highlights', credit },
-        ]),
-    ...(styling.length
-      ? styling
-      : [
-          { src: '/assets/cars/fronx/grille.jpg', part: `${model.name} — Signature Front Grille`, cat: 'Styling', credit },
-          { src: '/assets/cars/fronx/front-wheel.jpg', part: `${model.name} — Front Alloy Wheel`, cat: 'Styling', credit },
-          { src: '/assets/cars/fronx/rear-wheel.jpg', part: `${model.name} — Rear Alloy Wheel`, cat: 'Styling', credit },
+          { src: '/assets/cars/fronx/grille.jpg', fallbackSrc: mainSrc, part: `${model.name} — Signature Front Grille`, cat: 'Styling', credit },
+          { src: '/assets/cars/fronx/front-wheel.jpg', fallbackSrc: mainSrc, part: `${model.name} — Alloy Wheel Design`, cat: 'Styling', credit },
         ]),
   ];
 }

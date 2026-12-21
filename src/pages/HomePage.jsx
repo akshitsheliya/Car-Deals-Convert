@@ -1,12 +1,12 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   Search, ShieldCheck, Car, Store, GitCompare, Calculator, Tag, Sparkles,
-  Star, Wallet, Calendar, ChevronLeft, ChevronRight, Pause, Play, ArrowRight,
+  Star, Wallet, Calendar, ArrowRight,
   MapPin, CheckCircle2, Clock, Phone, Navigation, Loader2, Gift
 } from 'lucide-react';
 import { BRANDS, MODELS, UPCOMING, OFFERS, getModel } from '../data/cars';
-import { HOME_BANNERS, getModelGallery } from '../data/media';
+import { getModelGallery } from '../data/media';
 import { getRoster, getOpenState, getDealerPhotos } from '../data/dealers';
 import { useApp } from '../context/AppContext';
 import ShowcaseCarCard from '../components/ShowcaseCarCard';
@@ -15,6 +15,7 @@ import CarVisual from '../components/CarVisual';
 import BrandLogo from '../components/BrandLogo';
 import SmoothImage from '../components/SmoothImage';
 import CustomSelect from '../components/CustomSelect';
+import HeroBanner from '../components/HeroBanner';
 import { useFilterLoading } from '../utils/useSimulatedLoad';
 import { price, priceRange, inr, lakh, onRoadPrice } from '../utils/format';
 
@@ -52,15 +53,6 @@ const NEWS = [
 export default function HomePage() {
   const { city, openImageViewer } = useApp();
   const navigate = useNavigate();
-
-  const [slideIdx, setSlideIdx] = useState(0);
-  const [paused, setPaused] = useState(false);
-
-  useEffect(() => {
-    if (paused || HOME_BANNERS.length <= 1) return;
-    const t = setInterval(() => setSlideIdx((i) => (i + 1) % HOME_BANNERS.length), 6000);
-    return () => clearInterval(t);
-  }, [paused]);
 
   const [query, setQuery] = useState('');
   const [budget, setBudget] = useState('');
@@ -115,115 +107,12 @@ export default function HomePage() {
     navigate(`/new-cars${params.toString() ? `?${params.toString()}` : ''}`);
   };
 
-  const activeBanner = HOME_BANNERS[slideIdx];
   const spotlightModel = getModel('voltra-x7');
 
   return (
     <div>
-      {/* FULL-SCREEN AD BANNER */}
-      <section className="relative bg-ink text-white overflow-hidden border-b border-line" aria-label="Featured advertisements">
-        <div
-          className="relative h-[420px] sm:h-[480px] lg:h-[520px] max-w-[1440px] mx-auto cursor-pointer"
-          onClick={() =>
-            openImageViewer(
-              HOME_BANNERS.map((b) => ({ src: b.src, part: `${b.advertiser} — ${b.title}`, cat: 'Featured' })),
-              slideIdx,
-              activeBanner.title
-            )
-          }
-        >
-          <SmoothImage
-            src={activeBanner.src}
-            alt={activeBanner.alt}
-            priority
-            wrapperClassName="w-full h-full"
-            className="w-full h-full object-cover opacity-85"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#050507] via-[#050507]/65 to-transparent pointer-events-none" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#050507] via-transparent to-[#050507]/30 pointer-events-none" />
-          <span className="absolute top-5 right-5 px-3 py-1 rounded-full bg-black/60 border border-white/15 backdrop-blur-md text-[10px] font-bold uppercase tracking-widest text-white/80">
-            Sponsored · Click to view full image
-          </span>
-
-          <div
-            className="absolute inset-x-0 bottom-20 sm:bottom-24 max-w-[1060px] mx-auto px-4 sm:px-6"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-brand mb-2">
-              <span className="w-2 h-2 rounded-full bg-brand animate-pulse" />
-              {activeBanner.advertiser}
-            </p>
-            <h2 className="text-3xl sm:text-5xl font-extrabold text-white max-w-2xl leading-[1.08] tracking-tight">
-              {activeBanner.title}
-            </h2>
-            <p className="text-sm sm:text-base text-white/75 mt-2.5 max-w-lg">{activeBanner.sub}</p>
-            <div className="mt-5 flex flex-wrap items-center gap-5">
-              {activeBanner.price && (
-                <div>
-                  <span className="block text-[10px] uppercase tracking-widest text-white/50">Starting at</span>
-                  <b className="text-xl sm:text-2xl font-extrabold text-white">{activeBanner.price}</b>
-                </div>
-              )}
-              <Link
-                to={activeBanner.href}
-                className="px-6 py-2.5 rounded-xl bg-brand hover:bg-brand-dark text-white font-bold text-sm transition-colors"
-              >
-                {activeBanner.cta}
-              </Link>
-            </div>
-          </div>
-
-          {/* Carousel Controls */}
-          <div
-            className="absolute inset-x-0 bottom-5 max-w-[1060px] mx-auto px-4 sm:px-6 flex items-center justify-between gap-4"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center gap-2 overflow-x-auto">
-              {HOME_BANNERS.map((b, i) => (
-                <button
-                  key={b.title}
-                  type="button"
-                  onClick={() => setSlideIdx(i)}
-                  className={`px-3.5 py-2 rounded-xl text-left transition cursor-pointer backdrop-blur-md border ${
-                    i === slideIdx
-                      ? 'bg-white/15 border-white/30 text-white'
-                      : 'bg-black/40 border-white/10 text-white/60 hover:text-white'
-                  }`}
-                >
-                  <span className="block text-[10px] uppercase tracking-wider opacity-75">{b.advertiser}</span>
-                  <span className="block text-xs font-semibold truncate max-w-[140px]">{b.title}</span>
-                </button>
-              ))}
-            </div>
-            <div className="flex items-center gap-1.5 shrink-0">
-              <button
-                type="button"
-                onClick={() => setSlideIdx((i) => (i - 1 + HOME_BANNERS.length) % HOME_BANNERS.length)}
-                aria-label="Previous slide"
-                className="w-9 h-9 rounded-full bg-black/50 border border-white/15 hover:bg-white/15 flex items-center justify-center cursor-pointer backdrop-blur-md"
-              >
-                <ChevronLeft className="w-4 h-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => setPaused((p) => !p)}
-                aria-label={paused ? 'Play carousel' : 'Pause carousel'}
-                className="w-9 h-9 rounded-full bg-black/50 border border-white/15 hover:bg-white/15 flex items-center justify-center cursor-pointer backdrop-blur-md"
-              >
-                {paused ? <Play className="w-3.5 h-3.5" /> : <Pause className="w-3.5 h-3.5" />}
-              </button>
-              <button
-                type="button"
-                onClick={() => setSlideIdx((i) => (i + 1) % HOME_BANNERS.length)}
-                aria-label="Next slide"
-                className="w-9 h-9 rounded-full bg-black/50 border border-white/15 hover:bg-white/15 flex items-center justify-center cursor-pointer backdrop-blur-md"
-              >
-                <ChevronRight className="w-4 h-4" />
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
+      {/* LUXURY APPLE / TESLA HERO BANNER */}
+      <HeroBanner />
 
       {/* HERO SEARCH + QUICK TOOLS */}
       <section className="bg-surface border-b border-line py-10 sm:py-14">

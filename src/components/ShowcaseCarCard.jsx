@@ -31,7 +31,7 @@ export default function ShowcaseCarCard({
 
   const openFullImage = () => {
     const items = getModelGallery(model);
-    openImageViewer(items, 0, model.full);
+    openImageViewer(items, 0, model.full, model);
   };
 
   const badge = badgeText || model.tag || (model.isEV ? 'Electric' : model.sponsored ? 'Sponsored' : '');
