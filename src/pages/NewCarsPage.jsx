@@ -1,14 +1,34 @@
 import React, { useState, useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Search, SlidersHorizontal, RotateCcw } from 'lucide-react';
+import {
+  Search, SlidersHorizontal, RotateCcw, Loader2, Car, Fuel, Zap, Flame, Leaf, Layers
+} from 'lucide-react';
 import { BRANDS, MODELS, BODY } from '../data/cars';
 import { useApp } from '../context/AppContext';
-import { ModelRow } from '../components/ModelCard';
+import ShowcaseCarCard from '../components/ShowcaseCarCard';
 import BrandLogo from '../components/BrandLogo';
+import CustomSelect from '../components/CustomSelect';
+import { useInfiniteList, InfiniteLoader } from '../components/InfiniteScroll';
+import { useFilterLoading } from '../utils/useSimulatedLoad';
+
+const BODY_ICONS = {
+  hatchback: Car,
+  sedan: Car,
+  suv: Car,
+  muv: Car,
+};
+
+const FUEL_ICONS = {
+  Petrol: { icon: Fuel, color: 'text-amber-600' },
+  Diesel: { icon: Fuel, color: 'text-slate-700' },
+  CNG: { icon: Flame, color: 'text-emerald-600' },
+  Hybrid: { icon: Leaf, color: 'text-teal-600' },
+  Electric: { icon: Zap, color: 'text-brand' },
+};
 
 export default function NewCarsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const { favs, city } = useApp();
+  const { city } = useApp();
 
   const [q, setQ] = useState(searchParams.get('q') || '');
   const [brand, setBrand] = useState(searchParams.get('brand') || '');
@@ -16,17 +36,18 @@ export default function NewCarsPage() {
   const [fuel, setFuel] = useState(searchParams.get('tab') === 'ev' ? 'Electric' : searchParams.get('fuel') || '');
   const [budget, setBudget] = useState(searchParams.get('budget') || '');
   const [sort, setSort] = useState('popular');
-  const [savedOnly, setSavedOnly] = useState(searchParams.get('saved') === '1');
   const [showAllBrands, setShowAllBrands] = useState(false);
 
   const activeBrands = useMemo(() => BRANDS.filter((b) => !b.hidden), []);
   const displayBrands = showAllBrands ? BRANDS.filter((b) => b.slug !== 'voltra') : activeBrands;
 
+  const filterKey = `${q}-${brand}-${body}-${fuel}-${budget}-${sort}`;
+  const isFiltering = useFilterLoading(filterKey, 320);
+
   const filtered = useMemo(() => {
     const query = q.trim().toLowerCase();
     const [lo, hi] = budget ? budget.split('-').map(Number) : [0, Infinity];
     const list = MODELS.filter((m) => {
-      if (savedOnly && !favs.has(m.id)) return false;
       if (query && !m.full.toLowerCase().includes(query)) return false;
       if (brand && m.brand !== brand) return false;
       if (body && m.body !== body) return false;
@@ -38,7 +59,12 @@ export default function NewCarsPage() {
     if (sort === 'price-desc') return [...list].sort((a, b) => b.min - a.min);
     if (sort === 'rating') return [...list].sort((a, b) => b.rating - a.rating);
     return [...list].sort((a, b) => b.reviews - a.reviews);
-  }, [q, brand, body, fuel, budget, sort, savedOnly, favs]);
+  }, [q, brand, body, fuel, budget, sort]);
+
+  const { visibleCount, hasMore, isLoadingMore, sentinelRef } = useInfiniteList(filtered.length, {
+    pageSize: 10,
+    resetKey: filterKey,
+  });
 
   const resetAll = () => {
     setQ('');
@@ -46,12 +72,11 @@ export default function NewCarsPage() {
     setBody('');
     setFuel('');
     setBudget('');
-    setSavedOnly(false);
     setSearchParams({});
   };
 
   return (
-    <div className="max-w-[1240px] mx-auto px-4 py-8">
+    <div className="max-w-[1060px] mx-auto px-4 sm:px-6 py-8">
       <div className="mb-6">
         <div className="text-xs text-muted mb-2 flex items-center gap-1.5">
           <Link to="/" className="hover:text-brand">Home</Link>
@@ -59,14 +84,43 @@ export default function NewCarsPage() {
           <b className="text-text">New cars</b>
         </div>
         <h1 className="text-2xl sm:text-3xl font-extrabold text-text">
-          {savedOnly ? 'Your saved new cars' : `New cars in India (${filtered.length})`}
+          New cars in India ({filtered.length})
         </h1>
         <p className="text-sm text-muted mt-1">
-          Ex-showroom prices in {city}. Filter by brand, budget, body type or fuel.
+          On-road &amp; ex-showroom prices in {city}. Browse by brand or filter by budget, body type &amp; fuel.
         </p>
       </div>
 
-      {/* Filters bar */}
+      {/* Browse by brand FIRST */}
+      <section className="mb-8 bg-surface border border-line rounded-3xl p-5 sm:p-6">
+        <div className="flex items-end justify-between gap-4 mb-4">
+          <div>
+            <h2 className="text-lg font-extrabold text-text">Browse by brand</h2>
+            <p className="text-xs text-muted">Click a carmaker to filter or explore its models and authorized dealers.</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setShowAllBrands((s) => !s)}
+            className="text-xs font-semibold text-brand hover:underline cursor-pointer shrink-0"
+          >
+            {showAllBrands ? 'Show fewer brands' : `Show all ${BRANDS.length - 1} brands →`}
+          </button>
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
+          {displayBrands.map((b) => (
+            <Link
+              key={b.slug}
+              to={`/brand/${b.slug}`}
+              className="flex flex-col items-center gap-2.5 p-4 rounded-2xl border border-line bg-surface-2/30 hover:bg-surface hover:border-brand/60 transition-colors text-center"
+            >
+              <BrandLogo brand={b} size={72} />
+              <span className="text-xs font-bold text-text">{b.name}</span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* Filters bar with icons in Brand, Body Type & Fuel */}
       <div className="bg-surface border border-line rounded-2xl p-4 mb-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
         <div className="relative lg:col-span-2">
           <Search className="w-4 h-4 text-muted absolute left-3 top-1/2 -translate-y-1/2" />
@@ -79,65 +133,74 @@ export default function NewCarsPage() {
           />
         </div>
 
-        <select
+        <CustomSelect
           value={brand}
-          onChange={(e) => setBrand(e.target.value)}
-          className="px-3 py-2 rounded-xl bg-surface-2 border border-line text-sm text-text focus:outline-none"
-        >
-          <option value="">All brands</option>
-          {activeBrands.map((b) => (
-            <option key={b.slug} value={b.slug}>
-              {b.name}
-            </option>
-          ))}
-        </select>
+          onChange={setBrand}
+          searchable
+          ariaLabel="Filter by brand"
+          buttonClassName="py-2"
+          options={[
+            { value: '', label: 'All brands', icon: <Layers className="w-4 h-4 text-muted" /> },
+            ...activeBrands.map((b) => ({
+              value: b.slug,
+              label: b.name,
+              icon: <BrandLogo brand={b} size={20} />,
+            })),
+          ]}
+        />
 
-        <select
+        <CustomSelect
           value={budget}
-          onChange={(e) => setBudget(e.target.value)}
-          className="px-3 py-2 rounded-xl bg-surface-2 border border-line text-sm text-text focus:outline-none"
-        >
-          <option value="">Any budget</option>
-          <option value="0-8">Under ₹8 Lakh</option>
-          <option value="8-15">₹8 – 15 Lakh</option>
-          <option value="15-25">₹15 – 25 Lakh</option>
-          <option value="25-999">Above ₹25 Lakh</option>
-        </select>
+          onChange={setBudget}
+          ariaLabel="Filter by budget"
+          buttonClassName="py-2"
+          options={[
+            { value: '', label: 'Any budget' },
+            { value: '0-8', label: 'Under ₹8 Lakh' },
+            { value: '8-15', label: '₹8 – 15 Lakh' },
+            { value: '15-25', label: '₹15 – 25 Lakh' },
+            { value: '25-999', label: 'Above ₹25 Lakh' },
+          ]}
+        />
 
-        <select
+        <CustomSelect
           value={body}
-          onChange={(e) => setBody(e.target.value)}
-          className="px-3 py-2 rounded-xl bg-surface-2 border border-line text-sm text-text focus:outline-none"
-        >
-          <option value="">All body types</option>
-          {Object.entries(BODY).map(([k, v]) => (
-            <option key={k} value={k}>
-              {v}
-            </option>
-          ))}
-        </select>
+          onChange={setBody}
+          ariaLabel="Filter by body type"
+          buttonClassName="py-2"
+          options={[
+            { value: '', label: 'All body types', icon: <Car className="w-4 h-4 text-muted" /> },
+            ...Object.entries(BODY).map(([k, v]) => {
+              const IconComp = BODY_ICONS[k] || Car;
+              return { value: k, label: v, icon: <IconComp className="w-4 h-4 text-brand" /> };
+            }),
+          ]}
+        />
 
-        <select
+        <CustomSelect
           value={fuel}
-          onChange={(e) => setFuel(e.target.value)}
-          className="px-3 py-2 rounded-xl bg-surface-2 border border-line text-sm text-text focus:outline-none"
-        >
-          <option value="">All fuels</option>
-          {['Petrol', 'Diesel', 'CNG', 'Hybrid', 'Electric'].map((f) => (
-            <option key={f} value={f}>
-              {f}
-            </option>
-          ))}
-        </select>
+          onChange={setFuel}
+          ariaLabel="Filter by fuel"
+          buttonClassName="py-2"
+          options={[
+            { value: '', label: 'All fuels', icon: <Fuel className="w-4 h-4 text-muted" /> },
+            ...['Petrol', 'Diesel', 'CNG', 'Hybrid', 'Electric'].map((f) => {
+              const cfg = FUEL_ICONS[f] || { icon: Fuel, color: 'text-muted' };
+              const IconComp = cfg.icon;
+              return { value: f, label: f, icon: <IconComp className={`w-4 h-4 ${cfg.color}`} /> };
+            }),
+          ]}
+        />
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
         <div className="flex items-center gap-3">
           <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted">
             <SlidersHorizontal className="w-3.5 h-3.5" />
-            Showing {filtered.length} {filtered.length === 1 ? 'model' : 'models'}
+            Showing {Math.min(visibleCount, filtered.length)} of {filtered.length}{' '}
+            {filtered.length === 1 ? 'model' : 'models'}
           </span>
-          {(q || brand || body || fuel || budget || savedOnly) && (
+          {(q || brand || body || fuel || budget) && (
             <button
               type="button"
               onClick={resetAll}
@@ -148,35 +211,41 @@ export default function NewCarsPage() {
           )}
         </div>
 
-        <div className="flex items-center gap-3">
-          <label className="inline-flex items-center gap-1.5 text-xs font-medium text-text cursor-pointer">
-            <input
-              type="checkbox"
-              checked={savedOnly}
-              onChange={(e) => setSavedOnly(e.target.checked)}
-              className="accent-brand rounded"
-            />
-            Saved only ({favs.size})
-          </label>
-          <select
-            value={sort}
-            onChange={(e) => setSort(e.target.value)}
-            className="px-3 py-1.5 rounded-xl bg-surface border border-line text-xs font-semibold text-text focus:outline-none"
-          >
-            <option value="popular">Sort: Popular</option>
-            <option value="price-asc">Price: Low to High</option>
-            <option value="price-desc">Price: High to Low</option>
-            <option value="rating">Highest rated</option>
-          </select>
-        </div>
+        <CustomSelect
+          value={sort}
+          onChange={setSort}
+          ariaLabel="Sort cars"
+          className="w-44"
+          buttonClassName="py-1.5 bg-surface text-xs font-semibold"
+          options={[
+            { value: 'popular', label: 'Sort: Popular' },
+            { value: 'price-asc', label: 'Price: Low to High' },
+            { value: 'price-desc', label: 'Price: High to Low' },
+            { value: 'rating', label: 'Highest rated' },
+          ]}
+        />
       </div>
 
-      {filtered.length > 0 ? (
-        <div className="space-y-4">
-          {filtered.map((m) => (
-            <ModelRow key={m.id} model={m} />
-          ))}
+      {isFiltering ? (
+        <div className="bg-surface border border-line rounded-3xl p-12 flex flex-col items-center justify-center gap-3">
+          <Loader2 className="w-7 h-7 text-brand animate-spin" />
+          <span className="text-xs font-semibold text-muted">Updating car results...</span>
         </div>
+      ) : filtered.length > 0 ? (
+        <>
+          <div className="space-y-6">
+            {filtered.slice(0, visibleCount).map((m) => (
+              <ShowcaseCarCard key={m.id} model={m} />
+            ))}
+          </div>
+          <InfiniteLoader
+            hasMore={hasMore}
+            isLoadingMore={isLoadingMore}
+            sentinelRef={sentinelRef}
+            shownCount={Math.min(visibleCount, filtered.length)}
+            totalCount={filtered.length}
+          />
+        </>
       ) : (
         <div className="bg-surface border border-line rounded-2xl p-12 text-center">
           <p className="text-muted mb-3">No cars match your current filters.</p>
@@ -189,35 +258,6 @@ export default function NewCarsPage() {
           </button>
         </div>
       )}
-
-      {/* Brands directory */}
-      <section className="mt-14 pt-10 border-t border-line">
-        <div className="flex items-end justify-between gap-4 mb-5">
-          <div>
-            <h2 className="text-xl font-extrabold text-text">Browse by brand</h2>
-            <p className="text-sm text-muted">Explore models and authorised dealers for each carmaker.</p>
-          </div>
-          <button
-            type="button"
-            onClick={() => setShowAllBrands((s) => !s)}
-            className="text-xs font-semibold text-brand hover:underline cursor-pointer"
-          >
-            {showAllBrands ? 'Show fewer brands' : `Show all ${BRANDS.length - 1} brands →`}
-          </button>
-        </div>
-        <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-3">
-          {displayBrands.map((b) => (
-            <Link
-              key={b.slug}
-              to={`/brand/${b.slug}`}
-              className="flex flex-col items-center gap-2 p-3.5 rounded-2xl border border-line bg-surface hover:border-brand/40 transition text-center"
-            >
-              <BrandLogo brand={b} size={44} />
-              <span className="text-xs font-bold text-text">{b.name}</span>
-            </Link>
-          ))}
-        </div>
-      </section>
     </div>
   );
 }

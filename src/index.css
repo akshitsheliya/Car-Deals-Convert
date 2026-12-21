@@ -18,26 +18,7 @@
   --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
-/* Default Dark Black Theme */
 :root {
-  --bg: #050507;
-  --surface: #0c0e13;
-  --surface-2: #141720;
-  --text: #f8fafc;
-  --muted: #8b95a7;
-  --line: rgba(255, 255, 255, 0.08);
-  --brand: #800020;
-  --brand-dark: #610018;
-  --brand-soft: rgba(128, 0, 32, 0.22);
-  --ink: #030305;
-  --accent: #10b981;
-  --accent-soft: rgba(16, 185, 129, 0.14);
-  --ad: #fbbf24;
-  --ad-soft: rgba(251, 191, 36, 0.14);
-  color-scheme: dark;
-}
-
-:root[data-theme="light"] {
   --bg: #f6f7f9;
   --surface: #ffffff;
   --surface-2: #f0f2f5;
@@ -66,6 +47,40 @@ body {
   color: var(--text);
 }
 
+/* Classic minimal thin custom scrollbar across the entire app */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(15, 23, 42, 0.22) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+*::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: rgba(15, 23, 42, 0.22);
+  border-radius: 9999px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: rgba(128, 0, 32, 0.7);
+}
+
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
 /* Custom range slider styling */
 input[type="range"].c1-range {
   -webkit-appearance: none;
@@ -85,7 +100,7 @@ input[type="range"].c1-range::-webkit-slider-thumb {
   background: var(--brand);
   cursor: pointer;
   border: 2px solid #fff;
-  box-shadow: 0 0 12px rgba(128, 0, 32, 0.5);
+  box-shadow: 0 0 10px rgba(128, 0, 32, 0.35);
 }
 input[type="range"].c1-range::-moz-range-thumb {
   width: 18px;
@@ -94,5 +109,5 @@ input[type="range"].c1-range::-moz-range-thumb {
   background: var(--brand);
   cursor: pointer;
   border: 2px solid #fff;
-  box-shadow: 0 0 12px rgba(128, 0, 32, 0.5);
+  box-shadow: 0 0 10px rgba(128, 0, 32, 0.35);
 }

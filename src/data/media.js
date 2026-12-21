@@ -256,3 +256,53 @@ export const LAUNCH_SLIDES = [
   { car: 'victoris', type: 'studio' },
   { car: 'dzire', type: 'studio' },
 ];
+
+export function getModelGallery(model) {
+  if (!model) return [];
+  const custom = CAR_GALLERY[model.id] || [];
+  const photo = CAR_PHOTOS[model.id];
+  const fallback = BODY_FALLBACK_PHOTOS[model.body] || BODY_FALLBACK_PHOTOS.suv;
+  const mainSrc = photo?.src || fallback.src;
+  const cutSrc = photo?.cut || fallback.cut || mainSrc;
+  const credit = photo ? `Photo: ${photo.artist} · ${photo.license}` : 'CarOne gallery';
+
+  const exterior = custom.filter((g) => g.cat === 'Exterior');
+  const exteriorList = exterior.length
+    ? exterior
+    : [
+        { src: mainSrc, part: `${model.full} — Right Front Three Quarter`, cat: 'Exterior', credit },
+        { src: cutSrc, part: `${model.full} — Studio Front View`, cat: 'Exterior', credit },
+        { src: '/assets/cars/fronx/side-profile.jpg', part: `${model.name} — Side Profile & Roofline`, cat: 'Exterior', credit },
+        { src: '/assets/cars/fronx/mirror.jpg', part: `${model.name} — Outside Mirror & Indicator`, cat: 'Exterior', credit },
+      ];
+
+  const highlights = custom.filter((g) => g.cat === 'Highlights');
+  const styling = custom.filter((g) => g.cat === 'Styling');
+
+  return [
+    ...exteriorList,
+    { src: '/assets/dealers/honda-showroom-inside.jpg', part: `${model.name} — Cabin & Dashboard Overview`, cat: 'Dashboard', credit: 'Interior showcase' },
+    { src: mainSrc, part: `${model.name} — Driver Cockpit View`, cat: 'Dashboard', credit },
+    { src: '/assets/dealers/honda-lounge.jpg', part: `${model.name} — Infotainment & Connected Tech`, cat: 'Infotainment', credit: 'Cabin feature view' },
+    { src: '/assets/cars/fronx/headlamp.jpg', part: `${model.name} — Digital Display & Lighting`, cat: 'Infotainment', credit },
+    { src: '/assets/dealers/honda-lounge.jpg', part: `${model.name} — Front & Rear Seating Comfort`, cat: 'Seats', credit: 'Cabin seating view' },
+    { src: '/assets/dealers/honda-showroom-inside.jpg', part: `${model.name} — Rear Seat Legroom`, cat: 'Seats', credit: 'Cabin seating view' },
+    { src: '/assets/cars/fronx/grille.jpg', part: `${model.name} — Climate Control & Air Vents`, cat: 'AC', credit },
+    { src: '/assets/dealers/honda-showroom-inside.jpg', part: `${model.name} — Automatic AC & Rear Vents`, cat: 'AC', credit },
+    { src: '/assets/cars/fronx/front-wheel.jpg', part: `${model.name} — Steering & Drive Controls`, cat: 'Control', credit },
+    { src: '/assets/cars/fronx/mirror.jpg', part: `${model.name} — Mirror & Window Controls`, cat: 'Control', credit },
+    ...(highlights.length
+      ? highlights
+      : [
+          { src: '/assets/cars/fronx/headlamp.jpg', part: `${model.name} — LED Headlamp & DRL`, cat: 'Highlights', credit },
+          { src: cutSrc, part: `${model.name} — Key Exterior Highlights`, cat: 'Highlights', credit },
+        ]),
+    ...(styling.length
+      ? styling
+      : [
+          { src: '/assets/cars/fronx/grille.jpg', part: `${model.name} — Signature Front Grille`, cat: 'Styling', credit },
+          { src: '/assets/cars/fronx/front-wheel.jpg', part: `${model.name} — Front Alloy Wheel`, cat: 'Styling', credit },
+          { src: '/assets/cars/fronx/rear-wheel.jpg', part: `${model.name} — Rear Alloy Wheel`, cat: 'Styling', credit },
+        ]),
+  ];
+}

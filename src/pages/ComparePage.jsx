@@ -2,10 +2,11 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Plus, X, Check, Minus, RefreshCw, Search, Trophy, Shield, Gauge, Fuel, MapPin } from 'lucide-react';
 import { BRANDS, MODELS, getModel, getVariant } from '../data/cars';
-import { CAR_PHOTOS, BODY_FALLBACK_PHOTOS } from '../data/media';
+import { CAR_PHOTOS, BODY_FALLBACK_PHOTOS, getModelGallery } from '../data/media';
 import { useApp, MAX_COMPARE } from '../context/AppContext';
 import { specGroups, analyseModel } from '../utils/specs';
 import { price, lakh, onRoadPrice } from '../utils/format';
+import { useLockBodyScroll } from '../utils/useLockBodyScroll';
 import CarVisual from '../components/CarVisual';
 
 export default function ComparePage() {
@@ -67,7 +68,7 @@ export default function ComparePage() {
   };
 
   return (
-    <div className="max-w-[1240px] mx-auto px-4 py-8">
+    <div className="max-w-[1060px] mx-auto px-4 sm:px-6 py-8">
       <div className="mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <div className="text-xs text-muted mb-2 flex items-center gap-1.5">
@@ -240,18 +241,12 @@ export default function ComparePage() {
                       </button>
                     )}
                     <div
-                      onClick={() =>
-                        openImageViewer(
-                          [{ src: photo.src, part: `${v.model.full} ${v.name}`, cat: 'Exterior' }],
-                          0,
-                          v.model.full
-                        )
-                      }
-                      className="block h-32 rounded-xl bg-surface-2 overflow-hidden flex items-center justify-center mb-3 cursor-pointer group"
+                      onClick={() => openImageViewer(getModelGallery(v.model), 0, v.model.full)}
+                      className="block h-32 rounded-xl bg-surface-2 overflow-hidden flex items-center justify-center mb-3 cursor-pointer"
                     >
                       <CarVisual
                         model={v.model}
-                        imgClassName="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                        imgClassName="w-full h-full object-cover"
                       />
                     </div>
                     <div className="flex items-center justify-between gap-2">
@@ -406,6 +401,7 @@ export default function ComparePage() {
 }
 
 function CarPickerModal({ currentId, existingIds, onClose, onSelect }) {
+  useLockBodyScroll(true);
   const activeBrands = useMemo(() => BRANDS.filter((b) => MODELS.some((m) => m.brand === b.slug)), []);
   const currentVar = currentId ? getVariant(currentId) : null;
 
@@ -447,7 +443,7 @@ function CarPickerModal({ currentId, existingIds, onClose, onSelect }) {
       onClick={onClose}
     >
       <div
-        className="bg-surface border border-line rounded-3xl w-full max-w-2xl max-h-[88vh] flex flex-col shadow-2xl overflow-hidden"
+        className="bg-surface border border-line rounded-3xl w-full max-w-2xl max-h-[88vh] flex flex-col shadow-2xl overflow-hidden overscroll-contain"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}

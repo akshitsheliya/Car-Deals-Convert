@@ -20,6 +20,7 @@ import BrandsPage from './pages/BrandsPage';
 import BrandDetailPage from './pages/BrandDetailPage';
 import ModelDetailPage from './pages/ModelDetailPage';
 import VariantDetailPage from './pages/VariantDetailPage';
+import SavedCarsPage from './pages/SavedCarsPage';
 import { AboutPage, ContactPage, PrivacyPage, TermsPage } from './pages/StaticPages';
 
 function ScrollToTop() {
@@ -59,6 +60,7 @@ export default function App() {
               <Route path="/brand/:slug" element={<BrandDetailPage />} />
               <Route path="/model/:id" element={<ModelDetailPage />} />
               <Route path="/variant/:id" element={<VariantDetailPage />} />
+              <Route path="/saved" element={<SavedCarsPage />} />
               <Route path="/about" element={<AboutPage />} />
               <Route path="/contact" element={<ContactPage />} />
               <Route path="/privacy" element={<PrivacyPage />} />

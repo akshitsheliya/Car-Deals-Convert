@@ -8,7 +8,7 @@ export default function BrandsPage() {
   const more = BRANDS.filter((b) => b.more);
 
   return (
-    <div className="max-w-[1240px] mx-auto px-4 py-8">
+    <div className="max-w-[1060px] mx-auto px-4 sm:px-6 py-8">
       <div className="text-xs text-muted mb-2 flex items-center gap-1.5">
         <Link to="/" className="hover:text-brand">Home</Link>
         <span>›</span>
@@ -27,9 +27,9 @@ export default function BrandsPage() {
             <Link
               key={b.slug}
               to={`/brand/${b.slug}`}
-              className="bg-surface border border-line rounded-2xl p-5 flex flex-col items-center text-center gap-3 hover:border-brand/50 hover:shadow-md transition"
+              className="bg-surface border border-line rounded-2xl p-5 flex flex-col items-center text-center gap-3 hover:border-brand/60 transition-colors"
             >
-              <BrandLogo brand={b} size={56} />
+              <BrandLogo brand={b} size={68} />
               <div>
                 <b className="block text-sm font-bold text-text">{b.name}</b>
                 <span className="text-xs text-muted">{count} models</span>

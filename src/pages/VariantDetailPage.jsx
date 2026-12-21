@@ -2,6 +2,7 @@ import React from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Calculator, GitCompare, Check, Minus } from 'lucide-react';
 import { getVariant, getModel } from '../data/cars';
+import { getModelGallery } from '../data/media';
 import { useApp } from '../context/AppContext';
 import { price, inr, onRoadPrice } from '../utils/format';
 import { specGroups } from '../utils/specs';
@@ -11,14 +12,14 @@ export default function VariantDetailPage() {
   const { id } = useParams();
   const variant = getVariant(id) || getModel('dzire').variants[0];
   const model = variant.model;
-  const { city, compare, toggleCompare, openLead } = useApp();
+  const { city, compare, toggleCompare, openImageViewer } = useApp();
 
   const isCmp = compare.includes(variant.id);
   const groups = specGroups(variant);
   const onRoad = onRoadPrice(variant.price, model.isEV) * 1e5;
 
   return (
-    <div className="max-w-[1240px] mx-auto px-4 py-8">
+    <div className="max-w-[1060px] mx-auto px-4 sm:px-6 py-8">
       <nav className="text-xs text-muted mb-5 flex flex-wrap items-center gap-1.5">
         <Link to="/" className="hover:text-brand">Home</Link>
         <span>›</span>
@@ -30,7 +31,10 @@ export default function VariantDetailPage() {
       </nav>
 
       <div className="bg-surface border border-line rounded-3xl p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-        <div className="lg:col-span-5 h-60 rounded-2xl bg-surface-2 overflow-hidden flex items-center justify-center">
+        <div
+          onClick={() => openImageViewer(getModelGallery(model), 0, model.full)}
+          className="lg:col-span-5 h-60 rounded-2xl bg-surface-2 overflow-hidden flex items-center justify-center cursor-pointer"
+        >
           <CarVisual model={model} priority imgClassName="w-full h-full object-cover" />
         </div>
 
@@ -60,24 +64,17 @@ export default function VariantDetailPage() {
           </div>
 
           <div className="flex flex-wrap gap-3 pt-2">
-            <button
-              type="button"
-              onClick={() => openLead(`${model.full} ${variant.name}`)}
-              className="px-5 py-2.5 rounded-xl bg-brand hover:bg-brand-dark text-white text-sm font-bold cursor-pointer"
-            >
-              Get dealer quote
-            </button>
             <Link
               to={`/emi?v=${variant.id}`}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-line hover:bg-surface-2 text-sm font-semibold text-text"
+              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-brand hover:bg-brand-dark text-white text-sm font-semibold transition-colors"
             >
               <Calculator className="w-4 h-4" /> Calculate EMI
             </Link>
             <button
               type="button"
               onClick={() => toggleCompare(variant.id, `${model.name} ${variant.name}`)}
-              className={`inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border text-sm font-semibold cursor-pointer ${
-                isCmp ? 'border-brand bg-brand-soft text-brand' : 'border-line hover:bg-surface-2 text-text'
+              className={`inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border text-sm font-semibold cursor-pointer transition-colors ${
+                isCmp ? 'border-brand bg-brand-soft text-brand' : 'border-line hover:border-brand text-text'
               }`}
             >
               <GitCompare className="w-4 h-4" /> {isCmp ? 'In compare' : 'Compare'}

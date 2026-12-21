@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { getVariant } from '../data/cars';
+import { useLockBodyScroll } from '../utils/useLockBodyScroll';
 
 const AppContext = createContext(null);
 
@@ -28,17 +29,12 @@ export function AppProvider({ children }) {
   const [compare, setCompareState] = useState(() =>
     storeGet('c1_cmp', []).filter((id) => Boolean(getVariant(id))).slice(0, MAX_COMPARE)
   );
-  const [theme, setThemeState] = useState(() => {
-    try {
-      return localStorage.getItem('c1_theme') || 'dark';
-    } catch {
-      return 'dark';
-    }
-  });
   const [toastMsg, setToastMsg] = useState(null);
   const [cityModalOpen, setCityModalOpen] = useState(false);
-  const [leadModal, setLeadModal] = useState(null); // { title: string, subtitle?: string } | null
-  const [imageViewer, setImageViewer] = useState(null); // { images: [{ src, part?, cat?, credit? }], index: number, title?: string } | null
+  const [leadModal, setLeadModal] = useState(null);
+  const [imageViewer, setImageViewer] = useState(null);
+
+  useLockBodyScroll(cityModalOpen || Boolean(leadModal) || Boolean(imageViewer));
 
   const showToast = useCallback((msg) => {
     setToastMsg({ text: msg, id: Date.now() });
@@ -49,20 +45,6 @@ export function AppProvider({ children }) {
     const t = setTimeout(() => setToastMsg(null), 2800);
     return () => clearTimeout(t);
   }, [toastMsg]);
-
-  useEffect(() => {
-    const root = document.documentElement;
-    if (theme === 'light' || theme === 'dark') {
-      root.setAttribute('data-theme', theme);
-    } else {
-      root.removeAttribute('data-theme');
-    }
-    try {
-      localStorage.setItem('c1_theme', theme);
-    } catch {
-      // ignore
-    }
-  }, [theme]);
 
   const setCity = useCallback(
     (newCity) => {
@@ -127,10 +109,6 @@ export function AppProvider({ children }) {
     setImageViewer(null);
   }, []);
 
-  const toggleTheme = useCallback(() => {
-    setThemeState((prev) => (prev === 'light' ? 'dark' : 'light'));
-  }, []);
-
   return (
     <AppContext.Provider
       value={{
@@ -141,8 +119,6 @@ export function AppProvider({ children }) {
         compare,
         setCompare,
         toggleCompare,
-        theme,
-        toggleTheme,
         toastMsg,
         showToast,
         cityModalOpen,

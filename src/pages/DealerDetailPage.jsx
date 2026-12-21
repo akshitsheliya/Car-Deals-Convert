@@ -1,15 +1,16 @@
 import React, { useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { MapPin, Clock, CheckCircle2, ExternalLink, Car, Maximize2 } from 'lucide-react';
+import { MapPin, Clock, CheckCircle2, ExternalLink, Car, Maximize2, Phone } from 'lucide-react';
 import { findDealer, getDealerStock, getOpenState, getDealerPhotos } from '../data/dealers';
 import { useApp } from '../context/AppContext';
 import BrandLogo from '../components/BrandLogo';
 import SmoothImage from '../components/SmoothImage';
-import { ModelCard } from '../components/ModelCard';
+import ShowcaseCarCard from '../components/ShowcaseCarCard';
+import { useInfiniteList, InfiniteLoader } from '../components/InfiniteScroll';
 
 export default function DealerDetailPage() {
   const [searchParams] = useSearchParams();
-  const { openLead, openImageViewer } = useApp();
+  const { openImageViewer } = useApp();
 
   const dealer = useMemo(
     () =>
@@ -22,9 +23,15 @@ export default function DealerDetailPage() {
     [searchParams]
   );
 
+  const stock = useMemo(() => (dealer ? getDealerStock(dealer) : []), [dealer]);
+  const { visibleCount, hasMore, isLoadingMore, sentinelRef } = useInfiniteList(stock.length, {
+    pageSize: 10,
+    resetKey: dealer?.id || '',
+  });
+
   if (!dealer) {
     return (
-      <div className="max-w-[1240px] mx-auto px-4 py-16 text-center">
+      <div className="max-w-[1060px] mx-auto px-4 sm:px-6 py-16 text-center">
         <h1 className="text-2xl font-extrabold text-text">Dealer not found</h1>
         <p className="text-sm text-muted mt-2">We couldn&apos;t find that showroom.</p>
         <Link to="/dealers" className="inline-block mt-4 px-5 py-2.5 rounded-xl bg-brand text-white text-sm font-semibold">
@@ -34,12 +41,11 @@ export default function DealerDetailPage() {
     );
   }
 
-  const stock = getDealerStock(dealer);
   const hrs = getOpenState();
   const photos = getDealerPhotos(dealer);
 
   return (
-    <div className="max-w-[1240px] mx-auto px-4 py-8">
+    <div className="max-w-[1060px] mx-auto px-4 sm:px-6 py-8">
       <nav className="text-xs text-muted mb-5 flex flex-wrap items-center gap-1.5">
         <Link to="/" className="hover:text-brand">Home</Link>
         <span>›</span>
@@ -52,10 +58,10 @@ export default function DealerDetailPage() {
       <div className="bg-surface border border-line rounded-3xl overflow-hidden">
         {photos.length > 0 && (
           <div
-            className="h-56 sm:h-72 relative bg-surface-2 overflow-hidden cursor-pointer group"
+            className="h-60 sm:h-80 relative bg-surface-2 overflow-hidden cursor-pointer group"
             onClick={() =>
               openImageViewer(
-                photos.map((p) => ({ src: p.src, part: p.place, cat: 'Showroom', credit: `${p.artist} (${p.license})` })),
+                photos.map((p) => ({ src: p.src, part: `${dealer.name} — ${p.place}`, cat: 'Showroom', credit: `${p.artist} (${p.license})` })),
                 0,
                 dealer.name
               )
@@ -66,29 +72,36 @@ export default function DealerDetailPage() {
               alt={photos[0].place}
               priority
               wrapperClassName="w-full h-full"
-              className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+              className="w-full h-full object-cover"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent pointer-events-none" />
-            <span className="absolute top-3 right-4 px-2.5 py-1 rounded-lg bg-black/60 border border-white/15 text-white text-[11px] font-semibold inline-flex items-center gap-1.5 backdrop-blur-md">
+            <span className="absolute top-4 left-4 px-3 py-1 rounded-full bg-brand text-white text-xs font-bold">
+              {dealer.distanceKm} km away
+            </span>
+            <span className="absolute top-4 right-4 px-3 py-1.5 rounded-lg bg-black/60 border border-white/15 text-white text-xs font-semibold inline-flex items-center gap-1.5 backdrop-blur-md">
               <Maximize2 className="w-3.5 h-3.5" /> View full image
             </span>
-            <span className="absolute bottom-3 right-4 text-[11px] text-white/80">
-              Representative showroom · {photos[0].artist} ({photos[0].license})
+            <span className="absolute bottom-3 left-4 text-xs text-white/90 font-medium">
+              {photos[0].place}
             </span>
           </div>
         )}
 
         <div className="p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="flex items-start gap-4">
-            <BrandLogo brand={dealer.brand} size={56} />
+            <BrandLogo brand={dealer.brand} size={60} />
             <div>
               <span className="inline-flex items-center gap-1 text-xs font-semibold text-accent mb-1">
-                <CheckCircle2 className="w-3.5 h-3.5" /> Authorised {dealer.brand.name} {dealer.channel} Dealer
+                <CheckCircle2 className="w-3.5 h-3.5" /> Authorized {dealer.brand.name} {dealer.channel} Dealer
               </span>
               <h1 className="text-2xl sm:text-3xl font-extrabold text-text">{dealer.name}</h1>
-              <div className="flex flex-wrap items-center gap-4 mt-2 text-xs text-muted">
+              <p className="text-xs text-muted mt-1 max-w-xl">{dealer.description}</p>
+              <div className="flex flex-wrap items-center gap-4 mt-3 text-xs text-muted">
                 <span className="inline-flex items-center gap-1">
                   <MapPin className="w-3.5 h-3.5 text-brand" /> {dealer.area}, {dealer.city}
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <Phone className="w-3.5 h-3.5" /> {dealer.phone}
                 </span>
                 <span className={`inline-flex items-center gap-1 ${hrs.open ? 'text-accent font-semibold' : ''}`}>
                   <Clock className="w-3.5 h-3.5" /> {hrs.text}
@@ -105,26 +118,19 @@ export default function DealerDetailPage() {
           </div>
 
           <div className="flex flex-wrap gap-2.5 shrink-0">
-            <button
-              type="button"
-              onClick={() => openLead(`${dealer.name} (${dealer.city})`)}
-              className="px-5 py-2.5 rounded-xl bg-brand hover:bg-brand-dark text-white text-sm font-bold cursor-pointer"
-            >
-              Book test drive / quote
-            </button>
             <a
               href={dealer.maps}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-line hover:bg-surface-2 text-sm font-semibold text-text"
+              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-brand hover:bg-brand-dark text-white text-sm font-semibold transition-colors"
             >
-              Directions <ExternalLink className="w-4 h-4" />
+              Get directions <ExternalLink className="w-4 h-4" />
             </a>
           </div>
         </div>
       </div>
 
-      {/* Inventory */}
+      {/* Inventory in New Launches-style single-row cards */}
       <section className="mt-10">
         <div className="flex items-center gap-2 mb-5">
           <Car className="w-5 h-5 text-brand" />
@@ -132,11 +138,18 @@ export default function DealerDetailPage() {
             Cars available at {dealer.name} ({stock.length})
           </h2>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {stock.map((m) => (
-            <ModelCard key={m.id} model={m} />
+        <div className="space-y-6">
+          {stock.slice(0, visibleCount).map((m) => (
+            <ShowcaseCarCard key={m.id} model={m} />
           ))}
         </div>
+        <InfiniteLoader
+          hasMore={hasMore}
+          isLoadingMore={isLoadingMore}
+          sentinelRef={sentinelRef}
+          shownCount={Math.min(visibleCount, stock.length)}
+          totalCount={stock.length}
+        />
       </section>
     </div>
   );

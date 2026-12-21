@@ -1,10 +1,13 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { Sparkles, Shield, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
-import { MODELS, BODY, getModel } from '../data/cars';
-import { LAUNCH_SLIDES } from '../data/media';
+import { Sparkles, ChevronLeft, ChevronRight, Pause, Play, Loader2 } from 'lucide-react';
+import { MODELS, getModel } from '../data/cars';
+import { LAUNCH_SLIDES, getModelGallery } from '../data/media';
 import { useApp } from '../context/AppContext';
+import { useInfiniteList, InfiniteLoader } from '../components/InfiniteScroll';
+import { useFilterLoading } from '../utils/useSimulatedLoad';
 import CarVisual from '../components/CarVisual';
+import ShowcaseCarCard from '../components/ShowcaseCarCard';
 
 const TAGLINE = {
   dzire: 'The all-new Dzire. Safer, smarter, still frugal.',
@@ -30,10 +33,12 @@ const expectedPrice = (m) =>
   `₹ ${half((Math.floor(m.min * 2) / 2).toFixed(1))} – ${half((Math.ceil(m.max * 2) / 2).toFixed(1))} Lakh`;
 
 export default function NewLaunchesPage() {
-  const { openLead } = useApp();
+  const { openImageViewer } = useApp();
   const [tab, setTab] = useState('all');
   const [slideIdx, setSlideIdx] = useState(0);
   const [paused, setPaused] = useState(false);
+
+  const isFiltering = useFilterLoading(tab, 300);
 
   const launched = useMemo(() => {
     const ids = [...new Set([...MODELS.filter((m) => m.tag === 'New').map((m) => m.id), 'dzire'])];
@@ -57,6 +62,11 @@ export default function NewLaunchesPage() {
     return launched.filter((m) => m.body === tab);
   }, [launched, tab]);
 
+  const { visibleCount, hasMore, isLoadingMore, sentinelRef } = useInfiniteList(filtered.length, {
+    pageSize: 10,
+    resetKey: tab,
+  });
+
   const active = slides[slideIdx]?.m || launched[0];
 
   return (
@@ -71,7 +81,7 @@ export default function NewLaunchesPage() {
             } 38%, #0a0d12), #07090d 72%)`,
           }}
         >
-          <div className="max-w-[1240px] mx-auto px-4 py-12 sm:py-16 min-h-[460px] flex flex-col justify-between">
+          <div className="max-w-[1060px] mx-auto px-4 sm:px-6 py-12 sm:py-16 min-h-[460px] flex flex-col justify-between">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
               <div className="lg:col-span-6 space-y-4">
                 <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-amber-300">
@@ -100,23 +110,25 @@ export default function NewLaunchesPage() {
                 </dl>
 
                 <div className="flex flex-wrap gap-3 pt-2">
-                  <button
-                    type="button"
-                    onClick={() => openLead(`${active.full} exact price`)}
-                    className="px-5 py-2.5 rounded-xl bg-white text-ink font-bold text-sm hover:bg-white/90 transition cursor-pointer"
-                  >
-                    Get exact price
-                  </button>
                   <Link
                     to={`/model/${active.id}`}
-                    className="px-5 py-2.5 rounded-xl border border-white/30 text-white font-semibold text-sm hover:bg-white/10 transition"
+                    className="px-5 py-2.5 rounded-xl bg-white text-ink font-bold text-sm hover:bg-white/90 transition-colors"
                   >
                     View details
+                  </Link>
+                  <Link
+                    to={`/emi?m=${active.id}`}
+                    className="px-5 py-2.5 rounded-xl border border-white/30 text-white font-semibold text-sm hover:bg-white/10 transition-colors"
+                  >
+                    Calculate EMI
                   </Link>
                 </div>
               </div>
 
-              <div className="lg:col-span-6 flex items-center justify-center h-64 sm:h-80">
+              <div
+                onClick={() => openImageViewer(getModelGallery(active), 0, active.full)}
+                className="lg:col-span-6 flex items-center justify-center h-64 sm:h-80 cursor-pointer"
+              >
                 <CarVisual
                   model={active}
                   useCutout
@@ -171,12 +183,12 @@ export default function NewLaunchesPage() {
       )}
 
       {/* Launch List */}
-      <section className="max-w-[1240px] mx-auto px-4 py-10">
+      <section className="max-w-[1060px] mx-auto px-4 sm:px-6 py-10">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
           <div>
             <h2 className="text-2xl font-extrabold text-text">Recently launched in India</h2>
             <p className="text-sm text-muted mt-0.5">
-              *Indicative expected ranges shown; contact an authorised dealer for final ex-showroom &amp; on-road prices.
+              *Indicative expected &amp; on-road ranges shown; explore each model for full variant breakup.
             </p>
           </div>
           <div className="flex flex-wrap gap-1.5">
@@ -190,7 +202,7 @@ export default function NewLaunchesPage() {
                 key={k}
                 type="button"
                 onClick={() => setTab(k)}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer ${
+                className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
                   tab === k ? 'bg-text text-surface' : 'bg-surface border border-line text-muted hover:text-text'
                 }`}
               >
@@ -200,114 +212,32 @@ export default function NewLaunchesPage() {
           </div>
         </div>
 
-        <div className="space-y-6">
-          {filtered.map((m) => (
-            <article
-              key={m.id}
-              className="bg-surface border border-line rounded-3xl overflow-hidden grid grid-cols-1 lg:grid-cols-12"
-            >
-              <Link
-                to={`/model/${m.id}`}
-                className="lg:col-span-5 relative h-60 lg:h-auto flex items-center justify-center p-6 overflow-hidden"
-                style={{
-                  background: `radial-gradient(circle at center, color-mix(in srgb, ${
-                    PAINT[m.id] || m.color
-                  } 22%, var(--surface-2)), var(--surface-2))`,
-                }}
-              >
-                <span className="absolute top-4 left-4 px-2.5 py-1 rounded-full bg-brand text-white text-[11px] font-bold">
-                  Just launched
-                </span>
-                <CarVisual
-                  model={m}
-                  useCutout
-                  imgClassName="max-h-52 w-auto object-contain"
-                  fallbackClassName="w-4/5 max-w-[260px] h-auto"
-                />
-              </Link>
+        {isFiltering ? (
+          <div className="bg-surface border border-line rounded-3xl p-12 flex flex-col items-center justify-center gap-3">
+            <Loader2 className="w-7 h-7 text-brand animate-spin" />
+            <span className="text-xs font-semibold text-muted">Loading launches...</span>
+          </div>
+        ) : (
+          <div className="space-y-6">
+            {filtered.slice(0, visibleCount).map((m) => (
+              <ShowcaseCarCard
+                key={m.id}
+                model={m}
+                badgeText="Just launched"
+                priceText={expectedPrice(m)}
+                subtitle={TAGLINE[m.id] || `The new ${m.full}.`}
+              />
+            ))}
+          </div>
+        )}
 
-              <div className="lg:col-span-7 p-6 flex flex-col justify-between gap-4">
-                <div>
-                  <div className="text-xs font-bold uppercase tracking-wider text-muted">
-                    {m.brandName} · {BODY[m.body]}
-                  </div>
-                  <div className="flex flex-wrap items-baseline justify-between gap-2 mt-1">
-                    <h3 className="text-2xl font-extrabold text-text">
-                      <Link to={`/model/${m.id}`} className="hover:text-brand">
-                        {m.name}
-                      </Link>
-                    </h3>
-                    <div className="text-lg font-extrabold text-brand">{expectedPrice(m)}</div>
-                  </div>
-                  <p className="text-sm text-muted mt-1">{TAGLINE[m.id] || `The new ${m.full}.`}</p>
-                </div>
-
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 py-3 border-y border-line text-xs">
-                  <div>
-                    <span className="text-muted block">Fuel</span>
-                    <b className="text-text">{m.fuels.join(', ')}</b>
-                  </div>
-                  <div>
-                    <span className="text-muted block">Power</span>
-                    <b className="text-text">{m.powerText}</b>
-                  </div>
-                  <div>
-                    <span className="text-muted block">{m.isEV ? 'Range' : 'Mileage'}</span>
-                    <b className="text-text">{m.effText}</b>
-                  </div>
-                  <div>
-                    <span className="text-muted block">Gearbox</span>
-                    <b className="text-text">{m.transText}</b>
-                  </div>
-                  <div>
-                    <span className="text-muted block">Safety</span>
-                    <b className="text-text inline-flex items-center gap-1">
-                      {m.ncap ? (
-                        <>
-                          <Shield className="w-3.5 h-3.5 text-accent" /> {m.ncap}★ NCAP
-                        </>
-                      ) : (
-                        'Not yet rated'
-                      )}
-                    </b>
-                  </div>
-                  <div>
-                    <span className="text-muted block">Variants</span>
-                    <b className="text-text">{m.variants.length} variants</b>
-                  </div>
-                </div>
-
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex items-center gap-1.5">
-                    {m.colors.slice(0, 6).map(([cname, c1]) => (
-                      <span
-                        key={cname}
-                        title={cname}
-                        className="w-4 h-4 rounded-full border border-line"
-                        style={{ backgroundColor: c1 }}
-                      />
-                    ))}
-                  </div>
-                  <div className="flex items-center gap-2.5">
-                    <Link
-                      to={`/model/${m.id}`}
-                      className="px-4 py-2 rounded-xl border border-line hover:bg-surface-2 text-xs font-semibold text-text"
-                    >
-                      Explore model
-                    </Link>
-                    <button
-                      type="button"
-                      onClick={() => openLead(`${m.full} exact price`)}
-                      className="px-4 py-2 rounded-xl bg-brand hover:bg-brand-dark text-white text-xs font-semibold cursor-pointer"
-                    >
-                      Get exact price
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </article>
-          ))}
-        </div>
+        <InfiniteLoader
+          hasMore={hasMore}
+          isLoadingMore={isLoadingMore}
+          sentinelRef={sentinelRef}
+          shownCount={Math.min(visibleCount, filtered.length)}
+          totalCount={filtered.length}
+        />
       </section>
     </div>
   );

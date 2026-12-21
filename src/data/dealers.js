@@ -187,14 +187,20 @@ export function getRoster(brandSlug, ch = '', city = 'Hyderabad') {
     if (list.some((d) => d.name === name)) continue;
     list.push({ name, area, services: (seed >> i) & 1 ? SS : ['Sales', 'Test drive'] });
   }
-  return list.map((d) => {
+  return list.map((d, idx) => {
     const q = `${d.name} ${b.name} showroom ${d.area} ${cityName}`;
+    const distSeed = hash(`${d.name}|${cityKey}|${idx}`);
+    const distanceKm = (1.4 + (distSeed % 75) / 10).toFixed(1);
+    const phone = `+91 ${98000 + (distSeed % 1999)} ${String(10000 + (distSeed % 89999)).slice(0, 5)}`;
     const dealer = {
       ...d,
       id: slug(d.name),
       brand: b,
       channel: ch,
       city: cityName,
+      distanceKm,
+      phone,
+      description: `Official ${b.name}${ch ? ` ${ch}` : ''} dealership on ${d.area}, ${cityName}. Offers new car sales, test drives, finance & genuine service.`,
       maps: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`,
       mapEmbed: `https://maps.google.com/maps?q=${encodeURIComponent(q)}&output=embed`,
     };

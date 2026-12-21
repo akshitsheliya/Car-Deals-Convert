@@ -3,17 +3,20 @@ import { Link, useNavigate } from 'react-router-dom';
 import {
   Search, ShieldCheck, Car, Store, GitCompare, Calculator, Tag, Sparkles,
   Star, Wallet, Calendar, ChevronLeft, ChevronRight, Pause, Play, ArrowRight,
-  MapPin, CheckCircle2, Clock
+  MapPin, CheckCircle2, Clock, Phone, Navigation, Loader2, Gift
 } from 'lucide-react';
 import { BRANDS, MODELS, UPCOMING, OFFERS, getModel } from '../data/cars';
-import { HOME_BANNERS } from '../data/media';
-import { getRoster, getOpenState } from '../data/dealers';
+import { HOME_BANNERS, getModelGallery } from '../data/media';
+import { getRoster, getOpenState, getDealerPhotos } from '../data/dealers';
 import { useApp } from '../context/AppContext';
-import { ModelCard } from '../components/ModelCard';
+import ShowcaseCarCard from '../components/ShowcaseCarCard';
+import { useInfiniteList, InfiniteLoader } from '../components/InfiniteScroll';
 import CarVisual from '../components/CarVisual';
-import SmoothImage from '../components/SmoothImage';
 import BrandLogo from '../components/BrandLogo';
-import { price, inr } from '../utils/format';
+import SmoothImage from '../components/SmoothImage';
+import CustomSelect from '../components/CustomSelect';
+import { useFilterLoading } from '../utils/useSimulatedLoad';
+import { price, priceRange, inr, lakh, onRoadPrice } from '../utils/format';
 
 const FEATURED_IDS = [
   'voltra-x7', 'creta', 'nexon', 'swift', 'nexon-ev', 'city', 'xuv3xo', 'dzire',
@@ -47,10 +50,9 @@ const NEWS = [
 ];
 
 export default function HomePage() {
-  const { city, openLead, setCityModalOpen, openImageViewer } = useApp();
+  const { city, openImageViewer } = useApp();
   const navigate = useNavigate();
 
-  // Banner carousel state
   const [slideIdx, setSlideIdx] = useState(0);
   const [paused, setPaused] = useState(false);
 
@@ -60,15 +62,14 @@ export default function HomePage() {
     return () => clearInterval(t);
   }, [paused]);
 
-  // Search state
   const [query, setQuery] = useState('');
   const [budget, setBudget] = useState('');
   const [showSuggest, setShowSuggest] = useState(false);
-
-  // Popular cars tabs
   const [carTab, setCarTab] = useState('all');
-  const [limit, setLimit] = useState(8);
   const [upTab, setUpTab] = useState('launched');
+
+  const tabLoading = useFilterLoading(`${carTab}-${budget}`, 320);
+  const upLoading = useFilterLoading(upTab, 280);
 
   const featuredModels = useMemo(() => FEATURED_IDS.map(getModel).filter(Boolean), []);
   const launchedModels = useMemo(() => LAUNCHED_IDS.map(getModel).filter(Boolean), []);
@@ -91,6 +92,11 @@ export default function HomePage() {
     );
   }, [carTab, query, budget, featuredModels]);
 
+  const { visibleCount, hasMore, isLoadingMore, sentinelRef } = useInfiniteList(filteredCars.length, {
+    pageSize: 10,
+    resetKey: `${carTab}-${query}-${budget}`,
+  });
+
   const popularBrands = useMemo(() => BRANDS.filter((b) => !b.hidden).slice(0, 12), []);
 
   const cityDealers = useMemo(() => {
@@ -110,13 +116,14 @@ export default function HomePage() {
   };
 
   const activeBanner = HOME_BANNERS[slideIdx];
+  const spotlightModel = getModel('voltra-x7');
 
   return (
     <div>
       {/* FULL-SCREEN AD BANNER */}
       <section className="relative bg-ink text-white overflow-hidden border-b border-line" aria-label="Featured advertisements">
         <div
-          className="relative h-[440px] sm:h-[500px] lg:h-[560px] max-w-[1440px] mx-auto cursor-pointer group"
+          className="relative h-[420px] sm:h-[480px] lg:h-[520px] max-w-[1440px] mx-auto cursor-pointer"
           onClick={() =>
             openImageViewer(
               HOME_BANNERS.map((b) => ({ src: b.src, part: `${b.advertiser} — ${b.title}`, cat: 'Featured' })),
@@ -130,7 +137,7 @@ export default function HomePage() {
             alt={activeBanner.alt}
             priority
             wrapperClassName="w-full h-full"
-            className="w-full h-full object-cover opacity-85 transition-transform duration-700 group-hover:scale-[1.02]"
+            className="w-full h-full object-cover opacity-85"
           />
           <div className="absolute inset-0 bg-gradient-to-r from-[#050507] via-[#050507]/65 to-transparent pointer-events-none" />
           <div className="absolute inset-0 bg-gradient-to-t from-[#050507] via-transparent to-[#050507]/30 pointer-events-none" />
@@ -139,17 +146,17 @@ export default function HomePage() {
           </span>
 
           <div
-            className="absolute inset-x-0 bottom-20 sm:bottom-24 max-w-[1240px] mx-auto px-4"
+            className="absolute inset-x-0 bottom-20 sm:bottom-24 max-w-[1060px] mx-auto px-4 sm:px-6"
             onClick={(e) => e.stopPropagation()}
           >
-            <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-brand mb-2.5">
+            <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-brand mb-2">
               <span className="w-2 h-2 rounded-full bg-brand animate-pulse" />
               {activeBanner.advertiser}
             </p>
-            <h2 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold text-white max-w-2xl leading-[1.08] tracking-tight">
+            <h2 className="text-3xl sm:text-5xl font-extrabold text-white max-w-2xl leading-[1.08] tracking-tight">
               {activeBanner.title}
             </h2>
-            <p className="text-sm sm:text-base text-white/75 mt-3 max-w-lg">{activeBanner.sub}</p>
+            <p className="text-sm sm:text-base text-white/75 mt-2.5 max-w-lg">{activeBanner.sub}</p>
             <div className="mt-5 flex flex-wrap items-center gap-5">
               {activeBanner.price && (
                 <div>
@@ -159,7 +166,7 @@ export default function HomePage() {
               )}
               <Link
                 to={activeBanner.href}
-                className="px-6 py-3 rounded-xl bg-brand hover:bg-brand-dark text-white font-bold text-sm transition shadow-[0_0_24px_rgba(128,0,32,0.5)]"
+                className="px-6 py-2.5 rounded-xl bg-brand hover:bg-brand-dark text-white font-bold text-sm transition-colors"
               >
                 {activeBanner.cta}
               </Link>
@@ -168,7 +175,7 @@ export default function HomePage() {
 
           {/* Carousel Controls */}
           <div
-            className="absolute inset-x-0 bottom-5 max-w-[1240px] mx-auto px-4 flex items-center justify-between gap-4"
+            className="absolute inset-x-0 bottom-5 max-w-[1060px] mx-auto px-4 sm:px-6 flex items-center justify-between gap-4"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center gap-2 overflow-x-auto">
@@ -180,7 +187,7 @@ export default function HomePage() {
                   className={`px-3.5 py-2 rounded-xl text-left transition cursor-pointer backdrop-blur-md border ${
                     i === slideIdx
                       ? 'bg-white/15 border-white/30 text-white'
-                      : 'bg-black/40 border-white/10 text-white/55 hover:text-white'
+                      : 'bg-black/40 border-white/10 text-white/60 hover:text-white'
                   }`}
                 >
                   <span className="block text-[10px] uppercase tracking-wider opacity-75">{b.advertiser}</span>
@@ -219,17 +226,20 @@ export default function HomePage() {
       </section>
 
       {/* HERO SEARCH + QUICK TOOLS */}
-      <section className="bg-bg border-b border-line py-12 sm:py-16">
-        <div className="max-w-[1240px] mx-auto px-4 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+      <section className="bg-surface border-b border-line py-10 sm:py-14">
+        <div className="max-w-[1060px] mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-8">
-            <p className="text-xs font-bold uppercase tracking-widest text-brand mb-2.5">
-              Only new cars · Manufacturers &amp; authorised dealers
+            <p className="text-xs font-bold uppercase tracking-widest text-brand mb-2">
+              Only new cars · Manufacturers &amp; authorized dealers
             </p>
             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-text tracking-tight leading-[1.12]">
               Find your next <span className="text-brand">new car</span>, the simple way.
             </h1>
 
-            <form onSubmit={handleSearchSubmit} className="relative mt-7 flex flex-col sm:flex-row gap-2 bg-surface p-2 rounded-2xl border border-line shadow-[0_12px_40px_rgba(0,0,0,0.35)]">
+            <form
+              onSubmit={handleSearchSubmit}
+              className="relative mt-6 flex flex-col sm:flex-row gap-2 bg-surface-2 p-2 rounded-2xl border border-line"
+            >
               <div className="relative flex-1 flex items-center">
                 <Search className="w-5 h-5 text-muted absolute left-3.5 pointer-events-none" />
                 <input
@@ -242,22 +252,24 @@ export default function HomePage() {
                   onFocus={() => setShowSuggest(true)}
                   onBlur={() => setTimeout(() => setShowSuggest(false), 180)}
                   placeholder="Search a brand or model, e.g. Creta, Nexon EV"
-                  className="w-full pl-11 pr-4 py-3 rounded-xl bg-surface-2 text-sm text-text placeholder:text-muted focus:outline-none focus:ring-1 focus:ring-brand/50"
+                  className="w-full pl-11 pr-4 py-3 rounded-xl bg-surface text-sm text-text placeholder:text-muted focus:outline-none focus:ring-1 focus:ring-brand/50"
                 />
               </div>
 
-              <select
+              <CustomSelect
                 value={budget}
-                onChange={(e) => setBudget(e.target.value)}
-                aria-label="Budget"
-                className="px-3.5 py-3 rounded-xl bg-surface-2 border border-line sm:border-0 text-sm font-medium text-text focus:outline-none cursor-pointer"
-              >
-                <option value="">Any budget</option>
-                <option value="0-8">Under ₹8 Lakh</option>
-                <option value="8-15">₹8 – 15 Lakh</option>
-                <option value="15-25">₹15 – 25 Lakh</option>
-                <option value="25-999">Above ₹25 Lakh</option>
-              </select>
+                onChange={setBudget}
+                ariaLabel="Budget"
+                className="sm:w-44"
+                buttonClassName="py-3 bg-surface border-line sm:border-0"
+                options={[
+                  { value: '', label: 'Any budget' },
+                  { value: '0-8', label: 'Under ₹8 Lakh' },
+                  { value: '8-15', label: '₹8 – 15 Lakh' },
+                  { value: '15-25', label: '₹15 – 25 Lakh' },
+                  { value: '25-999', label: 'Above ₹25 Lakh' },
+                ]}
+              />
 
               <button
                 type="submit"
@@ -267,7 +279,7 @@ export default function HomePage() {
               </button>
 
               {showSuggest && suggestions.length > 0 && (
-                <ul className="absolute left-0 right-0 top-full mt-2 z-30 bg-surface border border-line rounded-2xl shadow-xl overflow-hidden divide-y divide-line">
+                <ul className="absolute left-0 right-0 top-full mt-2 z-30 bg-surface border border-line rounded-2xl shadow-lg overflow-hidden divide-y divide-line">
                   {suggestions.map((m) => (
                     <li key={m.id}>
                       <Link
@@ -276,7 +288,7 @@ export default function HomePage() {
                       >
                         <div className="flex items-center gap-3">
                           <div className="w-12 h-8 rounded-lg overflow-hidden bg-surface-2 flex items-center justify-center">
-                            <CarVisual model={m} imgClassName="w-full h-full object-cover" fallbackClassName="w-10 h-auto" />
+                            <CarVisual model={m} imgClassName="w-full h-full object-cover" />
                           </div>
                           <div>
                             <b className="text-sm text-text block">{m.full}</b>
@@ -305,13 +317,12 @@ export default function HomePage() {
                   type="button"
                   onClick={() => {
                     setCarTab(k);
-                    setLimit(8);
                     document.getElementById('cars')?.scrollIntoView({ behavior: 'smooth' });
                   }}
-                  className={`px-3.5 py-1.5 rounded-full border text-xs font-semibold transition cursor-pointer ${
+                  className={`px-3.5 py-1.5 rounded-full border text-xs font-semibold transition-colors cursor-pointer ${
                     carTab === k
                       ? 'border-brand bg-brand-soft text-brand'
-                      : 'border-line bg-surface hover:border-text/30 text-text'
+                      : 'border-line bg-surface hover:border-brand/50 text-text'
                   }`}
                 >
                   {label}
@@ -345,7 +356,7 @@ export default function HomePage() {
                 </span>
                 <div>
                   <b className="block text-base sm:text-lg font-extrabold text-text">2,100+</b>
-                  <span className="text-xs text-muted">Authorised dealers</span>
+                  <span className="text-xs text-muted">Authorized dealers</span>
                 </div>
               </div>
             </div>
@@ -362,7 +373,7 @@ export default function HomePage() {
               <Link
                 key={item.to}
                 to={item.to}
-                className="flex items-center justify-between gap-3 p-4 rounded-2xl border border-line bg-surface-2/40 hover:bg-surface hover:border-brand/40 hover:shadow-sm transition group"
+                className="flex items-center justify-between gap-3 p-4 rounded-2xl border border-line bg-surface-2/40 hover:bg-surface hover:border-brand/60 transition-colors group"
               >
                 <div className="flex items-center gap-3.5">
                   <span className="w-10 h-10 rounded-xl bg-surface border border-line flex items-center justify-center text-brand group-hover:bg-brand group-hover:text-white transition-colors">
@@ -373,7 +384,7 @@ export default function HomePage() {
                     <small className="text-xs text-muted">{item.sub}</small>
                   </div>
                 </div>
-                <ArrowRight className="w-4 h-4 text-muted group-hover:text-brand group-hover:translate-x-0.5 transition-all" />
+                <ArrowRight className="w-4 h-4 text-muted group-hover:text-brand transition-colors" />
               </Link>
             ))}
           </nav>
@@ -381,14 +392,14 @@ export default function HomePage() {
       </section>
 
       {/* POPULAR NEW CARS */}
-      <section className="max-w-[1240px] mx-auto px-4 py-12" id="cars">
+      <section className="max-w-[1060px] mx-auto px-4 sm:px-6 py-12" id="cars">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
           <div>
             <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-brand mb-1">
               <Star className="w-3.5 h-3.5 fill-brand" /> Most viewed
             </span>
             <h2 className="text-2xl sm:text-3xl font-extrabold text-text">Popular new cars</h2>
-            <p className="text-sm text-muted mt-0.5">Ex-showroom prices in {city}.</p>
+            <p className="text-sm text-muted mt-0.5">On-road &amp; ex-showroom prices in {city}.</p>
           </div>
           <div className="flex flex-wrap gap-1.5" role="tablist">
             {TABS.map(([k, l]) => (
@@ -397,14 +408,11 @@ export default function HomePage() {
                 type="button"
                 role="tab"
                 aria-selected={carTab === k}
-                onClick={() => {
-                  setCarTab(k);
-                  setLimit(8);
-                }}
-                className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition cursor-pointer ${
+                onClick={() => setCarTab(k)}
+                className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
                   carTab === k
                     ? 'bg-text text-surface'
-                    : 'bg-surface border border-line text-muted hover:text-text'
+                    : 'bg-surface border border-line text-muted hover:border-brand/50 hover:text-text'
                 }`}
               >
                 {l}
@@ -413,12 +421,26 @@ export default function HomePage() {
           </div>
         </div>
 
-        {filteredCars.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {filteredCars.slice(0, limit).map((m) => (
-              <ModelCard key={m.id} model={m} />
-            ))}
+        {tabLoading ? (
+          <div className="bg-surface border border-line rounded-3xl p-12 flex flex-col items-center justify-center gap-3">
+            <Loader2 className="w-7 h-7 text-brand animate-spin" />
+            <span className="text-xs font-semibold text-muted">Loading matching cars...</span>
           </div>
+        ) : filteredCars.length > 0 ? (
+          <>
+            <div className="space-y-6">
+              {filteredCars.slice(0, visibleCount).map((m) => (
+                <ShowcaseCarCard key={m.id} model={m} />
+              ))}
+            </div>
+            <InfiniteLoader
+              hasMore={hasMore}
+              isLoadingMore={isLoadingMore}
+              sentinelRef={sentinelRef}
+              shownCount={Math.min(visibleCount, filteredCars.length)}
+              totalCount={filteredCars.length}
+            />
+          </>
         ) : (
           <div className="bg-surface border border-line rounded-2xl p-10 text-center">
             <p className="text-muted mb-3">No cars match your filters.</p>
@@ -429,26 +451,17 @@ export default function HomePage() {
                 setQuery('');
                 setBudget('');
               }}
-              className="px-4 py-2 rounded-xl border border-line text-sm font-semibold hover:bg-surface-2 cursor-pointer"
+              className="px-4 py-2 rounded-xl border border-line text-sm font-semibold hover:border-brand cursor-pointer"
             >
               Reset filters
             </button>
           </div>
         )}
 
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-          {filteredCars.length > limit && (
-            <button
-              type="button"
-              onClick={() => setLimit((l) => l + 8)}
-              className="px-5 py-2.5 rounded-xl border border-line bg-surface hover:border-text text-sm font-semibold text-text transition cursor-pointer"
-            >
-              Show more cars
-            </button>
-          )}
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
           <Link
             to="/new-cars"
-            className="px-5 py-2.5 rounded-xl bg-brand hover:bg-brand-dark text-white text-sm font-semibold transition"
+            className="px-5 py-2.5 rounded-xl bg-brand hover:bg-brand-dark text-white text-sm font-semibold transition-colors"
           >
             Browse all new cars →
           </Link>
@@ -456,47 +469,47 @@ export default function HomePage() {
       </section>
 
       {/* BRAND SPOTLIGHT AD */}
-      <section className="max-w-[1240px] mx-auto px-4 mb-12">
-        <div className="relative rounded-3xl overflow-hidden bg-gradient-to-r from-[#0a0c10] via-[#0e2622] to-[#080b0e] border border-emerald-500/20 text-white p-6 sm:p-10 flex flex-col md:flex-row items-center justify-between gap-8 shadow-[0_20px_50px_rgba(0,0,0,0.45)]">
-          <span className="absolute top-4 left-6 px-2.5 py-0.5 rounded-full bg-white/10 border border-white/10 text-[10px] font-bold uppercase tracking-widest">
-            Sponsored · Brand Spotlight
-          </span>
-          <div className="mt-6 md:mt-2 max-w-lg">
-            <h3 className="text-2xl sm:text-3xl font-extrabold">
-              The all-electric <span className="text-emerald-300">Voltra X7</span>
-            </h3>
-            <p className="text-sm sm:text-base text-white/80 mt-2">
-              Up to 520 km range · 0–100 in 6.2 s · Fast charge 10–80% in 28 min
-            </p>
-            <div className="mt-5 flex flex-wrap gap-3">
-              <button
-                type="button"
-                onClick={() => openLead('Voltra X7')}
-                className="px-5 py-2.5 rounded-xl bg-white text-ink font-bold text-sm hover:bg-white/90 transition cursor-pointer"
-              >
-                Book a test drive
-              </button>
-              <Link
-                to="/model/voltra-x7"
-                className="px-5 py-2.5 rounded-xl border border-white/30 text-white font-semibold text-sm hover:bg-white/10 transition"
-              >
-                Explore features →
-              </Link>
+      {spotlightModel && (
+        <section className="max-w-[1060px] mx-auto px-4 sm:px-6 mb-12">
+          <div className="relative rounded-3xl overflow-hidden bg-gradient-to-r from-[#0a0c10] via-[#0e2622] to-[#080b0e] border border-emerald-500/20 text-white p-6 sm:p-10 flex flex-col md:flex-row items-center justify-between gap-8">
+            <span className="absolute top-4 left-6 px-2.5 py-0.5 rounded-full bg-white/10 border border-white/10 text-[10px] font-bold uppercase tracking-widest">
+              Sponsored · Brand Spotlight
+            </span>
+            <div className="mt-6 md:mt-2 max-w-lg">
+              <h3 className="text-2xl sm:text-3xl font-extrabold">
+                The all-electric <span className="text-emerald-300">Voltra X7</span>
+              </h3>
+              <p className="text-sm sm:text-base text-white/80 mt-2">
+                Up to 520 km range · 0–100 in 6.2 s · Fast charge 10–80% in 28 min
+              </p>
+              <div className="mt-5 flex flex-wrap gap-3">
+                <Link
+                  to="/model/voltra-x7"
+                  className="px-5 py-2.5 rounded-xl bg-white text-ink font-bold text-sm hover:bg-white/90 transition-colors"
+                >
+                  Explore features →
+                </Link>
+                <Link
+                  to="/emi?m=voltra-x7"
+                  className="px-5 py-2.5 rounded-xl border border-white/30 text-white font-semibold text-sm hover:bg-white/10 transition-colors"
+                >
+                  Calculate EMI
+                </Link>
+              </div>
+            </div>
+            <div
+              className="w-full max-w-[300px] flex justify-center cursor-pointer"
+              onClick={() => openImageViewer(getModelGallery(spotlightModel), 0, spotlightModel.full)}
+            >
+              <CarVisual model={spotlightModel} useCutout imgClassName="w-full h-48 object-contain" />
             </div>
           </div>
-          <div className="w-full max-w-[320px] flex justify-center">
-            <CarVisual
-              model={getModel('voltra-x7')}
-              useCutout
-              imgClassName="w-full h-48 object-contain drop-shadow-[0_18px_28px_rgba(0,0,0,0.55)]"
-            />
-          </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* SHOP BY BUDGET */}
       <section className="bg-surface border-y border-line py-12">
-        <div className="max-w-[1240px] mx-auto px-4">
+        <div className="max-w-[1060px] mx-auto px-4 sm:px-6">
           <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-brand mb-1">
             <Wallet className="w-3.5 h-3.5" /> Your budget
           </span>
@@ -508,7 +521,7 @@ export default function HomePage() {
               <Link
                 key={b.range}
                 to={`/new-cars?budget=${b.range}`}
-                className="p-5 rounded-2xl border border-line bg-surface-2/40 hover:bg-surface hover:border-brand/50 hover:shadow-md transition group"
+                className="p-5 rounded-2xl border border-line bg-surface-2/40 hover:bg-surface hover:border-brand/60 transition-colors group"
               >
                 <div className="text-lg font-extrabold text-text group-hover:text-brand transition-colors">
                   {b.label}
@@ -524,21 +537,21 @@ export default function HomePage() {
       </section>
 
       {/* UPCOMING & JUST LAUNCHED */}
-      <section className="max-w-[1240px] mx-auto px-4 py-12">
+      <section className="max-w-[1060px] mx-auto px-4 sm:px-6 py-12">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
           <div>
             <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-brand mb-1">
               <Calendar className="w-3.5 h-3.5" /> Coming soon
             </span>
             <h2 className="text-2xl sm:text-3xl font-extrabold text-text">Upcoming &amp; just launched</h2>
-            <p className="text-sm text-muted mt-0.5">Get an alert as soon as bookings open.</p>
+            <p className="text-sm text-muted mt-0.5">Latest launches and upcoming models in India.</p>
           </div>
           <div className="flex items-center gap-3">
             <div className="flex gap-1.5 bg-surface border border-line p-1 rounded-xl">
               <button
                 type="button"
                 onClick={() => setUpTab('launched')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition ${
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
                   upTab === 'launched' ? 'bg-text text-surface' : 'text-muted hover:text-text'
                 }`}
               >
@@ -547,7 +560,7 @@ export default function HomePage() {
               <button
                 type="button"
                 onClick={() => setUpTab('upcoming')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition ${
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
                   upTab === 'upcoming' ? 'bg-text text-surface' : 'text-muted hover:text-text'
                 }`}
               >
@@ -563,24 +576,32 @@ export default function HomePage() {
           </div>
         </div>
 
-        {upTab === 'launched' ? (
+        {upLoading ? (
+          <div className="bg-surface border border-line rounded-2xl p-10 flex items-center justify-center gap-2.5">
+            <Loader2 className="w-5 h-5 text-brand animate-spin" />
+            <span className="text-xs font-semibold text-muted">Loading cars...</span>
+          </div>
+        ) : upTab === 'launched' ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
             {launchedModels.map((m) => (
               <Link
                 key={m.id}
                 to={`/model/${m.id}`}
-                className="bg-surface border border-line rounded-2xl overflow-hidden hover:shadow-md transition group"
+                className="bg-surface border border-line hover:border-brand/60 rounded-2xl overflow-hidden transition-colors"
               >
                 <div className="h-36 bg-surface-2 relative overflow-hidden flex items-center justify-center">
                   <span className="absolute top-2 left-2 z-10 px-2 py-0.5 rounded-full bg-brand text-white text-[10px] font-bold">
                     Just launched
                   </span>
-                  <CarVisual model={m} imgClassName="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+                  <CarVisual model={m} imgClassName="w-full h-full object-cover" />
                 </div>
                 <div className="p-3.5">
                   <div className="text-[11px] font-semibold text-muted uppercase">{m.brandName}</div>
                   <h3 className="text-sm font-bold text-text mt-0.5">{m.name}</h3>
-                  <div className="text-sm font-extrabold text-brand mt-1">{price(m.min)}+</div>
+                  <div className="text-sm font-extrabold text-brand mt-1">
+                    ₹ {lakh(onRoadPrice(m.min, m.isEV))} L+
+                  </div>
+                  <div className="text-[10px] text-muted">On-road in {city}</div>
                 </div>
               </Link>
             ))}
@@ -588,9 +609,10 @@ export default function HomePage() {
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
             {UPCOMING.slice(0, 5).map((u) => (
-              <div
+              <Link
                 key={u.name}
-                className="bg-surface border border-line rounded-2xl overflow-hidden flex flex-col justify-between"
+                to="/upcoming"
+                className="bg-surface border border-line hover:border-brand/60 rounded-2xl overflow-hidden flex flex-col justify-between transition-colors"
               >
                 <div className="h-36 bg-surface-2 relative overflow-hidden flex items-center justify-center">
                   <span className="absolute top-2 left-2 z-10 px-2 py-0.5 rounded-full bg-ink/80 text-white text-[10px] font-bold">
@@ -602,23 +624,14 @@ export default function HomePage() {
                     imgClassName="w-full h-full object-cover"
                   />
                 </div>
-                <div className="p-3.5 flex-1 flex flex-col justify-between gap-2">
-                  <div>
-                    <div className="text-[11px] font-semibold text-muted uppercase">
-                      {BRANDS.find((b) => b.slug === u.b)?.name}
-                    </div>
-                    <h3 className="text-sm font-bold text-text mt-0.5">{u.name}</h3>
-                    <div className="text-sm font-extrabold text-text mt-1">{u.price}</div>
+                <div className="p-3.5">
+                  <div className="text-[11px] font-semibold text-muted uppercase">
+                    {BRANDS.find((b) => b.slug === u.b)?.name}
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => openLead(`${u.name} launch alert`, `Get notified when bookings open in ${city}.`)}
-                    className="w-full py-1.5 rounded-lg border border-line hover:border-brand text-xs font-semibold text-brand transition cursor-pointer"
-                  >
-                    Alert me
-                  </button>
+                  <h3 className="text-sm font-bold text-text mt-0.5">{u.name}</h3>
+                  <div className="text-sm font-extrabold text-text mt-1">{u.price}</div>
                 </div>
-              </div>
+              </Link>
             ))}
           </div>
         )}
@@ -626,11 +639,11 @@ export default function HomePage() {
 
       {/* POPULAR BRANDS */}
       <section className="bg-surface border-y border-line py-12">
-        <div className="max-w-[1240px] mx-auto px-4">
+        <div className="max-w-[1060px] mx-auto px-4 sm:px-6">
           <div className="flex items-end justify-between gap-4 mb-6">
             <div>
               <h2 className="text-2xl sm:text-3xl font-extrabold text-text">Popular car brands</h2>
-              <p className="text-sm text-muted mt-0.5">Browse new cars, prices and authorised dealers by brand.</p>
+              <p className="text-sm text-muted mt-0.5">Browse new cars, prices and authorized dealers by brand.</p>
             </div>
             <Link to="/brands" className="text-sm font-semibold text-brand hover:underline whitespace-nowrap">
               All {BRANDS.length - 1} brands →
@@ -641,9 +654,9 @@ export default function HomePage() {
               <Link
                 key={b.slug}
                 to={`/brand/${b.slug}`}
-                className="flex flex-col items-center gap-2.5 p-4 rounded-2xl border border-line bg-surface-2/30 hover:bg-surface hover:border-brand/40 hover:shadow-sm transition text-center"
+                className="flex flex-col items-center gap-2.5 p-4 rounded-2xl border border-line bg-surface-2/30 hover:bg-surface hover:border-brand/60 transition-colors text-center"
               >
-                <BrandLogo brand={b} size={52} />
+                <BrandLogo brand={b} size={56} />
                 <span className="text-xs font-bold text-text">{b.name}</span>
               </Link>
             ))}
@@ -651,135 +664,213 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* FEATURED DEALERS IN CITY */}
-      <section className="max-w-[1240px] mx-auto px-4 py-12">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+      {/* AUTHORIZED DEALERS IN CITY (No Get best price button, no Change city button, real showroom photo + rich details) */}
+      <section className="max-w-[1060px] mx-auto px-4 sm:px-6 py-12">
+        <div className="flex items-end justify-between gap-4 mb-6">
           <div>
             <h2 className="text-2xl sm:text-3xl font-extrabold text-text">
-              Authorised dealers in <span className="text-brand">{city}</span>
+              Authorized dealers in <span className="text-brand">{city}</span>
             </h2>
-            <p className="text-sm text-muted mt-0.5">Verified showrooms for test drives, quotes and delivery.</p>
+            <p className="text-sm text-muted mt-0.5">Verified showrooms near you with distance, hours &amp; services.</p>
           </div>
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => setCityModalOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-line bg-surface text-xs font-semibold hover:border-text/30 cursor-pointer"
-            >
-              <MapPin className="w-3.5 h-3.5 text-brand" /> Change city
-            </button>
-            <Link to="/dealers" className="text-sm font-semibold text-brand hover:underline">
-              All dealers →
-            </Link>
-          </div>
+          <Link to="/dealers" className="text-sm font-semibold text-brand hover:underline whitespace-nowrap">
+            All dealers →
+          </Link>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {cityDealers.map((d) => (
-            <article key={d.id} className="bg-surface border border-line rounded-2xl p-4 flex flex-col justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <BrandLogo brand={d.brand} size={38} />
-                <div>
-                  <h3 className="text-sm font-bold text-text">
-                    <Link to={d.url} className="hover:text-brand transition-colors">
-                      {d.name}
-                    </Link>
-                  </h3>
-                  <span className="inline-flex items-center gap-1 text-[11px] font-medium text-accent">
-                    <CheckCircle2 className="w-3 h-3" /> Authorised {d.brand.name} {d.channel}
-                  </span>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {cityDealers.map((d) => {
+            const photos = getDealerPhotos(d);
+            const photo = photos[0];
+            return (
+              <article
+                key={d.id}
+                className="bg-surface border border-line hover:border-brand/60 rounded-2xl overflow-hidden flex flex-col sm:flex-row transition-colors"
+              >
+                {photo && (
+                  <div
+                    onClick={() =>
+                      openImageViewer(
+                        photos.map((p) => ({ src: p.src, part: `${d.name} — ${p.place}`, cat: 'Showroom' })),
+                        0,
+                        d.name
+                      )
+                    }
+                    className="sm:w-44 h-44 sm:h-auto shrink-0 bg-surface-2 cursor-pointer overflow-hidden"
+                  >
+                    <SmoothImage
+                      src={photo.src}
+                      alt={`${d.name} showroom`}
+                      wrapperClassName="w-full h-full"
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                )}
+
+                <div className="flex-1 p-4 flex flex-col justify-between gap-3">
+                  <div>
+                    <div className="flex items-center justify-between gap-2 mb-1.5">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <BrandLogo brand={d.brand} size={34} />
+                        <div className="min-w-0">
+                          <h3 className="text-sm font-bold text-text truncate">
+                            <Link to={d.url} className="hover:text-brand">
+                              {d.name}
+                            </Link>
+                          </h3>
+                          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-accent">
+                            <CheckCircle2 className="w-3 h-3" /> Authorized {d.brand.name} {d.channel}
+                          </span>
+                        </div>
+                      </div>
+                      <span className="px-2 py-0.5 rounded-full bg-brand-soft text-brand text-[10px] font-bold shrink-0">
+                        {d.distanceKm} km away
+                      </span>
+                    </div>
+
+                    <p className="text-xs text-muted line-clamp-2 mt-1.5">{d.description}</p>
+
+                    <div className="mt-2.5 space-y-1 text-[11px] text-muted">
+                      <div className="flex items-center gap-1.5">
+                        <MapPin className="w-3.5 h-3.5 text-brand shrink-0" />
+                        <span>{d.area}, {d.city}</span>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <Phone className="w-3.5 h-3.5 shrink-0" />
+                        <span>{d.phone}</span>
+                      </div>
+                      <div className={`flex items-center gap-1.5 ${hrs.open ? 'text-accent font-medium' : 'text-muted'}`}>
+                        <Clock className="w-3.5 h-3.5 shrink-0" />
+                        <span>{hrs.text}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2 pt-2 border-t border-line">
+                    <div className="flex flex-wrap gap-1">
+                      {d.services.map((s) => (
+                        <span key={s} className="px-2 py-0.5 rounded-md bg-surface-2 text-[10px] font-semibold text-text">
+                          {s}
+                        </span>
+                      ))}
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <a
+                        href={d.maps}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-muted hover:text-text"
+                      >
+                        <Navigation className="w-3 h-3" /> Map
+                      </a>
+                      <Link to={d.url} className="text-xs font-bold text-brand hover:underline">
+                        Showroom →
+                      </Link>
+                    </div>
+                  </div>
                 </div>
-              </div>
-              <div className="space-y-1 text-xs text-muted">
-                <div className="flex items-center gap-1.5">
-                  <MapPin className="w-3.5 h-3.5 shrink-0" />
-                  <span>{d.area}, {d.city}</span>
-                </div>
-                <div className={`flex items-center gap-1.5 ${hrs.open ? 'text-accent' : 'text-muted'}`}>
-                  <Clock className="w-3.5 h-3.5 shrink-0" />
-                  <span>{hrs.text}</span>
-                </div>
-              </div>
-              <div className="flex items-center gap-2 pt-1">
-                <button
-                  type="button"
-                  onClick={() => openLead(`${d.name} (${d.city})`)}
-                  className="flex-1 py-2 rounded-xl bg-brand hover:bg-brand-dark text-white text-xs font-semibold transition cursor-pointer"
-                >
-                  Get best price
-                </button>
-                <Link
-                  to={d.url}
-                  className="px-3 py-2 rounded-xl border border-line hover:bg-surface-2 text-xs font-semibold text-text transition"
-                >
-                  Showroom
-                </Link>
-              </div>
-            </article>
-          ))}
+              </article>
+            );
+          })}
         </div>
       </section>
 
       {/* OFFERS & NEWS */}
       <section className="bg-surface border-t border-line py-12">
-        <div className="max-w-[1240px] mx-auto px-4 grid grid-cols-1 lg:grid-cols-12 gap-8">
-          <div className="lg:col-span-5">
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-xl font-extrabold text-text">Latest dealer offers</h2>
+        <div className="max-w-[1060px] mx-auto px-4 sm:px-6 space-y-10">
+          {/* Latest Dealer Offers (Rich cards with car photo, car details, offer breakdown) */}
+          <div>
+            <div className="flex items-center justify-between mb-5">
+              <div>
+                <h2 className="text-xl sm:text-2xl font-extrabold text-text">Latest dealer offers</h2>
+                <p className="text-xs text-muted mt-0.5">Verified discounts, exchange bonuses and festive deals.</p>
+              </div>
               <Link to="/offers" className="text-xs font-semibold text-brand hover:underline">
                 All offers →
               </Link>
             </div>
-            <div className="space-y-3">
-              {OFFERS.slice(0, 4).map(([mid, dealer, area, , items]) => {
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {OFFERS.slice(0, 4).map(([mid, dealer, area, validTill, items]) => {
                 const m = getModel(mid);
                 if (!m) return null;
                 const total = items.reduce((s, [, , a]) => s + a, 0);
                 return (
-                  <div key={mid} className="p-3.5 rounded-2xl border border-line bg-surface-2/40 flex items-center justify-between gap-3">
-                    <div>
-                      <Link to={`/model/${m.id}`} className="text-sm font-bold text-text hover:text-brand">
-                        {m.full}
-                      </Link>
-                      <div className="text-xs text-muted">{dealer} · {area}</div>
+                  <article
+                    key={mid}
+                    className="p-4 rounded-2xl border border-line hover:border-brand/60 bg-surface-2/30 flex flex-col sm:flex-row gap-4 transition-colors"
+                  >
+                    <Link
+                      to={`/model/${m.id}`}
+                      className="sm:w-36 h-28 rounded-xl bg-surface border border-line flex items-center justify-center p-2 shrink-0 overflow-hidden"
+                    >
+                      <CarVisual model={m} useCutout imgClassName="max-h-24 w-auto object-contain" />
+                    </Link>
+                    <div className="flex-1 flex flex-col justify-between gap-2 min-w-0">
+                      <div>
+                        <div className="flex items-start justify-between gap-2">
+                          <div>
+                            <Link to={`/model/${m.id}`} className="text-sm font-extrabold text-text hover:text-brand">
+                              {m.full}
+                            </Link>
+                            <div className="text-[11px] text-muted">
+                              {m.fuels.join(' / ')} · {m.effText} · {priceRange(m)}
+                            </div>
+                          </div>
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-accent-soft text-accent text-xs font-extrabold shrink-0">
+                            <Gift className="w-3 h-3" /> {inr(total)}
+                          </span>
+                        </div>
+                        <div className="flex flex-wrap gap-1.5 mt-2">
+                          {items.map(([type, label, amt]) => (
+                            <span
+                              key={`${type}-${label}`}
+                              className="px-2 py-0.5 rounded-md bg-surface border border-line text-[10px] font-medium text-text"
+                            >
+                              {label}: <b className="text-accent">{inr(amt)}</b>
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                      <div className="flex items-center justify-between text-[11px] text-muted pt-1.5 border-t border-line">
+                        <span>
+                          {dealer} · {area} (till{' '}
+                          {new Date(validTill + 'T00:00:00').toLocaleDateString('en-IN', {
+                            day: 'numeric',
+                            month: 'short',
+                          })}
+                          )
+                        </span>
+                        <Link to={`/offers`} className="font-bold text-brand hover:underline shrink-0">
+                          View offer →
+                        </Link>
+                      </div>
                     </div>
-                    <div className="text-right shrink-0">
-                      <div className="text-sm font-extrabold text-accent">Save {inr(total)}</div>
-                      <button
-                        type="button"
-                        onClick={() => openLead(`${m.full} offer at ${dealer}`)}
-                        className="text-[11px] font-semibold text-brand hover:underline cursor-pointer"
-                      >
-                        Claim →
-                      </button>
-                    </div>
-                  </div>
+                  </article>
                 );
               })}
             </div>
           </div>
 
-          <div className="lg:col-span-7">
-            <h2 className="text-xl font-extrabold text-text mb-4">Auto news &amp; reviews</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {/* Auto News & Reviews */}
+          <div>
+            <h2 className="text-xl sm:text-2xl font-extrabold text-text mb-4">Auto news &amp; reviews</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {NEWS.map((n) => {
                 const m = getModel(n.modelId);
                 return (
                   <Link
                     key={n.title}
                     to={n.to}
-                    className="rounded-2xl border border-line bg-surface-2/30 overflow-hidden hover:shadow-md transition group flex flex-col"
+                    className="rounded-2xl border border-line hover:border-brand/60 bg-surface-2/30 overflow-hidden transition-colors flex flex-col"
                   >
                     <div className="h-32 bg-surface-2 relative overflow-hidden flex items-center justify-center">
-                      <span className="absolute top-2 left-2 z-10 px-2 py-0.5 rounded-full bg-surface/90 text-[10px] font-bold text-text">
+                      <span className="absolute top-2 left-2 z-10 px-2 py-0.5 rounded-full bg-surface/95 border border-line text-[10px] font-bold text-text">
                         {n.cat}
                       </span>
-                      <CarVisual model={m} imgClassName="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+                      <CarVisual model={m} imgClassName="w-full h-full object-cover" />
                     </div>
                     <div className="p-3.5 flex-1 flex flex-col justify-between">
-                      <h3 className="text-sm font-bold text-text group-hover:text-brand transition-colors leading-snug">
-                        {n.title}
-                      </h3>
+                      <h3 className="text-sm font-bold text-text leading-snug">{n.title}</h3>
                       <span className="text-[11px] text-muted mt-2">{n.time}</span>
                     </div>
                   </Link>

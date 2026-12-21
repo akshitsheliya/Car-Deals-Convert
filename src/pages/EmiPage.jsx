@@ -5,6 +5,7 @@ import { MODELS, getModel, getVariant } from '../data/cars';
 import { useApp } from '../context/AppContext';
 import { inr, price, clamp, onRoadPct, emiOf } from '../utils/format';
 import CarVisual from '../components/CarVisual';
+import CustomSelect from '../components/CustomSelect';
 
 const TENURES = [1, 2, 3, 4, 5, 6, 7];
 const BANK_RATES = [
@@ -143,7 +144,7 @@ export default function EmiPage() {
   };
 
   return (
-    <div className="max-w-[1240px] mx-auto px-4 py-8">
+    <div className="max-w-[1060px] mx-auto px-4 sm:px-6 py-8">
       <div className="mb-6">
         <div className="text-xs text-muted mb-2 flex items-center gap-1.5">
           <Link to="/" className="hover:text-brand">Home</Link>
@@ -189,42 +190,37 @@ export default function EmiPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-semibold text-text mb-1">Select car (optional)</label>
-              <select
+              <CustomSelect
                 value={modelId}
-                onChange={(e) => handleModelChange(e.target.value)}
-                className="w-full px-3 py-2.5 rounded-xl bg-surface-2 border border-line text-sm text-text"
-              >
-                <option value="">Custom price</option>
-                {modelsByBrand.map(([bName, ms]) => (
-                  <optgroup key={bName} label={bName}>
-                    {ms.map((m) => (
-                      <option key={m.id} value={m.id}>
-                        {m.full}
-                      </option>
-                    ))}
-                  </optgroup>
-                ))}
-              </select>
+                onChange={handleModelChange}
+                searchable
+                placeholder="Custom price"
+                groups={[
+                  { label: '', options: [{ value: '', label: 'Custom price' }] },
+                  ...modelsByBrand.map(([bName, ms]) => ({
+                    label: bName,
+                    options: ms.map((m) => ({ value: m.id, label: m.full })),
+                  })),
+                ]}
+              />
             </div>
 
             <div>
               <label className="block text-xs font-semibold text-text mb-1">Variant</label>
-              <select
+              <CustomSelect
                 disabled={!selectedModel}
                 value={selectedVariant?.id || ''}
-                onChange={(e) => handleVariantChange(e.target.value)}
-                className="w-full px-3 py-2.5 rounded-xl bg-surface-2 border border-line text-sm text-text disabled:opacity-50"
-              >
-                {!selectedModel ? (
-                  <option value="">Select a car first</option>
-                ) : (
-                  selectedModel.variants.map((v) => (
-                    <option key={v.id} value={v.id}>
-                      {v.name} · {price(v.price)}
-                    </option>
-                  ))
-                )}
-              </select>
+                onChange={handleVariantChange}
+                placeholder="Select a car first"
+                options={
+                  selectedModel
+                    ? selectedModel.variants.map((v) => ({
+                        value: v.id,
+                        label: `${v.name} · ${price(v.price)}`,
+                      }))
+                    : []
+                }
+              />
             </div>
           </div>
 

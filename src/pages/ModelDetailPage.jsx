@@ -1,15 +1,16 @@
 import React, { useState, useMemo } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
-  Star, Shield, Heart, MapPin, Check, X, ThumbsUp, ChevronLeft, ChevronRight,
-  Image as ImageIcon, ExternalLink, Clock, Gift, Maximize2
+  Star, Shield, Bookmark, MapPin, Check, X, ThumbsUp, ChevronLeft, ChevronRight,
+  Image as ImageIcon, ExternalLink, Clock, Gift, Maximize2, Phone
 } from 'lucide-react';
 import { getModel, getBrand, TIER_FEATURES, OFFERS } from '../data/cars';
-import { CAR_GALLERY, CAR_PHOTOS } from '../data/media';
-import { getDealersForModel, getOpenState } from '../data/dealers';
+import { getModelGallery } from '../data/media';
+import { getDealersForModel, getOpenState, getDealerPhotos } from '../data/dealers';
 import { useApp, MAX_COMPARE } from '../context/AppContext';
 import { price, priceRange, lakh, inr, onRoadPrice, onRoadPct } from '../utils/format';
 import { specGroups, analyseModel, getSampleReviews } from '../utils/specs';
+import { useLockBodyScroll } from '../utils/useLockBodyScroll';
 import CarVisual from '../components/CarVisual';
 import SmoothImage from '../components/SmoothImage';
 import BrandLogo from '../components/BrandLogo';
@@ -27,14 +28,9 @@ export default function ModelDetailPage() {
   const [transFilter, setTransFilter] = useState('');
   const [activeSpecTab, setActiveSpecTab] = useState('engine');
   const [helpfulIds, setHelpfulIds] = useState({});
+  useLockBodyScroll(breakupOpen);
 
-  const galleryItems = useMemo(() => {
-    const custom = CAR_GALLERY[model.id];
-    if (custom?.length) return custom;
-    const p = CAR_PHOTOS[model.id];
-    if (p) return [{ src: p.src, part: `${model.full} Exterior`, cat: 'Exterior', credit: `Photo: ${p.artist} · ${p.license}` }];
-    return [];
-  }, [model.id, model.full]);
+  const galleryItems = useMemo(() => getModelGallery(model), [model]);
 
   const baseVariant = model.variants[0];
   const isFav = favs.has(model.id);
@@ -90,7 +86,7 @@ export default function ModelDetailPage() {
   const activeColor = model.colors[selectedColorIdx] || model.colors[0];
 
   return (
-    <div className="max-w-[1240px] mx-auto px-4 py-8">
+    <div className="max-w-[1060px] mx-auto px-4 sm:px-6 py-8">
       {/* Breadcrumbs */}
       <nav className="text-xs text-muted mb-5 flex flex-wrap items-center gap-1.5">
         <Link to="/" className="hover:text-brand">Home</Link>
@@ -124,7 +120,7 @@ export default function ModelDetailPage() {
                   alt={galleryItems[galleryIdx]?.part || model.full}
                   priority
                   wrapperClassName="w-full h-full"
-                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+                  className="w-full h-full object-cover"
                 />
                 <span className="absolute top-3 right-3 px-2.5 py-1.5 rounded-lg bg-black/60 border border-white/15 text-white text-[11px] font-semibold inline-flex items-center gap-1.5 backdrop-blur-md opacity-85 group-hover:opacity-100">
                   <Maximize2 className="w-3.5 h-3.5" /> Full view
@@ -272,18 +268,17 @@ export default function ModelDetailPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-3 pt-2">
-            <button
-              type="button"
-              onClick={() => openLead(model.full)}
-              className="flex-1 py-3 px-5 rounded-xl bg-brand hover:bg-brand-dark text-white font-bold text-sm transition cursor-pointer"
+            <Link
+              to={`/emi?m=${model.id}`}
+              className="flex-1 py-3 px-5 rounded-xl bg-brand hover:bg-brand-dark text-white text-center font-bold text-sm transition-colors"
             >
-              Get on-road price &amp; offers
-            </button>
+              Calculate EMI
+            </Link>
             <button
               type="button"
               onClick={() => toggleCompare(baseVariant.id, `${model.name} ${baseVariant.name}`)}
-              className={`px-4 py-3 rounded-xl border text-sm font-semibold transition cursor-pointer ${
-                isCmp ? 'border-brand bg-brand-soft text-brand' : 'border-line hover:bg-surface-2 text-text'
+              className={`px-4 py-3 rounded-xl border text-sm font-semibold transition-colors cursor-pointer ${
+                isCmp ? 'border-brand bg-brand-soft text-brand' : 'border-line hover:border-brand text-text'
               }`}
             >
               {isCmp ? 'In compare ✓' : '+ Add to compare'}
@@ -292,11 +287,11 @@ export default function ModelDetailPage() {
               type="button"
               onClick={() => toggleFav(model.id, model.name)}
               aria-label="Save car"
-              className={`p-3 rounded-xl border transition cursor-pointer ${
-                isFav ? 'bg-brand text-white border-brand' : 'border-line text-muted hover:text-brand'
+              className={`p-3 rounded-xl border transition-colors cursor-pointer ${
+                isFav ? 'bg-brand text-white border-brand' : 'border-line text-muted hover:text-brand hover:border-brand'
               }`}
             >
-              <Heart className="w-5 h-5" fill={isFav ? 'currentColor' : 'none'} />
+              <Bookmark className="w-5 h-5" fill={isFav ? 'currentColor' : 'none'} />
             </button>
           </div>
         </div>
@@ -392,13 +387,12 @@ export default function ModelDetailPage() {
                     >
                       EMI
                     </Link>
-                    <button
-                      type="button"
-                      onClick={() => openLead(`${model.full} ${v.name}`)}
-                      className="px-3 py-1.5 rounded-lg bg-brand-soft text-brand hover:bg-brand hover:text-white text-xs font-semibold transition cursor-pointer"
+                    <Link
+                      to={`/variant/${v.id}`}
+                      className="px-3 py-1.5 rounded-lg bg-brand-soft text-brand hover:bg-brand hover:text-white text-xs font-semibold transition-colors inline-block"
                     >
-                      Get quote
-                    </button>
+                      Specs →
+                    </Link>
                   </td>
                 </tr>
               ))}
@@ -443,7 +437,7 @@ export default function ModelDetailPage() {
               <div className="px-3 py-1.5 rounded-xl bg-accent text-white font-extrabold text-lg">
                 {analysis.expert10}/10
               </div>
-              <span className="text-xs text-muted">CarsOne data-driven score</span>
+              <span className="text-xs text-muted">CarOne data-driven score</span>
             </div>
           </div>
 
@@ -510,54 +504,69 @@ export default function ModelDetailPage() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {dealers.map((d) => (
-            <article key={d.id} className="p-4 rounded-2xl border border-line bg-surface-2/30 flex flex-col justify-between gap-3">
-              <div>
-                <div className="flex items-center gap-2.5 mb-2">
-                  <BrandLogo brand={d.brand} size={32} />
-                  <div>
-                    <Link to={d.url} className="text-sm font-bold text-text hover:text-brand block">
-                      {d.name}
-                    </Link>
-                    <span className="text-[11px] text-accent font-medium">
-                      Authorised {d.brand.name} {d.channel}
+          {dealers.map((d) => {
+            const dPhoto = getDealerPhotos(d)[0];
+            return (
+              <article key={d.id} className="rounded-2xl border border-line hover:border-brand/60 bg-surface-2/30 overflow-hidden flex flex-col justify-between transition-colors">
+                {dPhoto && (
+                  <div className="h-32 bg-surface-2 overflow-hidden relative">
+                    <img src={dPhoto.src} alt={d.name} className="w-full h-full object-cover" />
+                    <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-brand text-white text-[10px] font-bold">
+                      {d.distanceKm} km away
                     </span>
                   </div>
-                </div>
-                <div className="text-xs text-muted space-y-1">
-                  <div className="flex items-center gap-1.5">
-                    <MapPin className="w-3.5 h-3.5" /> {d.area}, {d.city}
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <Clock className="w-3.5 h-3.5" /> {hrs.text}
-                  </div>
-                </div>
-                {d.offer && (
-                  <div className="mt-2.5 p-2 rounded-xl bg-accent-soft text-accent text-xs font-semibold flex items-center gap-1.5">
-                    <Gift className="w-3.5 h-3.5 shrink-0" />
-                    Save up to {inr(d.offer.total)}
-                  </div>
                 )}
-              </div>
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  onClick={() => openLead(`${model.full} at ${d.name}`)}
-                  className="flex-1 py-2 rounded-xl bg-brand text-white text-xs font-semibold cursor-pointer"
-                >
-                  Get best price
-                </button>
-                <a
-                  href={d.maps}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="px-3 py-2 rounded-xl border border-line text-xs font-semibold inline-flex items-center gap-1 hover:bg-surface"
-                >
-                  Map <ExternalLink className="w-3 h-3" />
-                </a>
-              </div>
-            </article>
-          ))}
+                <div className="p-4 flex-1 flex flex-col justify-between gap-3">
+                  <div>
+                    <div className="flex items-center gap-2.5 mb-2">
+                      <BrandLogo brand={d.brand} size={32} />
+                      <div>
+                        <Link to={d.url} className="text-sm font-bold text-text hover:text-brand block">
+                          {d.name}
+                        </Link>
+                        <span className="text-[11px] text-accent font-medium">
+                          Authorized {d.brand.name} {d.channel}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="text-xs text-muted space-y-1">
+                      <div className="flex items-center gap-1.5">
+                        <MapPin className="w-3.5 h-3.5 text-brand" /> {d.area}, {d.city}
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <Phone className="w-3.5 h-3.5" /> {d.phone}
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <Clock className="w-3.5 h-3.5" /> {hrs.text}
+                      </div>
+                    </div>
+                    {d.offer && (
+                      <div className="mt-2.5 p-2 rounded-xl bg-accent-soft text-accent text-xs font-semibold flex items-center gap-1.5">
+                        <Gift className="w-3.5 h-3.5 shrink-0" />
+                        Save up to {inr(d.offer.total)}
+                      </div>
+                    )}
+                  </div>
+                  <div className="flex gap-2">
+                    <Link
+                      to={d.url}
+                      className="flex-1 py-2 rounded-xl bg-brand hover:bg-brand-dark text-white text-center text-xs font-semibold transition-colors"
+                    >
+                      Storefront →
+                    </Link>
+                    <a
+                      href={d.maps}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-3 py-2 rounded-xl border border-line text-xs font-semibold inline-flex items-center gap-1 hover:border-brand transition-colors"
+                    >
+                      Map <ExternalLink className="w-3 h-3" />
+                    </a>
+                  </div>
+                </div>
+              </article>
+            );
+          })}
         </div>
       </section>
 
@@ -618,7 +627,7 @@ export default function ModelDetailPage() {
           onClick={() => setBreakupOpen(false)}
         >
           <div
-            className="bg-surface border border-line rounded-2xl w-full max-w-3xl max-h-[85vh] overflow-y-auto p-6 shadow-2xl relative"
+            className="bg-surface border border-line rounded-2xl w-full max-w-3xl max-h-[85vh] overflow-y-auto overscroll-contain p-6 shadow-2xl relative"
             onClick={(e) => e.stopPropagation()}
           >
             <button

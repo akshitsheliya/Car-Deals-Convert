@@ -20,7 +20,7 @@ export function CityModal() {
       onClick={() => setCityModalOpen(false)}
     >
       <div
-        className="bg-surface border border-line rounded-2xl w-full max-w-2xl max-h-[85vh] overflow-y-auto shadow-2xl p-6 relative"
+        className="bg-surface border border-line rounded-2xl w-full max-w-2xl max-h-[85vh] overflow-y-auto overscroll-contain shadow-2xl p-6 relative"
         onClick={(e) => e.stopPropagation()}
       >
         <button
