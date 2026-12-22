@@ -1,46 +1,87 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, ArrowRight, Sparkles, Maximize2 } from 'lucide-react';
-import { HERO_SLIDES } from '../data/media';
+import { ChevronLeft, ChevronRight, ArrowRight, Maximize2 } from 'lucide-react';
+import { HERO_SLIDES, HERO_ROLLS_PICKS } from '../data/media';
 import { useApp } from '../context/AppContext';
 
 export default function HeroBanner() {
   const { openImageViewer } = useApp();
-  const [slideIdx, setSlideIdx] = useState(0);
+  const [pos, setPos] = useState({ batchIdx: 0, slideIdx: 0 });
   const [isHovered, setIsHovered] = useState(false);
 
+  const batches = useMemo(
+    () => [
+      { id: 'bmw', label: 'BMW Flagship Series', shortName: 'BMW (6)', slides: HERO_SLIDES },
+      {
+        id: 'rolls',
+        label: 'Rolls-Royce Bespoke Collection',
+        shortName: 'Rolls-Royce (5)',
+        slides: HERO_ROLLS_PICKS.slice(0, 5),
+      },
+    ],
+    []
+  );
+
+  const allSlides = useMemo(() => batches.flatMap((b) => b.slides), [batches]);
+  const currentBatch = batches[pos.batchIdx] || batches[0];
+  const slides = currentBatch.slides;
+  const slideIdx = Math.min(pos.slideIdx, slides.length - 1);
+  const activeSlide = slides[slideIdx] || slides[0];
+
   useEffect(() => {
-    if (isHovered || HERO_SLIDES.length <= 1) return;
+    if (isHovered || slides.length <= 1) return;
     const timer = setInterval(() => {
-      setSlideIdx((prev) => (prev + 1) % HERO_SLIDES.length);
+      setPos((prev) => {
+        const curSlides = batches[prev.batchIdx].slides;
+        if (prev.slideIdx < curSlides.length - 1) {
+          return { batchIdx: prev.batchIdx, slideIdx: prev.slideIdx + 1 };
+        }
+        return { batchIdx: (prev.batchIdx + 1) % batches.length, slideIdx: 0 };
+      });
     }, 6000);
     return () => clearInterval(timer);
-  }, [isHovered, slideIdx]);
-
-  const activeSlide = HERO_SLIDES[slideIdx] || HERO_SLIDES[0];
+  }, [isHovered, batches]);
 
   const handlePrev = (e) => {
     e.stopPropagation();
-    setSlideIdx((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length);
+    setPos((prev) => {
+      if (prev.slideIdx > 0) {
+        return { batchIdx: prev.batchIdx, slideIdx: prev.slideIdx - 1 };
+      }
+      const prevBatchIdx = (prev.batchIdx - 1 + batches.length) % batches.length;
+      return { batchIdx: prevBatchIdx, slideIdx: batches[prevBatchIdx].slides.length - 1 };
+    });
   };
 
   const handleNext = (e) => {
     e.stopPropagation();
-    setSlideIdx((prev) => (prev + 1) % HERO_SLIDES.length);
+    setPos((prev) => {
+      const curSlides = batches[prev.batchIdx].slides;
+      if (prev.slideIdx < curSlides.length - 1) {
+        return { batchIdx: prev.batchIdx, slideIdx: prev.slideIdx + 1 };
+      }
+      return { batchIdx: (prev.batchIdx + 1) % batches.length, slideIdx: 0 };
+    });
   };
 
   const handleOpenGallery = () => {
+    const globalIdx = allSlides.findIndex((s) => s.id === activeSlide.id);
     openImageViewer(
-      HERO_SLIDES.map((s) => ({
+      allSlides.map((s) => ({
         src: s.image,
         part: `${s.name} — ${s.shortLabel}`,
         cat: 'Exterior',
         credit: s.brand,
       })),
-      slideIdx,
+      globalIdx >= 0 ? globalIdx : 0,
       activeSlide.name
     );
   };
+
+  const isRolls = currentBatch.id === 'rolls';
+  const primaryLink = isRolls ? '/new-launches' : activeSlide.link;
+  const primaryText = isRolls ? 'Explore Rolls-Royce Launches' : 'Explore 360° & Specs';
+  const secondaryText = isRolls ? 'View Bespoke Photos' : 'View Track Photos';
 
   return (
     <section className="relative bg-zinc-950 text-white overflow-hidden border-b border-line" aria-label="Featured flagship showcase">
@@ -50,22 +91,25 @@ export default function HeroBanner() {
         onClick={handleOpenGallery}
         className="relative h-[460px] sm:h-[520px] lg:h-[580px] w-full overflow-hidden bg-zinc-950 cursor-pointer group"
       >
-        {/* Full-Bleed Crossfading 4K Slides */}
-        {HERO_SLIDES.map((slide, i) => (
-          <img
-            key={slide.id}
-            src={slide.image}
-            alt={slide.name}
-            loading={i === 0 ? 'eager' : 'lazy'}
-            fetchPriority={i === 0 ? 'high' : 'auto'}
-            className={`absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-700 ${
-              i === slideIdx ? 'opacity-100 z-0' : 'opacity-0 pointer-events-none'
-            }`}
-          />
-        ))}
+        {/* Full-Bleed Crossfading 4K Slides (zero side gaps) */}
+        {slides.map((slide, i) => {
+          const isCurrent = i === slideIdx;
+          return (
+            <img
+              key={slide.id}
+              src={slide.image}
+              alt={slide.name}
+              loading={i === 0 ? 'eager' : 'lazy'}
+              fetchPriority={i === 0 ? 'high' : 'auto'}
+              className={`absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-700 ${
+                isCurrent ? 'opacity-100 z-0' : 'opacity-0 pointer-events-none'
+              }`}
+            />
+          );
+        })}
 
         {/* Multi-stop Cinematic Vignette */}
-        <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/55 to-transparent pointer-events-none z-10" />
+        <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/45 to-transparent pointer-events-none z-10" />
         <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-black/25 pointer-events-none z-10" />
 
         {/* Top-right Gallery Hint */}
@@ -77,7 +121,7 @@ export default function HeroBanner() {
           }}
           className="absolute top-5 right-5 z-20 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-black/50 backdrop-blur-md border border-white/20 text-white text-xs font-semibold hover:bg-black/70 transition-colors cursor-pointer"
         >
-          <Maximize2 className="w-3.5 h-3.5" /> Full Gallery ({HERO_SLIDES.length})
+          <Maximize2 className="w-3.5 h-3.5" /> Full Gallery ({allSlides.length})
         </button>
 
         {/* Left-Aligned Luxury Content (full-width edge padding, no side gap) */}
@@ -86,13 +130,6 @@ export default function HeroBanner() {
           onClick={(e) => e.stopPropagation()}
         >
           <div className="max-w-2xl">
-            <div className="mb-3">
-              <span className="bg-white/10 backdrop-blur-md border border-white/20 text-white text-[11px] font-semibold px-3.5 py-1.5 rounded-full inline-flex items-center gap-2">
-                <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-                {activeSlide.badge}
-              </span>
-            </div>
-
             <p className="text-zinc-300 font-mono tracking-widest text-[11px] uppercase mb-1.5">
               {activeSlide.brand}
             </p>
@@ -127,17 +164,17 @@ export default function HeroBanner() {
             {/* Apple-Style Action Buttons */}
             <div className="mt-5 flex flex-wrap items-center gap-3">
               <Link
-                to={activeSlide.link}
+                to={primaryLink}
                 className="bg-white text-black font-bold text-xs sm:text-sm px-6 py-3 rounded-full hover:bg-zinc-200 transition-colors inline-flex items-center gap-2"
               >
-                Explore 360° &amp; Specs <ArrowRight className="w-4 h-4" />
+                {primaryText} <ArrowRight className="w-4 h-4" />
               </Link>
               <button
                 type="button"
                 onClick={handleOpenGallery}
                 className="bg-white/10 text-white backdrop-blur-md border border-white/20 font-medium text-xs sm:text-sm px-5 py-3 rounded-full hover:bg-white/20 transition-colors cursor-pointer"
               >
-                View Track Photos
+                {secondaryText}
               </button>
             </div>
           </div>
@@ -149,13 +186,13 @@ export default function HeroBanner() {
           onClick={(e) => e.stopPropagation()}
         >
           <div className="flex items-center gap-2 overflow-x-auto pb-1 flex-1">
-            {HERO_SLIDES.map((slide, i) => {
+            {slides.map((slide, i) => {
               const isActive = i === slideIdx;
               return (
                 <button
                   key={slide.id}
                   type="button"
-                  onClick={() => setSlideIdx(i)}
+                  onClick={() => setPos({ batchIdx: pos.batchIdx, slideIdx: i })}
                   className={`relative overflow-hidden rounded-xl px-3 py-2 text-left transition-colors cursor-pointer backdrop-blur-md border shrink-0 min-w-[115px] ${
                     isActive
                       ? 'bg-white/15 border-white/35 text-white'
@@ -163,13 +200,13 @@ export default function HeroBanner() {
                   }`}
                 >
                   <span className="block text-[9px] uppercase tracking-wider opacity-75">
-                    0{i + 1} / 0{HERO_SLIDES.length}
+                    0{i + 1} / 0{slides.length}
                   </span>
                   <span className="block text-[11px] font-semibold truncate">{slide.shortLabel}</span>
                   {/* Animated Progress Bar on Active Slide */}
                   <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-white/15">
                     {isActive && !isHovered && (
-                      <span key={slideIdx} className="block h-full bg-white animate-hero-progress" />
+                      <span key={`${pos.batchIdx}-${slideIdx}`} className="block h-full bg-white animate-hero-progress" />
                     )}
                     {isActive && isHovered && <span className="block h-full w-full bg-white/70" />}
                   </span>

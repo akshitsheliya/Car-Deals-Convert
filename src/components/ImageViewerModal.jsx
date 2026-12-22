@@ -1,13 +1,12 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
-  X, ChevronLeft, ChevronRight, Download, Share2, ZoomIn, ZoomOut, Rotate3d, Play, Pause,
+  X, ChevronLeft, ChevronRight, Download, Share2, ZoomIn, ZoomOut,
   Image as ImageIcon, Car, Gauge, Monitor, Armchair, Wind, Sliders, Lightbulb, Sparkles
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
-import { AVAILABLE_COLORS, getModel360Frames, getFallbackCarImage } from '../services/carImagesApi';
+import { getFallbackCarImage } from '../services/carImagesApi';
 
 const CAT_ICONS = {
-  '360° Studio': Rotate3d,
   All: ImageIcon,
   Exterior: Car,
   Dashboard: Gauge,
@@ -25,60 +24,31 @@ export default function ImageViewerModal() {
   const [activeCat, setActiveCat] = useState('All');
   const [idx, setIdx] = useState(0);
   const [zoomed, setZoomed] = useState(false);
-  const [colorSlug, setColorSlug] = useState('');
-  const [autoSpin, setAutoSpin] = useState(false);
   const [failedUrls, setFailedUrls] = useState({});
-
-  const dragStartX = useRef(null);
-  const dragStartIdx = useRef(0);
 
   const images = imageViewer?.images || [];
   const studioModel = imageViewer?.model || null;
 
-  const studioFrames = useMemo(
-    () => (studioModel ? getModel360Frames(studioModel, colorSlug, 1200) : []),
-    [studioModel, colorSlug]
-  );
-
   const categories = useMemo(() => {
     const cats = [...new Set(images.map((im) => im.cat).filter(Boolean))];
-    const base = cats.length > 1 ? [...cats, 'All'] : cats;
-    return studioModel ? ['360° Studio', ...base] : base;
-  }, [images, studioModel]);
+    return cats.length > 1 ? [...cats, 'All'] : cats;
+  }, [images]);
 
   const filtered = useMemo(() => {
-    if (activeCat === '360° Studio') {
-      return studioFrames.map((f) => ({
-        src: f.src,
-        fallbackSrc: f.fallbackSrc,
-        part: `${studioModel?.full || ''} — ${f.name}`,
-        credit: 'CarImagesAPI 360° Studio',
-      }));
-    }
     if (!categories.length || activeCat === 'All') return images;
     return images.filter((im) => im.cat === activeCat);
-  }, [images, activeCat, categories, studioFrames, studioModel]);
+  }, [images, activeCat, categories]);
 
   useEffect(() => {
     if (!imageViewer) return;
     const initialCat = categories.includes('Exterior')
       ? 'Exterior'
-      : categories.includes('360° Studio')
-      ? '360° Studio'
       : categories[0] || 'All';
     setActiveCat(initialCat);
     setIdx(imageViewer.index || 0);
     setZoomed(false);
-    setColorSlug('');
-    setAutoSpin(false);
     setFailedUrls({});
   }, [imageViewer]);
-
-  useEffect(() => {
-    if (!autoSpin || activeCat !== '360° Studio' || filtered.length <= 1) return;
-    const t = setInterval(() => setIdx((i) => (i + 1) % filtered.length), 650);
-    return () => clearInterval(t);
-  }, [autoSpin, activeCat, filtered.length]);
 
   useEffect(() => {
     if (!imageViewer) return;
@@ -86,12 +56,10 @@ export default function ImageViewerModal() {
       if (e.key === 'Escape') closeImageViewer();
       if (e.key === 'ArrowRight') {
         setZoomed(false);
-        setAutoSpin(false);
         setIdx((i) => (i + 1) % Math.max(1, filtered.length));
       }
       if (e.key === 'ArrowLeft') {
         setZoomed(false);
-        setAutoSpin(false);
         setIdx((i) => (i - 1 + Math.max(1, filtered.length)) % Math.max(1, filtered.length));
       }
     };
@@ -110,7 +78,6 @@ export default function ImageViewerModal() {
     setActiveCat(cat);
     setIdx(0);
     setZoomed(false);
-    setAutoSpin(false);
   };
 
   const handleShare = async () => {
@@ -124,25 +91,6 @@ export default function ImageViewerModal() {
     } catch {
       // ignore cancel
     }
-  };
-
-  const onPointerDown = (e) => {
-    if (activeCat !== '360° Studio') return;
-    setAutoSpin(false);
-    dragStartX.current = e.clientX;
-    dragStartIdx.current = safeIdx;
-  };
-  const onPointerMove = (e) => {
-    if (dragStartX.current === null || activeCat !== '360° Studio') return;
-    const dx = e.clientX - dragStartX.current;
-    const step = Math.round(dx / 40);
-    if (step !== 0) {
-      const next = ((dragStartIdx.current - step) % filtered.length + filtered.length) % filtered.length;
-      if (next !== idx) setIdx(next);
-    }
-  };
-  const onPointerUp = () => {
-    dragStartX.current = null;
   };
 
   return (
@@ -193,37 +141,27 @@ export default function ImageViewerModal() {
       </div>
 
       {/* Main Stage */}
-      <div
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={onPointerUp}
-        onPointerLeave={onPointerUp}
-        className={`relative flex-1 flex items-center justify-center overflow-hidden p-4 sm:p-8 bg-white ${
-          activeCat === '360° Studio' ? 'cursor-grab active:cursor-grabbing' : ''
-        }`}
-      >
+      <div className="relative flex-1 flex items-center justify-center overflow-hidden p-4 sm:p-8 bg-white">
         <div className="relative max-w-5xl max-h-full flex items-center justify-center">
           <img
             src={displaySrc}
             alt={current.part || imageViewer.title || 'Car image'}
             draggable={false}
-            onClick={() => {
-              if (activeCat !== '360° Studio') setZoomed((z) => !z);
-            }}
+            onClick={() => setZoomed((z) => !z)}
             onDoubleClick={() => setZoomed((z) => !z)}
             onError={() => {
               if (!failedUrls[current.src]) {
                 setFailedUrls((prev) => ({ ...prev, [current.src]: true }));
               }
             }}
-            title={zoomed ? 'Click to reset zoom' : 'Double-click to zoom'}
+            title={zoomed ? 'Click to reset zoom' : 'Click or double-click to zoom'}
             className={`max-h-[58vh] w-auto max-w-full object-contain rounded-xl transition-transform duration-300 ${
-              zoomed ? 'scale-150 cursor-zoom-out' : activeCat === '360° Studio' ? '' : 'scale-100 cursor-zoom-in'
+              zoomed ? 'scale-150 cursor-zoom-out' : 'scale-100 cursor-zoom-in'
             }`}
           />
           {!zoomed && (
             <span className="absolute bottom-2 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-black/55 text-white text-[11px] font-medium pointer-events-none">
-              {activeCat === '360° Studio' ? 'Drag horizontally to rotate 360°' : 'Click or double-click to zoom'}
+              Click or double-click to zoom
             </span>
           )}
         </div>
@@ -235,7 +173,6 @@ export default function ImageViewerModal() {
               type="button"
               onClick={() => {
                 setZoomed(false);
-                setAutoSpin(false);
                 setIdx((safeIdx - 1 + filtered.length) % filtered.length);
               }}
               aria-label="Previous image"
@@ -247,7 +184,6 @@ export default function ImageViewerModal() {
               type="button"
               onClick={() => {
                 setZoomed(false);
-                setAutoSpin(false);
                 setIdx((safeIdx + 1) % filtered.length);
               }}
               aria-label="Next image"
@@ -260,18 +196,6 @@ export default function ImageViewerModal() {
 
         {/* Right Side Action Buttons */}
         <div className="absolute right-3 sm:right-6 top-4 flex flex-col gap-2">
-          {activeCat === '360° Studio' && (
-            <button
-              type="button"
-              onClick={() => setAutoSpin((s) => !s)}
-              title={autoSpin ? 'Pause 360° spin' : 'Auto-rotate 360°'}
-              className={`w-9 h-9 rounded-xl border flex items-center justify-center transition-colors cursor-pointer ${
-                autoSpin ? 'bg-brand text-white border-brand' : 'bg-white border-line hover:border-brand text-text'
-              }`}
-            >
-              {autoSpin ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
-            </button>
-          )}
           <button
             type="button"
             onClick={handleShare}
@@ -298,29 +222,12 @@ export default function ImageViewerModal() {
           </a>
         </div>
 
-        {/* Bottom-left Caption Pill + Studio Color Swatches */}
+        {/* Bottom-left Caption Pill */}
         <div className="absolute left-3 sm:left-6 bottom-3 flex flex-wrap items-center gap-3">
           {(current.part || current.credit) && (
             <div className="max-w-md px-3.5 py-2 rounded-xl bg-ink/85 text-white">
               {current.part && <div className="text-xs font-bold">{current.part}</div>}
               {current.credit && <div className="text-[10px] text-white/70 mt-0.5">{current.credit}</div>}
-            </div>
-          )}
-
-          {activeCat === '360° Studio' && (
-            <div className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-line">
-              {AVAILABLE_COLORS.map((c) => (
-                <button
-                  key={c.name}
-                  type="button"
-                  title={c.name}
-                  onClick={() => setColorSlug(c.slug)}
-                  className={`w-5 h-5 rounded-full border-2 cursor-pointer ${
-                    colorSlug === c.slug ? 'border-brand scale-110' : 'border-line'
-                  }`}
-                  style={{ backgroundColor: c.hex }}
-                />
-              ))}
             </div>
           )}
         </div>
@@ -336,7 +243,6 @@ export default function ImageViewerModal() {
               type="button"
               onClick={() => {
                 setZoomed(false);
-                setAutoSpin(false);
                 setIdx(i);
               }}
               className={`relative w-28 h-16 rounded-xl overflow-hidden border-2 shrink-0 transition-colors cursor-pointer bg-white ${

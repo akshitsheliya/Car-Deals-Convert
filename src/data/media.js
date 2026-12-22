@@ -312,6 +312,350 @@ export const HERO_SLIDES = [
   },
 ];
 
+const SPECTRE_AIRSPEED_SPECS = [
+  { label: 'Power', value: '577 bhp' },
+  { label: 'Edition', value: '1 of 24' },
+  { label: '0–100 km/h', value: '4.5s' },
+];
+
+const CULLINAN_COSMIC_SPECS = [
+  { label: 'Engine', value: '6.75L V12' },
+  { label: 'Torque', value: '900 Nm' },
+  { label: 'Edition', value: 'Cosmic 1-of-1' },
+];
+
+const CULLINAN_FUJI_SPECS = [
+  { label: 'Engine', value: '6.75L V12' },
+  { label: 'Power', value: '563 bhp' },
+  { label: 'Edition', value: 'Series II Fuji' },
+];
+
+const ROLLS_PHOTO_META = [
+  // 1: Overhead Spectre Airspeed (Blue & Brushed Alloy)
+  {
+    brand: 'ROLLS-ROYCE SPECTRE AIRSPEED',
+    name: 'Spectre Airspeed Collection',
+    tagline: 'Hand-Brushed Alloy Bonnet & Roofline • Private Collection (1 of 24)',
+    price: '₹ 8.50 Cr*',
+    badge: '✦ PRIVATE COLLECTION',
+    shortLabel: 'Airspeed Top',
+    specs: SPECTRE_AIRSPEED_SPECS,
+  },
+  // 2: Black Badge Cullinan Cosmic side profile
+  {
+    brand: 'ROLLS-ROYCE BLACK BADGE',
+    name: 'Cullinan Black Badge Cosmic',
+    tagline: '6.75L V12 Twin-Turbo • Obsidian Finish & Hand-Painted Cosmic Coachline',
+    price: '₹ 12.25 Cr*',
+    badge: '✦ ONE OF ONE BESPOKE',
+    shortLabel: 'Cullinan Cosmic',
+    specs: CULLINAN_COSMIC_SPECS,
+  },
+  // 3: Black Badge Cullinan Cosmic wheel & coachline
+  {
+    brand: 'ROLLS-ROYCE BLACK BADGE',
+    name: 'Cullinan Cosmic Forge Detail',
+    tagline: '23-Inch Black Badge Wheels • Blue Calipers & Bespoke Shooting Star Motif',
+    price: '₹ 12.25 Cr*',
+    badge: '✦ BESPOKE CRAFT',
+    shortLabel: 'Cosmic Coachline',
+    specs: CULLINAN_COSMIC_SPECS,
+  },
+  // 4: Black Badge Cullinan Cosmic illuminated front grille
+  {
+    brand: 'ROLLS-ROYCE BLACK BADGE',
+    name: 'Black Badge Illuminated Grille',
+    tagline: 'Dark Chrome Pantheon Vanes • Cosmic Nebula Backdrop',
+    price: '₹ 12.25 Cr*',
+    badge: '✦ FLAGSHIP V12 SUV',
+    shortLabel: 'Cosmic Front',
+    specs: CULLINAN_COSMIC_SPECS,
+  },
+  // 5: Black Badge Cullinan Cosmic graffiti door panel
+  {
+    brand: 'ROLLS-ROYCE BESPOKE',
+    name: 'Cullinan Cosmic Door Gallery',
+    tagline: 'Hand-Airbrushed Galactic Trim • Contrast Yellow Leather Storage Pocket',
+    price: '₹ 12.25 Cr*',
+    badge: '✦ ARTISAN INTERIOR',
+    shortLabel: 'Cosmic Door',
+    specs: CULLINAN_COSMIC_SPECS,
+  },
+  // 6: Black Badge Cullinan Cosmic yellow accent seats
+  {
+    brand: 'ROLLS-ROYCE BESPOKE',
+    name: 'Cosmic Edition Bespoke Cabin',
+    tagline: 'Perforated Black Hide • Hand-Stitched Lemon Contrast Piping & Embroidery',
+    price: '₹ 12.25 Cr*',
+    badge: '✦ LOUNGE SEATING',
+    shortLabel: 'Cosmic Cabin',
+    specs: CULLINAN_COSMIC_SPECS,
+  },
+  // 7: Black Badge Cullinan Cosmic Spirit of Ecstasy
+  {
+    brand: 'ROLLS-ROYCE BLACK BADGE',
+    name: 'Dark Chrome Spirit of Ecstasy',
+    tagline: 'Illuminated Satin-Black Bonnet Ring • Sculpted Obsidian Bonnet',
+    price: '₹ 12.25 Cr*',
+    badge: '✦ SIGNATURE MASCOT',
+    shortLabel: 'Dark Ecstasy',
+    specs: CULLINAN_COSMIC_SPECS,
+  },
+  // 8: Cullinan Series II Fuji Edition 3/4 view
+  {
+    brand: 'ROLLS-ROYCE SERIES II',
+    name: 'Cullinan Series II Fuji Edition',
+    tagline: 'Sakura Rose Bespoke Paint • Illuminated Grille & Vertical Daytime Signatures',
+    price: '₹ 10.50 Cr*',
+    badge: '✦ NEW LAUNCH 2026',
+    shortLabel: 'Cullinan Fuji',
+    specs: CULLINAN_FUJI_SPECS,
+  },
+  // 9: Cullinan Series II Fuji Edition Mt Fuji reflection
+  {
+    brand: 'ROLLS-ROYCE SERIES II',
+    name: 'Mt. Fuji Pantheon Reflection',
+    tagline: 'Hand-Polished Stainless Steel Surround • Classic Spirit of Ecstasy',
+    price: '₹ 10.50 Cr*',
+    badge: '✦ BESPOKE COMMISSION',
+    shortLabel: 'Fuji Grille',
+    specs: CULLINAN_FUJI_SPECS,
+  },
+  // 10: Cullinan Series II Fuji Edition rolling motion
+  {
+    brand: 'ROLLS-ROYCE SERIES II',
+    name: 'Cullinan Series II Dynamics',
+    tagline: 'Magic Carpet Air Suspension • Effortless V12 Grand Touring Poise',
+    price: '₹ 10.50 Cr*',
+    badge: '✦ ALL-WHEEL DRIVE',
+    shortLabel: 'Fuji Motion',
+    specs: CULLINAN_FUJI_SPECS,
+  },
+  // 11: Cullinan Series II Fuji Edition door armrest
+  {
+    brand: 'ROLLS-ROYCE BESPOKE INTERIOR',
+    name: 'Sakura Rose Door Trim',
+    tagline: 'Soft-Touch Peony Pink Hide • Piano Black Armrest & Memory Controls',
+    price: '₹ 10.50 Cr*',
+    badge: '✦ BESPOKE TRIM',
+    shortLabel: 'Fuji Door Trim',
+    specs: CULLINAN_FUJI_SPECS,
+  },
+  // 12: Cullinan Series II Fuji Edition Starlight cabin
+  {
+    brand: 'ROLLS-ROYCE BESPOKE INTERIOR',
+    name: 'Starlight Headliner & Rose Lounge',
+    tagline: 'Hand-Woven Fibre Optic Sky • Embossed Monogram Headrests',
+    price: '₹ 10.50 Cr*',
+    badge: '✦ STARLIGHT CABIN',
+    shortLabel: 'Fuji Starlight',
+    specs: CULLINAN_FUJI_SPECS,
+  },
+  // 13: Spectre Airspeed starlight contrail door panels
+  {
+    brand: 'ROLLS-ROYCE SPECTRE AIRSPEED',
+    name: 'Starlight Contrail Door Cards',
+    tagline: 'Hundreds of Micro-Perforated LEDs • Cobalt Blue & Obsidian Contrast Hide',
+    price: '₹ 8.50 Cr*',
+    badge: '✦ ILLUMINATED CRAFT',
+    shortLabel: 'Starlight Doors',
+    specs: SPECTRE_AIRSPEED_SPECS,
+  },
+  // 14: Spectre Airspeed dark Spirit of Ecstasy & Pantheon grille
+  {
+    brand: 'ROLLS-ROYCE SPECTRE AIRSPEED',
+    name: 'Aerodynamic Pantheon Grille',
+    tagline: 'Lowest-Drag Rolls-Royce Ever • Brushed Satin Grille Vanes',
+    price: '₹ 8.50 Cr*',
+    badge: '⚡ 0.25 CD AERO',
+    shortLabel: 'Airspeed Grille',
+    specs: SPECTRE_AIRSPEED_SPECS,
+  },
+  // 15: Spectre Airspeed fastback window & cockpit view
+  {
+    brand: 'ROLLS-ROYCE SPECTRE AIRSPEED',
+    name: 'Fastback Pillar & Digital Cockpit',
+    tagline: 'Hand-Painted Coachline Accents • Seamless Glasshouse Fastback Profile',
+    price: '₹ 8.50 Cr*',
+    badge: '✦ COUPÉ PROPORTIONS',
+    shortLabel: 'Fastback Cockpit',
+    specs: SPECTRE_AIRSPEED_SPECS,
+  },
+  // 16: Spectre Airspeed hangar 3/4 view
+  {
+    brand: 'ROLLS-ROYCE SPECTRE AIRSPEED',
+    name: 'Spectre Airspeed Hangar View',
+    tagline: 'Aviation-Inspired Two-Tone Paint • 23-Inch Seven-Spoke Aero Wheels',
+    price: '₹ 8.50 Cr*',
+    badge: '⚡ ULTRA-LUXURY EV',
+    shortLabel: 'Airspeed Hangar',
+    specs: SPECTRE_AIRSPEED_SPECS,
+  },
+  // 17: Spectre Airspeed Chichester & Ford fascia artwork
+  {
+    brand: 'ROLLS-ROYCE SPECTRE AIRSPEED',
+    name: 'Goodwood Aviation Fascia',
+    tagline: 'Illuminated Chichester Flight Path • Bespoke Marquetry Aircraft Inlay',
+    price: '₹ 8.50 Cr*',
+    badge: '✦ BESPOKE FASCIA',
+    shortLabel: 'Aviation Fascia',
+    specs: SPECTRE_AIRSPEED_SPECS,
+  },
+  // 18: Spectre Airspeed cobalt cabin & door stars
+  {
+    brand: 'ROLLS-ROYCE SPECTRE AIRSPEED',
+    name: 'Coachbuild Starlight Interior',
+    tagline: 'Illuminated Door Stars & Bespoke Audio Grilles • Electric Quietness',
+    price: '₹ 8.50 Cr*',
+    badge: '✦ ELECTRIC SILENCE',
+    shortLabel: 'Cobalt Interior',
+    specs: SPECTRE_AIRSPEED_SPECS,
+  },
+  // 19: Spectre Airspeed straight front hangar shot
+  {
+    brand: 'ROLLS-ROYCE SPECTRE AIRSPEED',
+    name: 'Spectre Airspeed Front Stance',
+    tagline: 'Wide Sculpted Shoulders • Split-Headlight Signature & Satin Alloy Bonnet',
+    price: '₹ 8.50 Cr*',
+    badge: '⚡ PRIVATE COLLECTION',
+    shortLabel: 'Front Stance',
+    specs: SPECTRE_AIRSPEED_SPECS,
+  },
+  // 20: Spectre Airspeed WG774 door handle engraving
+  {
+    brand: 'ROLLS-ROYCE SPECTRE AIRSPEED',
+    name: 'WG774 Tail-Code Engraving',
+    tagline: 'Historic Prototype Aviation Registration • Hand-Engraved Brightwork Handle',
+    price: '₹ 8.50 Cr*',
+    badge: '✦ HERITAGE DETAIL',
+    shortLabel: 'WG774 Handle',
+    specs: SPECTRE_AIRSPEED_SPECS,
+  },
+  // 21: Spectre Airspeed elevated rear 3/4 view
+  {
+    brand: 'ROLLS-ROYCE SPECTRE AIRSPEED',
+    name: 'Aero Roofline & Jewel Taillights',
+    tagline: 'Two-Tone Brushed Metal Canopy • Crisp Fastback Rear Haunches',
+    price: '₹ 8.50 Cr*',
+    badge: '✦ AERODYNAMIC ART',
+    shortLabel: 'Rear Fastback',
+    specs: SPECTRE_AIRSPEED_SPECS,
+  },
+  // 22: Spectre Airspeed tri-tone interior seats
+  {
+    brand: 'ROLLS-ROYCE SPECTRE AIRSPEED',
+    name: 'Tri-Tone Flight Lounge Seats',
+    tagline: 'Cobalt Blue, Arctic White & Red Pinstriping • Contrail Roofline',
+    price: '₹ 8.50 Cr*',
+    badge: '✦ BESPOKE SEATING',
+    shortLabel: 'Flight Seats',
+    specs: SPECTRE_AIRSPEED_SPECS,
+  },
+  // 23: Spectre Airspeed illuminated treadplate
+  {
+    brand: 'ROLLS-ROYCE SPECTRE AIRSPEED',
+    name: 'One of Twenty-Four Treadplate',
+    tagline: 'Illuminated Spectre Airspeed Sill Plaque • Brushed Aluminium Finish',
+    price: '₹ 8.50 Cr*',
+    badge: '✦ 1 OF 24 WORLDWIDE',
+    shortLabel: 'Sill Plaque',
+    specs: SPECTRE_AIRSPEED_SPECS,
+  },
+  // 24: Spectre Airspeed rear 3/4 hangar view
+  {
+    brand: 'ROLLS-ROYCE SPECTRE AIRSPEED',
+    name: 'Spectre Airspeed Rear Profile',
+    tagline: 'Dual-Motor All-Electric Powertrain • 530 km WLTP Luxury Range',
+    price: '₹ 8.50 Cr*',
+    badge: '⚡ 900 NM TORQUE',
+    shortLabel: 'Hangar Rear 3/4',
+    specs: SPECTRE_AIRSPEED_SPECS,
+  },
+  // 25: Spectre Airspeed side profile
+  {
+    brand: 'ROLLS-ROYCE SPECTRE AIRSPEED',
+    name: 'Spectre Airspeed Side Silhouette',
+    tagline: '5.45m Super Coupé Proportions • Planar Active Suspension Architecture',
+    price: '₹ 8.50 Cr*',
+    badge: '✦ SUPER COUPÉ',
+    shortLabel: 'Side Silhouette',
+    specs: SPECTRE_AIRSPEED_SPECS,
+  },
+  // 26: Spectre Airspeed Spirit of Ecstasy on brushed bonnet
+  {
+    brand: 'ROLLS-ROYCE SPECTRE AIRSPEED',
+    name: 'Hand-Brushed Alloy Bonnet',
+    tagline: 'Chevron Metal Grain • Aero-Sculpted Dark Chrome Spirit of Ecstasy',
+    price: '₹ 8.50 Cr*',
+    badge: '✦ METAL CRAFTSMANSHIP',
+    shortLabel: 'Alloy Bonnet',
+    specs: SPECTRE_AIRSPEED_SPECS,
+  },
+  // 27: Spectre Airspeed jet contrail starlight headliner
+  {
+    brand: 'ROLLS-ROYCE SPECTRE AIRSPEED',
+    name: 'Supersonic Contrail Headliner',
+    tagline: 'Delta-Wing Jet & Trailing Fibre-Optic Starbursts Across Midnight Blue Roof',
+    price: '₹ 8.50 Cr*',
+    badge: '✦ STARLIGHT ART',
+    shortLabel: 'Jet Headliner',
+    specs: SPECTRE_AIRSPEED_SPECS,
+  },
+  // 28: Spectre Airspeed digital gauges (628 km)
+  {
+    brand: 'ROLLS-ROYCE SPECTRE AIRSPEED',
+    name: 'Bespoke Digital Instrument Cluster',
+    tagline: 'Up to 628 km Real-World City Range • Precision Chronometer Dials',
+    price: '₹ 8.50 Cr*',
+    badge: '⚡ SPIRIT OS',
+    shortLabel: 'Digital Cluster',
+    specs: [
+      { label: 'Range', value: '628 km' },
+      { label: 'Power', value: '577 bhp' },
+      { label: 'Edition', value: '1 of 24' },
+    ],
+  },
+  // 29: Spectre Airspeed front badge & twilight sky
+  {
+    brand: 'ROLLS-ROYCE SPECTRE AIRSPEED',
+    name: 'Twilight Emblem & Grille Craft',
+    tagline: 'Illuminated Rolls-Royce Crest • Hand-Finished Satin Exterior Brightwork',
+    price: '₹ 8.50 Cr*',
+    badge: '✦ PRIVATE COLLECTION',
+    shortLabel: 'Twilight Emblem',
+    specs: SPECTRE_AIRSPEED_SPECS,
+  },
+];
+
+export const ROLLS_SLIDES = ROLLS_PHOTO_META.map((meta, idx) => {
+  const n = idx + 1;
+  return {
+    id: `rolls-${n}`,
+    brand: meta.brand,
+    name: meta.name,
+    tagline: meta.tagline,
+    price: meta.price,
+    badge: meta.badge,
+    image: `/assets/rolls/rolls-${n}.jpg`,
+    shortLabel: meta.shortLabel,
+    link: '/new-launches',
+    specs: meta.specs,
+  };
+});
+
+export const HERO_ROLLS_PICKS = [
+  ROLLS_SLIDES[15], // rolls-16 Spectre Airspeed Hangar View
+  ROLLS_SLIDES[1],  // rolls-2 Cullinan Cosmic side profile
+  ROLLS_SLIDES[7],  // rolls-8 Cullinan Series II Fuji Edition
+  ROLLS_SLIDES[24], // rolls-25 Spectre Airspeed Side Silhouette
+  ROLLS_SLIDES[3],  // rolls-4 Black Badge Illuminated Grille
+  ROLLS_SLIDES[0],  // rolls-1 Spectre Airspeed Top
+  ROLLS_SLIDES[9],  // rolls-10 Cullinan Fuji Motion
+  ROLLS_SLIDES[17], // rolls-18 Coachbuild Starlight Interior
+  ROLLS_SLIDES[27], // rolls-28 Digital Cluster
+  ROLLS_SLIDES[5],  // rolls-6 Cosmic Cabin
+];
+
 export const HOME_BANNERS = HERO_SLIDES.map((s) => ({
   src: s.image,
   alt: s.name,
