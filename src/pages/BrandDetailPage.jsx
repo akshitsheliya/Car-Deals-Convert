@@ -6,6 +6,7 @@ import { getRoster, getOpenState, getDealerPhotos } from '../data/dealers';
 import { useApp } from '../context/AppContext';
 import BrandLogo from '../components/BrandLogo';
 import ShowcaseCarCard from '../components/ShowcaseCarCard';
+import { useInfiniteList, InfiniteLoader, repeatSlice } from '../components/InfiniteScroll';
 
 export default function BrandDetailPage() {
   const { slug } = useParams();
@@ -13,6 +14,12 @@ export default function BrandDetailPage() {
   const { city } = useApp();
 
   const models = useMemo(() => MODELS.filter((m) => m.brand === slug), [slug]);
+  const { visibleCount, hasMore, isLoadingMore, sentinelRef, totalItems } = useInfiniteList(models.length, {
+    pageSize: 10,
+    resetKey: slug,
+    repeatWhenExhausted: true,
+  });
+  const shownModels = useMemo(() => repeatSlice(models, visibleCount), [models, visibleCount]);
   const dealers = useMemo(() => {
     if (!brand) return [];
     const chans = brand.slug === 'maruti-suzuki' ? ['Arena', 'NEXA'] : [''];
@@ -52,9 +59,16 @@ export default function BrandDetailPage() {
       {models.length > 0 ? (
         <section className="space-y-6 mb-12">
           <h2 className="text-xl font-extrabold text-text">{brand.name} models ({models.length})</h2>
-          {models.map((m) => (
-            <ShowcaseCarCard key={m.id} model={m} />
+          {shownModels.map((m, idx) => (
+            <ShowcaseCarCard key={`${m.id}-${idx}`} model={m} />
           ))}
+          <InfiniteLoader
+            hasMore={hasMore}
+            isLoadingMore={isLoadingMore}
+            sentinelRef={sentinelRef}
+            shownCount={shownModels.length}
+            totalCount={totalItems}
+          />
         </section>
       ) : (
         <div className="bg-surface border border-line rounded-2xl p-8 text-center mb-12">

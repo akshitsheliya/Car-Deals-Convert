@@ -3,14 +3,15 @@ import { Link, useNavigate } from 'react-router-dom';
 import {
   Search, ShieldCheck, Car, Store, GitCompare, Calculator, Tag, Sparkles,
   Star, Wallet, Calendar, ArrowRight,
-  MapPin, CheckCircle2, Clock, Phone, Navigation, Loader2, Gift
+  MapPin, CheckCircle2, Clock, Phone, Navigation, Gift
 } from 'lucide-react';
+import CarLoader from '../components/CarLoader';
 import { BRANDS, MODELS, UPCOMING, OFFERS, getModel } from '../data/cars';
 import { getModelGallery } from '../data/media';
 import { getRoster, getOpenState, getDealerPhotos } from '../data/dealers';
 import { useApp } from '../context/AppContext';
 import ShowcaseCarCard from '../components/ShowcaseCarCard';
-import { useInfiniteList, InfiniteLoader } from '../components/InfiniteScroll';
+import { useInfiniteList, InfiniteLoader, repeatSlice } from '../components/InfiniteScroll';
 import CarVisual from '../components/CarVisual';
 import BrandLogo from '../components/BrandLogo';
 import SmoothImage from '../components/SmoothImage';
@@ -84,10 +85,13 @@ export default function HomePage() {
     );
   }, [carTab, query, budget, featuredModels]);
 
-  const { visibleCount, hasMore, isLoadingMore, sentinelRef } = useInfiniteList(filteredCars.length, {
+  const { visibleCount, hasMore, isLoadingMore, sentinelRef, totalItems } = useInfiniteList(filteredCars.length, {
     pageSize: 10,
     resetKey: `${carTab}-${query}-${budget}`,
+    repeatWhenExhausted: true,
   });
+
+  const shownCars = useMemo(() => repeatSlice(filteredCars, visibleCount), [filteredCars, visibleCount]);
 
   const popularBrands = useMemo(() => BRANDS.filter((b) => !b.hidden).slice(0, 12), []);
 
@@ -311,23 +315,22 @@ export default function HomePage() {
         </div>
 
         {tabLoading ? (
-          <div className="bg-surface border border-line rounded-3xl p-12 flex flex-col items-center justify-center gap-3">
-            <Loader2 className="w-7 h-7 text-brand animate-spin" />
-            <span className="text-xs font-semibold text-muted">Loading matching cars...</span>
+          <div className="bg-surface border border-line rounded-3xl p-12 flex items-center justify-center">
+            <CarLoader size="lg" label="Loading matching cars..." />
           </div>
         ) : filteredCars.length > 0 ? (
           <>
             <div className="space-y-6">
-              {filteredCars.slice(0, visibleCount).map((m) => (
-                <ShowcaseCarCard key={m.id} model={m} />
+              {shownCars.map((m, idx) => (
+                <ShowcaseCarCard key={`${m.id}-${idx}`} model={m} />
               ))}
             </div>
             <InfiniteLoader
               hasMore={hasMore}
               isLoadingMore={isLoadingMore}
               sentinelRef={sentinelRef}
-              shownCount={Math.min(visibleCount, filteredCars.length)}
-              totalCount={filteredCars.length}
+              shownCount={shownCars.length}
+              totalCount={totalItems}
             />
           </>
         ) : (
@@ -466,9 +469,8 @@ export default function HomePage() {
         </div>
 
         {upLoading ? (
-          <div className="bg-surface border border-line rounded-2xl p-10 flex items-center justify-center gap-2.5">
-            <Loader2 className="w-5 h-5 text-brand animate-spin" />
-            <span className="text-xs font-semibold text-muted">Loading cars...</span>
+          <div className="bg-surface border border-line rounded-2xl p-10 flex items-center justify-center">
+            <CarLoader size="md" label="Loading cars..." />
           </div>
         ) : upTab === 'launched' ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">

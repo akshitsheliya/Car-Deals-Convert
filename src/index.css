@@ -124,3 +124,54 @@ input[type="range"].c1-range::-moz-range-thumb {
   border: 2px solid #fff;
   box-shadow: 0 0 10px rgba(128, 0, 32, 0.35);
 }
+
+/* Custom calligraphic car & rolling wheel loader */
+@keyframes c1InkTrace {
+  0% {
+    stroke-dashoffset: 38;
+    opacity: 0.2;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: -100;
+    opacity: 0.2;
+  }
+}
+
+@keyframes c1BarSweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(300%);
+  }
+}
+
+@keyframes c1WheelSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.c1-ink-trace {
+  animation: c1InkTrace 1.45s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+
+.c1-bar-sweep {
+  animation: c1BarSweep 1.35s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  will-change: transform;
+}
+
+.c1-wheel-spin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: c1WheelSpin 0.95s linear infinite;
+}

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import CarLoader from './CarLoader';
 
 export default function SmoothImage({
   src,
@@ -30,9 +31,9 @@ export default function SmoothImage({
       {!loaded && (
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-surface-2 animate-pulse flex items-center justify-center"
+          className="absolute inset-0 bg-surface-2 flex items-center justify-center"
         >
-          <div className="w-8 h-8 rounded-full border-2 border-white/10 border-t-brand/70 animate-spin" />
+          <CarLoader size="sm" />
         </div>
       )}
       <img

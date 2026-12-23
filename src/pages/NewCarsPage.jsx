@@ -1,14 +1,15 @@
 import React, { useState, useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
-  Search, SlidersHorizontal, RotateCcw, Loader2, Car, Fuel, Zap, Flame, Leaf, Layers
+  Search, SlidersHorizontal, RotateCcw, Car, Fuel, Zap, Flame, Leaf, Layers
 } from 'lucide-react';
+import CarLoader from '../components/CarLoader';
 import { BRANDS, MODELS, BODY } from '../data/cars';
 import { useApp } from '../context/AppContext';
 import ShowcaseCarCard from '../components/ShowcaseCarCard';
 import BrandLogo from '../components/BrandLogo';
 import CustomSelect from '../components/CustomSelect';
-import { useInfiniteList, InfiniteLoader } from '../components/InfiniteScroll';
+import { useInfiniteList, InfiniteLoader, repeatSlice } from '../components/InfiniteScroll';
 import { useFilterLoading } from '../utils/useSimulatedLoad';
 
 const BODY_ICONS = {
@@ -61,10 +62,13 @@ export default function NewCarsPage() {
     return [...list].sort((a, b) => b.reviews - a.reviews);
   }, [q, brand, body, fuel, budget, sort]);
 
-  const { visibleCount, hasMore, isLoadingMore, sentinelRef } = useInfiniteList(filtered.length, {
+  const { visibleCount, hasMore, isLoadingMore, sentinelRef, totalItems } = useInfiniteList(filtered.length, {
     pageSize: 10,
     resetKey: filterKey,
+    repeatWhenExhausted: true,
   });
+
+  const shownModels = useMemo(() => repeatSlice(filtered, visibleCount), [filtered, visibleCount]);
 
   const resetAll = () => {
     setQ('');
@@ -227,23 +231,22 @@ export default function NewCarsPage() {
       </div>
 
       {isFiltering ? (
-        <div className="bg-surface border border-line rounded-3xl p-12 flex flex-col items-center justify-center gap-3">
-          <Loader2 className="w-7 h-7 text-brand animate-spin" />
-          <span className="text-xs font-semibold text-muted">Updating car results...</span>
+        <div className="bg-surface border border-line rounded-3xl p-12 flex items-center justify-center">
+          <CarLoader size="lg" label="Updating car results..." />
         </div>
       ) : filtered.length > 0 ? (
         <>
           <div className="space-y-6">
-            {filtered.slice(0, visibleCount).map((m) => (
-              <ShowcaseCarCard key={m.id} model={m} />
+            {shownModels.map((m, idx) => (
+              <ShowcaseCarCard key={`${m.id}-${idx}`} model={m} />
             ))}
           </div>
           <InfiniteLoader
             hasMore={hasMore}
             isLoadingMore={isLoadingMore}
             sentinelRef={sentinelRef}
-            shownCount={Math.min(visibleCount, filtered.length)}
-            totalCount={filtered.length}
+            shownCount={shownModels.length}
+            totalCount={totalItems}
           />
         </>
       ) : (

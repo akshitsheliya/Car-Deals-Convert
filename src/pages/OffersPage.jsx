@@ -1,12 +1,13 @@
 import React, { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { Tag, Gift, MapPin, Calendar, Maximize2, Loader2, Shield } from 'lucide-react';
+import { Tag, Gift, MapPin, Calendar, Maximize2, Shield } from 'lucide-react';
+import CarLoader from '../components/CarLoader';
 import { OFFERS, OFFER_TYPES, BODY, getModel } from '../data/cars';
 import { getModelGallery } from '../data/media';
 import { useApp } from '../context/AppContext';
 import { inr, priceRange, lakh, onRoadPrice } from '../utils/format';
 import CarVisual from '../components/CarVisual';
-import { useInfiniteList, InfiniteLoader } from '../components/InfiniteScroll';
+import { useInfiniteList, InfiniteLoader, repeatSlice } from '../components/InfiniteScroll';
 import { useFilterLoading } from '../utils/useSimulatedLoad';
 
 export default function OffersPage() {
@@ -26,10 +27,13 @@ export default function OffersPage() {
       .sort((a, b) => b.total - a.total);
   }, [typeFilter]);
 
-  const { visibleCount, hasMore, isLoadingMore, sentinelRef } = useInfiniteList(parsedOffers.length, {
+  const { visibleCount, hasMore, isLoadingMore, sentinelRef, totalItems } = useInfiniteList(parsedOffers.length, {
     pageSize: 10,
     resetKey: typeFilter,
+    repeatWhenExhausted: true,
   });
+
+  const shownOffers = useMemo(() => repeatSlice(parsedOffers, visibleCount), [parsedOffers, visibleCount]);
 
   return (
     <div className="max-w-[1060px] mx-auto px-4 sm:px-6 py-8">
@@ -75,20 +79,19 @@ export default function OffersPage() {
       </div>
 
       {isFiltering ? (
-        <div className="bg-surface border border-line rounded-3xl p-12 flex flex-col items-center justify-center gap-3">
-          <Loader2 className="w-7 h-7 text-brand animate-spin" />
-          <span className="text-xs font-semibold text-muted">Loading offers...</span>
+        <div className="bg-surface border border-line rounded-3xl p-12 flex items-center justify-center">
+          <CarLoader size="lg" label="Loading offers..." />
         </div>
       ) : (
         <>
           {/* New Launches-style 12-col single-row offer cards */}
           <div className="space-y-6">
-            {parsedOffers.slice(0, visibleCount).map((o) => {
+            {shownOffers.map((o, idx) => {
               const onRoadMin = onRoadPrice(o.model.min, o.model.isEV);
               const onRoadMax = onRoadPrice(o.model.max, o.model.isEV);
               return (
                 <article
-                  key={`${o.modelId}-${o.dealer}`}
+                  key={`${o.modelId}-${o.dealer}-${idx}`}
                   className="group bg-surface border border-line hover:border-brand/60 rounded-3xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 transition-colors"
                 >
                   <div
@@ -203,8 +206,8 @@ export default function OffersPage() {
             hasMore={hasMore}
             isLoadingMore={isLoadingMore}
             sentinelRef={sentinelRef}
-            shownCount={Math.min(visibleCount, parsedOffers.length)}
-            totalCount={parsedOffers.length}
+            shownCount={shownOffers.length}
+            totalCount={totalItems}
           />
         </>
       )}

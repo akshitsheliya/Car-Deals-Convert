@@ -101,9 +101,8 @@ export default function HeroBanner() {
               alt={slide.name}
               loading={i === 0 ? 'eager' : 'lazy'}
               fetchPriority={i === 0 ? 'high' : 'auto'}
-              className={`absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-700 ${
-                isCurrent ? 'opacity-100 z-0' : 'opacity-0 pointer-events-none'
-              }`}
+              className={`absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-700 ${isCurrent ? 'opacity-100 z-0' : 'opacity-0 pointer-events-none'
+                }`}
             />
           );
         })}
@@ -112,17 +111,7 @@ export default function HeroBanner() {
         <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/45 to-transparent pointer-events-none z-10" />
         <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-black/25 pointer-events-none z-10" />
 
-        {/* Top-right Gallery Hint */}
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            handleOpenGallery();
-          }}
-          className="absolute top-5 right-5 z-20 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-black/50 backdrop-blur-md border border-white/20 text-white text-xs font-semibold hover:bg-black/70 transition-colors cursor-pointer"
-        >
-          <Maximize2 className="w-3.5 h-3.5" /> Full Gallery ({allSlides.length})
-        </button>
+
 
         {/* Left-Aligned Luxury Content (full-width edge padding, no side gap) */}
         <div
@@ -193,11 +182,10 @@ export default function HeroBanner() {
                   key={slide.id}
                   type="button"
                   onClick={() => setPos({ batchIdx: pos.batchIdx, slideIdx: i })}
-                  className={`relative overflow-hidden rounded-xl px-3 py-2 text-left transition-colors cursor-pointer backdrop-blur-md border shrink-0 min-w-[115px] ${
-                    isActive
+                  className={`relative overflow-hidden rounded-xl px-3 py-2 text-left transition-colors cursor-pointer backdrop-blur-md border shrink-0 min-w-[115px] ${isActive
                       ? 'bg-white/15 border-white/35 text-white'
                       : 'bg-black/45 border-white/10 text-zinc-400 hover:text-white'
-                  }`}
+                    }`}
                 >
                   <span className="block text-[9px] uppercase tracking-wider opacity-75">
                     0{i + 1} / 0{slides.length}

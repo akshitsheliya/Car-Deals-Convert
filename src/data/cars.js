@@ -265,25 +265,25 @@
 
   const DEFAULT_GALLERY = {
     dashboard: [
-      { url: 'https://images.unsplash.com/photo-1542282088-72c9c27ed0cd?auto=format&fit=crop&w=1400&q=80', title: 'Cockpit & Dual Digital Displays' },
-      { url: 'https://images.unsplash.com/photo-1590362891991-f776e747a588?auto=format&fit=crop&w=1400&q=80', title: 'Minimalist Dashboard Overview' },
-      { url: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1400&q=80', title: 'Center Console & Ambient Lighting' },
+      { url: '/assets/parts/dashboard-1.jpg', title: 'Cockpit & Dual-Tone Dashboard Overview' },
+      { url: '/assets/parts/dashboard-2.jpg', title: 'Driver Steering Cockpit & Center Console' },
     ],
     infotainment: [
-      { url: 'https://images.unsplash.com/photo-1617814076367-b759c7d7e738?auto=format&fit=crop&w=1400&q=80', title: '10.25-inch HD Touchscreen with Wireless CarPlay' },
-      { url: 'https://images.unsplash.com/photo-1508974239320-0a029497e820?auto=format&fit=crop&w=1400&q=80', title: 'Full Digital Instrument Cluster' },
+      { url: '/assets/parts/infotainment-1.jpg', title: 'Wide HD Touchscreen Infotainment Display' },
+      { url: '/assets/parts/infotainment-2.jpg', title: 'Touchscreen Audio & Connected Display' },
+      { url: '/assets/rolls/rolls-28.jpg', title: 'Full Digital Instrument Cluster' },
     ],
     seats: [
-      { url: 'https://images.unsplash.com/photo-1563720223185-11003d516935?auto=format&fit=crop&w=1400&q=80', title: 'Front Ventilated Leatherette Seats' },
-      { url: 'https://images.unsplash.com/photo-1584345604476-8ec5e12e42dd?auto=format&fit=crop&w=1400&q=80', title: 'Spacious 60:40 Split Rear Row with Armrest' },
+      { url: '/assets/parts/seats-2.jpg', title: 'Premium Leather Lounge Seats & Rear Armrest' },
+      { url: '/assets/parts/seats-1.jpg', title: 'Spacious 60:40 Split Rear Passenger Seats' },
     ],
     acAndControls: [
-      { url: 'https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=1400&q=80', title: 'Dual-Zone Automatic Climate Control Panel' },
-      { url: 'https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=1400&q=80', title: 'Multifunction Steering Wheel & Cruise Controls' },
+      { url: '/assets/parts/ac-1.jpg', title: 'Automatic Climate Control Panel & AC Vents' },
+      { url: '/assets/parts/dashboard-2.jpg', title: 'Dual-Zone Climate Dials & Steering Controls' },
     ],
     highlights: [
-      { url: 'https://images.unsplash.com/photo-1511919884226-fd3cad34687c?auto=format&fit=crop&w=1400&q=80', title: 'Voice-Assisted Panoramic Electric Sunroof' },
-      { url: 'https://images.unsplash.com/photo-1553440569-bcc63803a83d?auto=format&fit=crop&w=1400&q=80', title: 'Deep Boot Space with Flat Floor' },
+      { url: '/assets/parts/sunroof-1.jpg', title: 'Panoramic Electric Sunroof & Cabin View' },
+      { url: '/assets/parts/boot-1.jpg', title: 'Deep Flat-Floor Boot Space & Parcel Tray' },
     ],
   };
 

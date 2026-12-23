@@ -1,16 +1,12 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 
-export function useFilterLoading(depKey, delayMs = 320) {
-  const [loading, setLoading] = useState(false);
-  const isFirst = useRef(true);
+export function useFilterLoading(depKey, delayMs = 950) {
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (isFirst.current) {
-      isFirst.current = false;
-      return;
-    }
     setLoading(true);
-    const t = setTimeout(() => setLoading(false), delayMs);
+    const wait = Math.max(delayMs, 950);
+    const t = setTimeout(() => setLoading(false), wait);
     return () => clearTimeout(t);
   }, [depKey, delayMs]);
 

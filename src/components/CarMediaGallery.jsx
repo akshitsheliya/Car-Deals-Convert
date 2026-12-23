@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { ChevronLeft, ChevronRight, Maximize2, Loader2 } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Maximize2 } from 'lucide-react';
+import CarLoader from './CarLoader';
 import {
   getCarImageUrl,
   EXTERIOR_ANGLES,
@@ -90,7 +91,7 @@ export default function CarMediaGallery({ car }) {
       <div className="relative rounded-2xl overflow-hidden border border-line bg-[#FAFAFA] h-[320px] sm:h-[400px] flex items-center justify-center">
         {!imgLoaded && (
           <div className="absolute inset-0 flex items-center justify-center bg-zinc-100 z-10 pointer-events-none">
-            <Loader2 className="w-6 h-6 text-zinc-900 animate-spin" />
+            <CarLoader size="md" label="Loading exterior view..." />
           </div>
         )}
 

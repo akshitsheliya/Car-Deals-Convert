@@ -731,8 +731,9 @@ export function getModelGallery(model) {
     ...(stylingCustom.length
       ? stylingCustom
       : [
-          { src: '/assets/cars/fronx/grille.jpg', fallbackSrc: mainSrc, part: `${model.name} — Signature Front Grille`, cat: 'Styling', credit },
-          { src: '/assets/cars/fronx/front-wheel.jpg', fallbackSrc: mainSrc, part: `${model.name} — Alloy Wheel Design`, cat: 'Styling', credit },
+          { src: '/assets/cars/fronx/grille.jpg', fallbackSrc: mainSrc, part: `${model.name} — Signature Front Grille`, cat: 'Styling', credit: 'Example Styling Gallery' },
+          { src: '/assets/cars/fronx/front-wheel.jpg', fallbackSrc: mainSrc, part: `${model.name} — Alloy Wheel Design`, cat: 'Styling', credit: 'Example Styling Gallery' },
+          { src: '/assets/cars/fronx/headlamp.jpg', fallbackSrc: mainSrc, part: `${model.name} — LED Headlamp & DRL`, cat: 'Styling', credit: 'Example Styling Gallery' },
         ]),
   ];
 }

@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import {
-  Rotate3d, Play, Pause, Maximize2, ChevronLeft, ChevronRight, Image as ImageIcon, Loader2
+  Rotate3d, Play, Pause, Maximize2, ChevronLeft, ChevronRight, Image as ImageIcon
 } from 'lucide-react';
+import CarLoader from './CarLoader';
 import { AVAILABLE_COLORS, getModel360Frames, getFallbackCarImage } from '../services/carImagesApi';
 import { getModelGallery } from '../data/media';
 import { useApp } from '../context/AppContext';
@@ -165,8 +166,8 @@ export default function Car3DStudio({ model }) {
         }}
       >
         {!imgLoaded && (
-          <div className="absolute inset-0 flex items-center justify-center bg-surface-2/60 z-10 pointer-events-none">
-            <Loader2 className="w-6 h-6 text-brand animate-spin" />
+          <div className="absolute inset-0 flex items-center justify-center bg-surface-2/80 z-10 pointer-events-none">
+            <CarLoader size="md" label="Loading preview..." />
           </div>
         )}
 

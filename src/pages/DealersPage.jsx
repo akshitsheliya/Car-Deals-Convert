@@ -1,13 +1,14 @@
 import React, { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { MapPin, Clock, CheckCircle2, ExternalLink, Maximize2, Phone, Loader2, Layers } from 'lucide-react';
+import { MapPin, Clock, CheckCircle2, ExternalLink, Maximize2, Phone, Layers } from 'lucide-react';
+import CarLoader from '../components/CarLoader';
 import { BRANDS } from '../data/cars';
 import { getAllDealersInCity, getOpenState, getDealerPhotos, getDealerStock } from '../data/dealers';
 import { useApp } from '../context/AppContext';
 import BrandLogo from '../components/BrandLogo';
 import SmoothImage from '../components/SmoothImage';
 import CustomSelect from '../components/CustomSelect';
-import { useInfiniteList, InfiniteLoader } from '../components/InfiniteScroll';
+import { useInfiniteList, InfiniteLoader, repeatSlice } from '../components/InfiniteScroll';
 import { useFilterLoading } from '../utils/useSimulatedLoad';
 
 export default function DealersPage() {
@@ -20,10 +21,13 @@ export default function DealersPage() {
   const dealers = useMemo(() => getAllDealersInCity(city, brandFilter), [city, brandFilter]);
   const hrs = getOpenState();
 
-  const { visibleCount, hasMore, isLoadingMore, sentinelRef } = useInfiniteList(dealers.length, {
+  const { visibleCount, hasMore, isLoadingMore, sentinelRef, totalItems } = useInfiniteList(dealers.length, {
     pageSize: 10,
     resetKey: `${city}-${brandFilter}`,
+    repeatWhenExhausted: true,
   });
+
+  const shownDealers = useMemo(() => repeatSlice(dealers, visibleCount), [dealers, visibleCount]);
 
   return (
     <div className="max-w-[1060px] mx-auto px-4 sm:px-6 py-8">
@@ -61,21 +65,20 @@ export default function DealersPage() {
       </div>
 
       {isFiltering ? (
-        <div className="bg-surface border border-line rounded-3xl p-12 flex flex-col items-center justify-center gap-3">
-          <Loader2 className="w-7 h-7 text-brand animate-spin" />
-          <span className="text-xs font-semibold text-muted">Loading dealers...</span>
+        <div className="bg-surface border border-line rounded-3xl p-12 flex items-center justify-center">
+          <CarLoader size="lg" label="Loading dealers..." />
         </div>
       ) : (
         <>
           {/* New Launches-style 12-col single-row dealer cards */}
           <div className="space-y-6">
-            {dealers.slice(0, visibleCount).map((d) => {
+            {shownDealers.map((d, idx) => {
               const photos = getDealerPhotos(d);
               const primaryPhoto = photos[0];
               const stockCount = getDealerStock(d).length;
               return (
                 <article
-                  key={`${d.brand.slug}-${d.id}`}
+                  key={`${d.brand.slug}-${d.id}-${idx}`}
                   className="group bg-surface border border-line hover:border-brand/60 rounded-3xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 transition-colors"
                 >
                   {/* Showroom image before dealer name */}
@@ -201,8 +204,8 @@ export default function DealersPage() {
             hasMore={hasMore}
             isLoadingMore={isLoadingMore}
             sentinelRef={sentinelRef}
-            shownCount={Math.min(visibleCount, dealers.length)}
-            totalCount={dealers.length}
+            shownCount={shownDealers.length}
+            totalCount={totalItems}
           />
         </>
       )}

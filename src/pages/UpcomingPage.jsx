@@ -1,10 +1,11 @@
 import React, { useState, useMemo } from 'react';
-import { Calendar, Bell, Loader2 } from 'lucide-react';
+import { Calendar, Bell } from 'lucide-react';
+import CarLoader from '../components/CarLoader';
 import { UPCOMING, BODY, getBrand } from '../data/cars';
 import { useApp } from '../context/AppContext';
 import CarVisual from '../components/CarVisual';
 import CustomSelect from '../components/CustomSelect';
-import { useInfiniteList, InfiniteLoader } from '../components/InfiniteScroll';
+import { useInfiniteList, InfiniteLoader, repeatSlice } from '../components/InfiniteScroll';
 import { useFilterLoading } from '../utils/useSimulatedLoad';
 
 const KIND_LABELS = {
@@ -27,10 +28,13 @@ export default function UpcomingPage() {
     );
   }, [kind, fuel]);
 
-  const { visibleCount, hasMore, isLoadingMore, sentinelRef } = useInfiniteList(filtered.length, {
+  const { visibleCount, hasMore, isLoadingMore, sentinelRef, totalItems } = useInfiniteList(filtered.length, {
     pageSize: 10,
     resetKey: `${kind}-${fuel}`,
+    repeatWhenExhausted: true,
   });
+
+  const shownUpcoming = useMemo(() => repeatSlice(filtered, visibleCount), [filtered, visibleCount]);
 
   return (
     <div className="max-w-[1060px] mx-auto px-4 sm:px-6 py-8">
@@ -75,17 +79,16 @@ export default function UpcomingPage() {
 
       {/* Single-column New Launches-style cards */}
       {isFiltering ? (
-        <div className="bg-surface border border-line rounded-3xl p-12 flex flex-col items-center justify-center gap-3">
-          <Loader2 className="w-7 h-7 text-brand animate-spin" />
-          <span className="text-xs font-semibold text-muted">Loading upcoming cars...</span>
+        <div className="bg-surface border border-line rounded-3xl p-12 flex items-center justify-center">
+          <CarLoader size="lg" label="Loading upcoming cars..." />
         </div>
       ) : (
         <div className="space-y-6">
-          {filtered.slice(0, visibleCount).map((u) => {
+          {shownUpcoming.map((u, idx) => {
             const brand = getBrand(u.b);
             return (
               <article
-                key={u.name}
+                key={`${u.name}-${idx}`}
                 className="bg-surface border border-line hover:border-brand/60 rounded-3xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 transition-colors"
               >
               <div
@@ -149,8 +152,8 @@ export default function UpcomingPage() {
         hasMore={hasMore}
         isLoadingMore={isLoadingMore}
         sentinelRef={sentinelRef}
-        shownCount={Math.min(visibleCount, filtered.length)}
-        totalCount={filtered.length}
+        shownCount={shownUpcoming.length}
+        totalCount={totalItems}
       />
     </div>
   );

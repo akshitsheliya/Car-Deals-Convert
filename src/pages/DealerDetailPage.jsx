@@ -6,7 +6,7 @@ import { useApp } from '../context/AppContext';
 import BrandLogo from '../components/BrandLogo';
 import SmoothImage from '../components/SmoothImage';
 import ShowcaseCarCard from '../components/ShowcaseCarCard';
-import { useInfiniteList, InfiniteLoader } from '../components/InfiniteScroll';
+import { useInfiniteList, InfiniteLoader, repeatSlice } from '../components/InfiniteScroll';
 
 export default function DealerDetailPage() {
   const [searchParams] = useSearchParams();
@@ -24,10 +24,13 @@ export default function DealerDetailPage() {
   );
 
   const stock = useMemo(() => (dealer ? getDealerStock(dealer) : []), [dealer]);
-  const { visibleCount, hasMore, isLoadingMore, sentinelRef } = useInfiniteList(stock.length, {
+  const { visibleCount, hasMore, isLoadingMore, sentinelRef, totalItems } = useInfiniteList(stock.length, {
     pageSize: 10,
     resetKey: dealer?.id || '',
+    repeatWhenExhausted: true,
   });
+
+  const shownStock = useMemo(() => repeatSlice(stock, visibleCount), [stock, visibleCount]);
 
   if (!dealer) {
     return (
@@ -139,16 +142,16 @@ export default function DealerDetailPage() {
           </h2>
         </div>
         <div className="space-y-6">
-          {stock.slice(0, visibleCount).map((m) => (
-            <ShowcaseCarCard key={m.id} model={m} />
+          {shownStock.map((m, idx) => (
+            <ShowcaseCarCard key={`${m.id}-${idx}`} model={m} />
           ))}
         </div>
         <InfiniteLoader
           hasMore={hasMore}
           isLoadingMore={isLoadingMore}
           sentinelRef={sentinelRef}
-          shownCount={Math.min(visibleCount, stock.length)}
-          totalCount={stock.length}
+          shownCount={shownStock.length}
+          totalCount={totalItems}
         />
       </section>
     </div>

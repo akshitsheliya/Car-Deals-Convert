@@ -1,19 +1,18 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  Sparkles,
   ChevronLeft,
   ChevronRight,
   Pause,
   Play,
-  Loader2,
   Maximize2,
   ArrowRight,
 } from 'lucide-react';
+import CarLoader from '../components/CarLoader';
 import { MODELS, getModel } from '../data/cars';
 import { ROLLS_SLIDES } from '../data/media';
 import { useApp } from '../context/AppContext';
-import { useInfiniteList, InfiniteLoader } from '../components/InfiniteScroll';
+import { useInfiniteList, InfiniteLoader, repeatSlice } from '../components/InfiniteScroll';
 import { useFilterLoading } from '../utils/useSimulatedLoad';
 import ShowcaseCarCard from '../components/ShowcaseCarCard';
 
@@ -85,10 +84,13 @@ export default function NewLaunchesPage() {
     return launched.filter((m) => m.body === tab);
   }, [launched, tab]);
 
-  const { visibleCount, hasMore, isLoadingMore, sentinelRef } = useInfiniteList(filtered.length, {
+  const { visibleCount, hasMore, isLoadingMore, sentinelRef, totalItems } = useInfiniteList(filtered.length, {
     pageSize: 10,
     resetKey: tab,
+    repeatWhenExhausted: true,
   });
+
+  const shownLaunches = useMemo(() => repeatSlice(filtered, visibleCount), [filtered, visibleCount]);
 
   const handlePrev = (e) => {
     e.stopPropagation();
@@ -154,9 +156,8 @@ export default function NewLaunchesPage() {
                 alt={slide.name}
                 loading={i === 0 ? 'eager' : 'lazy'}
                 fetchPriority={i === 0 ? 'high' : 'auto'}
-                className={`absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-700 ${
-                  isCurrent ? 'opacity-100 z-0' : 'opacity-0 pointer-events-none'
-                }`}
+                className={`absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-700 ${isCurrent ? 'opacity-100 z-0' : 'opacity-0 pointer-events-none'
+                  }`}
               />
             );
           })}
@@ -166,16 +167,7 @@ export default function NewLaunchesPage() {
           <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-black/25 pointer-events-none z-10" />
 
           {/* Top-right Gallery Hint */}
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              handleOpenGallery();
-            }}
-            className="absolute top-5 right-5 z-20 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-black/50 backdrop-blur-md border border-white/20 text-white text-xs font-semibold hover:bg-black/70 transition-colors cursor-pointer"
-          >
-            <Maximize2 className="w-3.5 h-3.5" /> Full Gallery ({ROLLS_SLIDES.length})
-          </button>
+
 
           {/* Left-Aligned Luxury Content (full-width edge padding) */}
           <div
@@ -183,16 +175,6 @@ export default function NewLaunchesPage() {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="max-w-2xl">
-              <div className="mb-3 flex flex-wrap items-center gap-2">
-                <span className="bg-white/10 backdrop-blur-md border border-white/20 text-white text-[11px] font-semibold px-3.5 py-1.5 rounded-full inline-flex items-center gap-2">
-                  <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-                  {activeSlide.badge}
-                </span>
-                <span className="bg-black/45 backdrop-blur-md border border-white/15 text-zinc-200 text-[10px] font-mono uppercase tracking-wider px-2.5 py-1 rounded-full">
-                  Frame {activeSlide.id.replace('rolls-', '')} / {ROLLS_SLIDES.length}
-                </span>
-              </div>
-
               <p className="text-zinc-300 font-mono tracking-widest text-[11px] uppercase mb-1.5">
                 {activeSlide.brand}
               </p>
@@ -256,11 +238,10 @@ export default function NewLaunchesPage() {
                     key={slide.id}
                     type="button"
                     onClick={() => setPos({ batchIdx: pos.batchIdx, slideIdx: i })}
-                    className={`relative overflow-hidden rounded-xl px-3 py-2 text-left transition-colors cursor-pointer backdrop-blur-md border shrink-0 min-w-[130px] ${
-                      isActive
+                    className={`relative overflow-hidden rounded-xl px-3 py-2 text-left transition-colors cursor-pointer backdrop-blur-md border shrink-0 min-w-[130px] ${isActive
                         ? 'bg-white/15 border-white/35 text-white'
                         : 'bg-black/45 border-white/10 text-zinc-400 hover:text-white'
-                    }`}
+                      }`}
                   >
                     <span className="block text-[9px] uppercase tracking-wider opacity-75">
                       0{i + 1} / 0{currentBatch.length} · Set {pos.batchIdx + 1}
@@ -335,9 +316,8 @@ export default function NewLaunchesPage() {
                 key={k}
                 type="button"
                 onClick={() => setTab(k)}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
-                  tab === k ? 'bg-text text-surface' : 'bg-surface border border-line text-muted hover:text-text'
-                }`}
+                className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${tab === k ? 'bg-text text-surface' : 'bg-surface border border-line text-muted hover:text-text'
+                  }`}
               >
                 {l}
               </button>
@@ -346,15 +326,14 @@ export default function NewLaunchesPage() {
         </div>
 
         {isFiltering ? (
-          <div className="bg-surface border border-line rounded-3xl p-12 flex flex-col items-center justify-center gap-3">
-            <Loader2 className="w-7 h-7 text-brand animate-spin" />
-            <span className="text-xs font-semibold text-muted">Loading launches...</span>
+          <div className="bg-surface border border-line rounded-3xl p-12 flex items-center justify-center">
+            <CarLoader size="lg" label="Loading launches..." />
           </div>
         ) : (
           <div className="space-y-6">
-            {filtered.slice(0, visibleCount).map((m) => (
+            {shownLaunches.map((m, idx) => (
               <ShowcaseCarCard
-                key={m.id}
+                key={`${m.id}-${idx}`}
                 model={m}
                 badgeText="Just launched"
                 priceText={expectedPrice(m)}
@@ -368,8 +347,8 @@ export default function NewLaunchesPage() {
           hasMore={hasMore}
           isLoadingMore={isLoadingMore}
           sentinelRef={sentinelRef}
-          shownCount={Math.min(visibleCount, filtered.length)}
-          totalCount={filtered.length}
+          shownCount={shownLaunches.length}
+          totalCount={totalItems}
         />
       </section>
     </div>
