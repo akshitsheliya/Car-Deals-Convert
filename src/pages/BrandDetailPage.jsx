@@ -8,7 +8,7 @@ import BrandLogo from '../components/BrandLogo';
 import ShowcaseCarCard from '../components/ShowcaseCarCard';
 import { useInfiniteList, InfiniteLoader, repeatSlice } from '../components/InfiniteScroll';
 import { TYPO } from '../styles/typography';
-import { SectionHeader } from '../components/SectionHeader';
+import { SectionHeader, EmptyState } from '../components/SectionHeader';
 
 export default function BrandDetailPage() {
   const { slug } = useParams();
@@ -31,18 +31,20 @@ export default function BrandDetailPage() {
 
   if (!brand) {
     return (
-      <div className="max-w-[1060px] mx-auto px-4 sm:px-6 py-16 text-center">
-        <h1 className="text-2xl font-extrabold text-text">Brand not found</h1>
-        <Link to="/brands" className="inline-block mt-4 px-5 py-2.5 rounded-xl bg-brand text-white text-sm font-semibold">
-          All brands
-        </Link>
+      <div className="max-w-[1060px] mx-auto px-4 sm:px-6 py-8">
+        <EmptyState
+          title="Brand not found"
+          description="We couldn't find that car manufacturer."
+          actionTo="/brands"
+          actionLabel="All brands"
+        />
       </div>
     );
   }
 
   return (
     <div className="max-w-[1060px] mx-auto px-4 sm:px-6 py-8">
-      <div className="bg-surface border border-line rounded-3xl p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center gap-5 mb-8">
+      <div className="bg-surface border border-line rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center gap-5 mb-8">
         <BrandLogo brand={brand} size={72} framed={false} />
         <div>
           <h1 className={TYPO.pageTitle}>{brand.name} Cars</h1>
@@ -124,10 +126,10 @@ export default function BrandDetailPage() {
                         </div>
                       </div>
                     </div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 pt-1">
                       <Link
                         to={d.url}
-                        className="flex-1 py-2 rounded-xl bg-brand hover:bg-brand-dark text-white text-center text-xs font-semibold transition-colors"
+                        className={`${TYPO.btnPrimary} flex-1`}
                       >
                         Storefront →
                       </Link>
@@ -135,7 +137,7 @@ export default function BrandDetailPage() {
                         href={d.maps}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="px-3 py-2 rounded-xl border border-line hover:border-brand text-xs font-semibold inline-flex items-center gap-1"
+                        className={TYPO.btnOutline}
                       >
                         Map <ExternalLink className="w-3 h-3" />
                       </a>

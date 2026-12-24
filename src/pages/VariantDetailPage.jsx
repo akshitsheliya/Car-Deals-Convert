@@ -21,52 +21,49 @@ export default function VariantDetailPage() {
 
   return (
     <div className="max-w-[1060px] mx-auto px-4 sm:px-6 py-8">
-      <div className="bg-surface border border-line rounded-3xl p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+      <div className="bg-surface border border-line rounded-2xl p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
         <div
-          onClick={() => openImageViewer(getModelGallery(model), 0, model.full)}
-          className="lg:col-span-5 h-60 rounded-2xl bg-surface-2 overflow-hidden flex items-center justify-center cursor-pointer"
+          onClick={() => openImageViewer(getModelGallery(model), 0, model.full, model)}
+          className="lg:col-span-5 h-56 rounded-2xl bg-white lg:border-r border-line/70 overflow-hidden flex items-center justify-center cursor-pointer p-4"
         >
-          <CarVisual model={model} priority imgClassName="w-full h-full object-cover" />
+          <CarVisual model={model} useCutout priority imgClassName="max-h-48 w-auto object-contain" />
         </div>
 
-        <div className="lg:col-span-7 space-y-4">
+        <div className="lg:col-span-7 space-y-3.5">
           <div>
-            <div className="text-xs font-bold uppercase tracking-wider text-muted">{model.brandName} · {variant.trim} trim</div>
-            <h1 className={`${TYPO.pageTitle} mt-1`}>
+            <div className="text-[11px] font-medium uppercase tracking-wider text-muted">{model.brandName} · {variant.trim} trim</div>
+            <h1 className={`${TYPO.pageTitle} mt-0.5`}>
               {model.full} {variant.name}
             </h1>
           </div>
 
-          <div className="flex flex-wrap items-baseline gap-4">
+          <div className="flex flex-wrap items-baseline gap-5">
             <div>
-              <span className="text-xs text-muted block">Ex-showroom</span>
-              <b className="text-2xl font-extrabold text-text">{price(variant.price)}</b>
+              <span className="text-[11px] text-muted block">Ex-showroom</span>
+              <b className="text-xl sm:text-2xl font-bold text-text">{price(variant.price)}</b>
             </div>
             <div>
-              <span className="text-xs text-muted block">Est. on-road ({city})</span>
-              <b className="text-xl font-bold text-brand">{inr(onRoad)}</b>
+              <span className="text-[11px] text-muted block">Est. on-road ({city})</span>
+              <b className="text-lg sm:text-xl font-bold text-brand">{inr(onRoad)}</b>
             </div>
           </div>
 
-          <div className="flex flex-wrap gap-2 text-xs">
-            <span className="px-3 py-1 rounded-full bg-surface-2 border border-line font-semibold">{variant.fuel}</span>
-            <span className="px-3 py-1 rounded-full bg-surface-2 border border-line font-semibold">{variant.transName}</span>
-            <span className="px-3 py-1 rounded-full bg-surface-2 border border-line font-semibold">{variant.mileageText}</span>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted pt-2 border-t border-line/70">
+            <span>Fuel <b className="font-medium text-text ml-0.5">{variant.fuel}</b></span>
+            <span className="text-line">|</span>
+            <span>Gearbox <b className="font-medium text-text ml-0.5">{variant.transName}</b></span>
+            <span className="text-line">|</span>
+            <span>Efficiency <b className="font-medium text-text ml-0.5">{variant.mileageText}</b></span>
           </div>
 
-          <div className="flex flex-wrap gap-3 pt-2">
-            <Link
-              to={`/emi?v=${variant.id}`}
-              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-brand hover:bg-brand-dark text-white text-sm font-semibold transition-colors"
-            >
+          <div className="flex flex-wrap gap-2.5 pt-1">
+            <Link to={`/emi?v=${variant.id}`} className={TYPO.btnPrimary}>
               <Calculator className="w-4 h-4" /> Calculate EMI
             </Link>
             <button
               type="button"
               onClick={() => toggleCompare(variant.id, `${model.name} ${variant.name}`)}
-              className={`inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border text-sm font-semibold cursor-pointer transition-colors ${
-                isCmp ? 'border-brand bg-brand-soft text-brand' : 'border-line hover:border-brand text-text'
-              }`}
+              className={`${TYPO.btnOutline} ${isCmp ? 'border-brand bg-brand-soft text-brand' : ''}`}
             >
               <GitCompare className="w-4 h-4" /> {isCmp ? 'In compare' : 'Compare'}
             </button>

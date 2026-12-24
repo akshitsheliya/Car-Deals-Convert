@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { MapPin, Clock, CheckCircle2, ExternalLink, Car, Maximize2, Phone } from 'lucide-react';
 import { findDealer, getDealerStock, getOpenState, getDealerPhotos } from '../data/dealers';
 import { useApp } from '../context/AppContext';
@@ -8,7 +8,7 @@ import SmoothImage from '../components/SmoothImage';
 import ShowcaseCarCard from '../components/ShowcaseCarCard';
 import { useInfiniteList, InfiniteLoader, repeatSlice } from '../components/InfiniteScroll';
 import { TYPO } from '../styles/typography';
-import { SectionHeader } from '../components/SectionHeader';
+import { SectionHeader, EmptyState } from '../components/SectionHeader';
 
 export default function DealerDetailPage() {
   const [searchParams] = useSearchParams();
@@ -36,12 +36,13 @@ export default function DealerDetailPage() {
 
   if (!dealer) {
     return (
-      <div className="max-w-[1060px] mx-auto px-4 sm:px-6 py-16 text-center">
-        <h1 className="text-2xl font-extrabold text-text">Dealer not found</h1>
-        <p className="text-sm text-muted mt-2">We couldn&apos;t find that showroom.</p>
-        <Link to="/dealers" className="inline-block mt-4 px-5 py-2.5 rounded-xl bg-brand text-white text-sm font-semibold">
-          Browse all dealers
-        </Link>
+      <div className="max-w-[1060px] mx-auto px-4 sm:px-6 py-8">
+        <EmptyState
+          title="Dealer not found"
+          description="We couldn't find that showroom."
+          actionTo="/dealers"
+          actionLabel="Browse all dealers"
+        />
       </div>
     );
   }
@@ -52,7 +53,7 @@ export default function DealerDetailPage() {
   return (
     <div className="max-w-[1060px] mx-auto px-4 sm:px-6 py-8">
       {/* Showroom Hero */}
-      <div className="bg-surface border border-line rounded-3xl overflow-hidden">
+      <div className="bg-surface border border-line rounded-2xl overflow-hidden">
         {photos.length > 0 && (
           <div
             className="h-60 sm:h-80 relative bg-surface-2 overflow-hidden cursor-pointer group"
@@ -119,7 +120,7 @@ export default function DealerDetailPage() {
               href={dealer.maps}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-brand hover:bg-brand-dark text-white text-sm font-semibold transition-colors"
+              className={TYPO.btnPrimary}
             >
               Get directions <ExternalLink className="w-4 h-4" />
             </a>

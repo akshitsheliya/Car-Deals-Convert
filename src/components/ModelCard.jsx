@@ -79,7 +79,7 @@ export function ModelCard({ model }) {
         <div>
           <div className="text-[11px] font-bold text-muted uppercase tracking-widest">{model.brandName}</div>
           <div className="flex items-center justify-between gap-2 mt-0.5">
-            <h3 className="text-base font-bold text-text truncate">
+            <h3 className="text-base font-bold text-text leading-snug">
               <Link to={url} className="hover:text-brand transition-colors">
                 {model.name}
               </Link>
@@ -107,21 +107,21 @@ export function ModelCard({ model }) {
               {model.isEV ? <Zap className="w-3 h-3" /> : <Fuel className="w-3 h-3" />}
               Fuel
             </span>
-            <b className="text-text truncate">{model.fuels.join(' / ')}</b>
+            <b className="text-text leading-snug">{model.fuels.join(' / ')}</b>
           </div>
           <div className="flex flex-col gap-0.5">
             <span className="inline-flex items-center gap-1 text-muted">
               {model.isEV ? <MapPin className="w-3 h-3" /> : <Droplets className="w-3 h-3" />}
               {model.isEV ? 'Range' : 'Mileage'}
             </span>
-            <b className="text-text truncate">{model.effText.replace(' range', '')}</b>
+            <b className="text-text leading-snug">{model.effText.replace(' range', '')}</b>
           </div>
           <div className="flex flex-col gap-0.5">
             <span className="inline-flex items-center gap-1 text-muted">
               <Gauge className="w-3 h-3" />
               Power
             </span>
-            <b className="text-text truncate">{model.powerText}</b>
+            <b className="text-text leading-snug">{model.powerText}</b>
           </div>
         </div>
 

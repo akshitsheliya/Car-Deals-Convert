@@ -13,23 +13,23 @@ export default function EmiOfferBox({ model, onRoadLakhs, compact = false, class
 
   return (
     <div
-      className={`rounded-xl bg-surface-2/75 border border-line ${
+      className={`rounded-xl bg-surface-2/60 border border-line/80 ${
         compact ? 'px-3.5 py-2.5' : 'px-4 py-3.5'
       } ${className}`}
     >
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-2.5">
         <div className="min-w-0">
-          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-amber-100 text-amber-900 text-[11px] font-semibold">
-            <BadgePercent className="w-3.5 h-3.5 text-amber-700 shrink-0" />
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-100/80 text-amber-900 text-[10px] font-semibold">
+            <BadgePercent className="w-3 h-3 text-amber-700 shrink-0" />
             Bajaj Finance Ltd
           </span>
 
-          <div className="mt-1.5 flex flex-wrap items-baseline gap-1.5">
-            <span className={`${compact ? 'text-base' : 'text-lg sm:text-xl'} font-extrabold text-text`}>
+          <div className="mt-1 flex flex-wrap items-baseline gap-1.5">
+            <span className={`${compact ? 'text-base font-bold' : 'text-lg sm:text-xl font-extrabold'} text-text`}>
               {inr(monthlyEmi)}
             </span>
-            <span className="text-xs italic text-muted">/month</span>
-            <span className="text-xs font-medium text-text">EMI for 5 Years</span>
+            <span className="text-[11px] italic text-muted">/month</span>
+            <span className="text-xs font-normal text-text">EMI for 5 Years</span>
             <Link
               to={`/emi?m=${model.id}`}
               aria-label={`Customize EMI for ${model.name}`}
@@ -42,7 +42,7 @@ export default function EmiOfferBox({ model, onRoadLakhs, compact = false, class
 
         <Link
           to={`/emi?m=${model.id}`}
-          className={`shrink-0 rounded-lg border border-brand/45 bg-surface hover:bg-brand hover:text-white text-brand font-bold transition-colors ${
+          className={`shrink-0 rounded-lg border border-brand/45 bg-surface hover:bg-brand hover:text-white text-brand font-semibold transition-colors ${
             compact ? 'px-3 py-1.5 text-xs' : 'px-4 py-2 text-xs sm:text-sm'
           }`}
         >
@@ -50,7 +50,7 @@ export default function EmiOfferBox({ model, onRoadLakhs, compact = false, class
         </Link>
       </div>
 
-      <div className="mt-2 pt-2 border-t border-line/70 flex flex-wrap items-center gap-1.5 text-xs text-muted">
+      <div className={`${compact ? 'mt-1.5 pt-1.5' : 'mt-2 pt-2'} border-t border-line/70 flex flex-wrap items-center gap-1.5 text-[11px] text-muted`}>
         <span>
           Get cashback up to <b className="text-text font-semibold">₹ 10,000.</b>
         </span>

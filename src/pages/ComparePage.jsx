@@ -2,7 +2,7 @@ import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Plus, X, Check, Minus, RefreshCw, Search, Trophy, Shield, Gauge, Fuel, MapPin } from 'lucide-react';
 import { BRANDS, MODELS, getModel, getVariant } from '../data/cars';
-import { CAR_PHOTOS, BODY_FALLBACK_PHOTOS, getModelGallery } from '../data/media';
+import { getModelGallery } from '../data/media';
 import { useApp, MAX_COMPARE } from '../context/AppContext';
 import { specGroups, analyseModel } from '../utils/specs';
 import { price, lakh, onRoadPrice } from '../utils/format';
@@ -31,6 +31,8 @@ export default function ComparePage() {
   const [stickyVisible, setStickyVisible] = useState(false);
   const compareHeaderRef = useRef(null);
 
+  const variants = useMemo(() => ids.map(getVariant).filter(Boolean), [ids]);
+
   useEffect(() => {
     const el = compareHeaderRef.current;
     if (!el) return;
@@ -48,8 +50,6 @@ export default function ComparePage() {
     setCompare(ids);
     setSearchParams(ids.length ? { v: ids.join(',') } : {}, { replace: true });
   }, [ids]);
-
-  const variants = useMemo(() => ids.map(getVariant).filter(Boolean), [ids]);
   const allGroups = useMemo(() => {
     return variants.map((v) => {
       const groups = specGroups(v);
@@ -134,7 +134,7 @@ export default function ComparePage() {
             <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-accent">
               <Trophy className="w-3.5 h-3.5" /> Most affordable
             </span>
-            <div className="text-sm font-extrabold text-text mt-1 truncate">
+            <div className="text-sm font-extrabold text-text mt-1 leading-snug">
               {verdict.cheapest.model.name} {verdict.cheapest.name}
             </div>
             <div className="text-xs text-muted mt-0.5">{price(verdict.cheapest.price)} ex-showroom</div>
@@ -143,7 +143,7 @@ export default function ComparePage() {
             <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-brand">
               <Gauge className="w-3.5 h-3.5" /> Most powerful
             </span>
-            <div className="text-sm font-extrabold text-text mt-1 truncate">
+            <div className="text-sm font-extrabold text-text mt-1 leading-snug">
               {verdict.powerful.model.name} {verdict.powerful.name}
             </div>
             <div className="text-xs text-muted mt-0.5">{verdict.powerful.engine.bhp} bhp · {verdict.powerful.engine.nm} Nm</div>
@@ -152,7 +152,7 @@ export default function ComparePage() {
             <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-amber-400">
               <Fuel className="w-3.5 h-3.5" /> Best efficiency
             </span>
-            <div className="text-sm font-extrabold text-text mt-1 truncate">
+            <div className="text-sm font-extrabold text-text mt-1 leading-snug">
               {verdict.efficient.model.name} {verdict.efficient.name}
             </div>
             <div className="text-xs text-muted mt-0.5">{verdict.efficient.mileageText}</div>
@@ -161,7 +161,7 @@ export default function ComparePage() {
             <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-accent">
               <Shield className="w-3.5 h-3.5" /> Top safety
             </span>
-            <div className="text-sm font-extrabold text-text mt-1 truncate">
+            <div className="text-sm font-extrabold text-text mt-1 leading-snug">
               {verdict.safest.model.name} {verdict.safest.name}
             </div>
             <div className="text-xs text-muted mt-0.5">
@@ -283,10 +283,10 @@ export default function ComparePage() {
 
       {/* Comparison Table */}
       <div className="bg-surface border border-line rounded-2xl overflow-x-auto">
-        <table className="w-full border-collapse min-w-[680px]">
+        <table className="w-full border-collapse min-w-[620px]">
           <thead ref={compareHeaderRef}>
             <tr className="border-b border-line align-top">
-              <th className="w-52 p-4 text-left bg-surface-2/40 align-bottom">
+              <th className="w-44 p-4 text-left bg-surface-2/40 align-bottom">
                 <div className="space-y-2.5 text-xs font-medium text-text">
                   <label className="flex items-center gap-2 cursor-pointer">
                     <input
@@ -312,9 +312,8 @@ export default function ComparePage() {
               {variants.map((v, i) => {
                 const orp = onRoadPrice(v.price, v.model.isEV);
                 const score10 = analyseModel(v.model).expert10;
-                const photo = CAR_PHOTOS[v.model.id] || BODY_FALLBACK_PHOTOS[v.model.body] || BODY_FALLBACK_PHOTOS.suv;
                 return (
-                  <th key={v.id} className="p-4 text-left border-l border-line relative min-w-[215px]">
+                  <th key={v.id} className="p-3.5 sm:p-4 text-left border-l border-line relative min-w-[185px]">
                     {variants.length > 1 && (
                       <button
                         type="button"
@@ -326,43 +325,44 @@ export default function ComparePage() {
                       </button>
                     )}
                     <div
-                      onClick={() => openImageViewer(getModelGallery(v.model), 0, v.model.full)}
-                      className="block h-32 rounded-xl bg-surface-2 overflow-hidden flex items-center justify-center mb-3 cursor-pointer"
+                      onClick={() => openImageViewer(getModelGallery(v.model), 0, v.model.full, v.model)}
+                      className="h-32 rounded-xl bg-white border border-line/60 overflow-hidden flex items-center justify-center mb-3 p-2 cursor-pointer"
                     >
                       <CarVisual
                         model={v.model}
-                        imgClassName="w-full h-full object-cover"
+                        useCutout
+                        imgClassName="max-h-28 w-auto object-contain"
                       />
                     </div>
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-bold text-muted uppercase tracking-wider">{v.model.brandName}</span>
-                      <span className="px-2 py-0.5 rounded-md bg-accent-soft text-accent text-[10px] font-bold">
+                      <span className="text-[11px] font-medium text-muted uppercase tracking-wider">{v.model.brandName}</span>
+                      <span className="px-2 py-0.5 rounded-md bg-accent-soft text-accent text-[10px] font-semibold">
                         {score10}/10
                       </span>
                     </div>
-                    <Link to={`/model/${v.model.id}`} className="text-sm font-extrabold text-text hover:text-brand block mt-0.5">
+                    <Link to={`/model/${v.model.id}`} className="text-sm font-semibold text-text hover:text-brand block mt-0.5">
                       {v.model.name}
                     </Link>
-                    <div className="text-xs font-medium text-muted mb-2">{v.name}</div>
+                    <div className="text-xs text-muted mb-2.5 leading-snug">{v.name}</div>
 
-                    {/* Direct On-Road Price when location is selected (no Get price button) */}
-                    <div className="p-2.5 rounded-xl bg-surface-2/70 border border-line mb-3">
+                    {/* Direct On-Road Price without nested box clutter */}
+                    <div className="pb-2.5 mb-2.5 border-b border-line/80">
                       <div className="text-[10px] uppercase tracking-wider text-muted">On-road in {city}</div>
-                      <div className="text-base font-extrabold text-brand">₹ {lakh(orp)} Lakh</div>
+                      <div className="text-base font-bold text-text">₹ {lakh(orp)} Lakh</div>
                       <div className="text-[11px] text-muted">Ex-showroom {price(v.price)}</div>
                     </div>
 
-                    <div className="flex gap-1.5">
+                    <div className="flex items-center gap-1.5">
                       <button
                         type="button"
                         onClick={() => setPickerIdx(i)}
-                        className="flex-1 inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg border border-line hover:bg-surface-2 text-[11px] font-semibold text-text cursor-pointer"
+                        className="flex-1 min-w-0 inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg border border-line hover:border-brand hover:text-brand text-xs font-medium text-text cursor-pointer transition-colors whitespace-nowrap"
                       >
-                        <RefreshCw className="w-3 h-3" /> Change
+                        <RefreshCw className="w-3 h-3 shrink-0" /> Change
                       </button>
                       <Link
                         to={`/emi?v=${v.id}`}
-                        className="px-2.5 py-1.5 rounded-lg bg-surface-2 hover:bg-line text-[11px] font-semibold text-text"
+                        className="px-3 py-1.5 rounded-lg border border-line hover:border-brand text-xs font-medium text-text whitespace-nowrap shrink-0 transition-colors"
                       >
                         EMI
                       </Link>
@@ -524,17 +524,17 @@ function CarPickerModal({ currentId, existingIds, onClose, onSelect }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4"
       onClick={onClose}
     >
       <div
-        className="bg-surface border border-line rounded-3xl w-full max-w-2xl max-h-[88vh] flex flex-col shadow-2xl overflow-hidden overscroll-contain"
+        className="bg-surface border border-line rounded-2xl w-full max-w-4xl max-h-[86vh] flex flex-col shadow-2xl overflow-hidden overscroll-contain"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header */}
-        <div className="p-5 border-b border-line flex items-center justify-between gap-4">
+        {/* Modal Header */}
+        <div className="px-6 py-4 border-b border-line flex items-center justify-between gap-4 bg-white">
           <div>
-            <h3 className="text-lg font-extrabold text-text">
+            <h3 className={TYPO.cardTitle}>
               {currentId ? 'Change car in comparison' : 'Add a car to compare'}
             </h3>
             <p className="text-xs text-muted mt-0.5">Search any car or pick a brand, model and variant.</p>
@@ -543,14 +543,14 @@ function CarPickerModal({ currentId, existingIds, onClose, onSelect }) {
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="w-8 h-8 rounded-full hover:bg-surface-2 text-muted hover:text-text flex items-center justify-center cursor-pointer"
+            className="w-9 h-9 rounded-full border border-line hover:border-brand text-muted hover:text-text flex items-center justify-center cursor-pointer transition-colors shrink-0"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Search + Brands */}
-        <div className="p-4 border-b border-line space-y-3 bg-surface-2/30">
+        {/* Search + Wrapped Brand Filter Bar (Zero Horizontal Scrollbar) */}
+        <div className="px-6 py-4 border-b border-line space-y-3 bg-white">
           <div className="relative">
             <Search className="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
@@ -558,21 +558,21 @@ function CarPickerModal({ currentId, existingIds, onClose, onSelect }) {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search car or brand (e.g. Creta, Nexon, Dzire)..."
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-surface border border-line text-sm text-text focus:outline-none focus:border-brand"
+              className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border border-line text-sm text-text placeholder:text-muted focus:outline-none focus:border-brand"
             />
           </div>
 
           {!search.trim() && (
-            <div className="flex gap-1.5 overflow-x-auto pb-1">
+            <div className="flex flex-wrap gap-1.5">
               {activeBrands.map((b) => (
                 <button
                   key={b.slug}
                   type="button"
                   onClick={() => handleBrandSelect(b.slug)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap border transition cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer whitespace-nowrap ${
                     brand === b.slug
-                      ? 'bg-brand text-white border-brand'
-                      : 'bg-surface border-line text-muted hover:text-text'
+                      ? 'bg-brand text-white border-brand font-semibold'
+                      : 'bg-white border-line text-muted hover:border-brand/50 hover:text-text'
                   }`}
                 >
                   {b.name}
@@ -582,85 +582,87 @@ function CarPickerModal({ currentId, existingIds, onClose, onSelect }) {
           )}
         </div>
 
-        {/* Body: Models + Variants */}
-        <div className="flex-1 overflow-y-auto p-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {/* Model list */}
-          <div>
-            <div className="text-[11px] font-bold uppercase tracking-wider text-muted mb-2">
-              Models ({modelsForView.length})
-            </div>
-            <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
-              {modelsForView.map((m) => {
-                const active = selectedModel?.id === m.id;
-                return (
-                  <button
-                    key={m.id}
-                    type="button"
-                    onClick={() => handleModelSelect(m)}
-                    className={`w-full flex items-center gap-3 p-2.5 rounded-xl border text-left transition cursor-pointer ${
-                      active
-                        ? 'bg-brand-soft border-brand'
-                        : 'bg-surface-2/40 border-line hover:border-white/25'
-                    }`}
-                  >
-                    <div className="w-16 h-11 rounded-lg overflow-hidden bg-surface-2 shrink-0">
-                      <CarVisual model={m} imgClassName="w-full h-full object-cover" />
-                    </div>
-                    <div className="min-w-0">
-                      <div className="text-xs font-bold text-text truncate">{m.full}</div>
-                      <div className="text-[11px] text-muted">{price(m.min)} onwards</div>
-                    </div>
-                  </button>
-                );
-              })}
-              {!modelsForView.length && <p className="text-xs text-muted py-4">No matching models.</p>}
-            </div>
-          </div>
-
-          {/* Variant list */}
-          <div>
-            <div className="text-[11px] font-bold uppercase tracking-wider text-muted mb-2">
-              Variants {selectedModel ? `· ${selectedModel.name}` : ''}
-            </div>
-            <div className="space-y-1.5 max-h-72 overflow-y-auto pr-1">
-              {selectedModel?.variants.map((v) => {
-                const used = existingIds.includes(v.id);
-                const active = variantId === v.id;
-                return (
-                  <button
-                    key={v.id}
-                    type="button"
-                    disabled={used}
-                    onClick={() => setVariantId(v.id)}
-                    className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl border text-left transition cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed ${
-                      active
-                        ? 'bg-brand-soft border-brand'
-                        : 'bg-surface-2/40 border-line hover:border-white/25'
-                    }`}
-                  >
-                    <div className="min-w-0">
-                      <div className="text-xs font-bold text-text truncate">{v.name}</div>
-                      <div className="text-[11px] text-muted">
-                        {v.fuel} · {v.transName}
+        {/* Single Main Custom-Scrolled Body (No inner nested scrollbars) */}
+        <div className="flex-1 min-h-0 overflow-y-auto p-6 bg-white">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+            {/* Left: Models List */}
+            <div className="md:col-span-5">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-muted mb-2.5">
+                Models ({modelsForView.length})
+              </div>
+              <div className="space-y-2">
+                {modelsForView.map((m) => {
+                  const active = selectedModel?.id === m.id;
+                  return (
+                    <button
+                      key={m.id}
+                      type="button"
+                      onClick={() => handleModelSelect(m)}
+                      className={`w-full flex items-center gap-3 p-2.5 rounded-xl border text-left transition-colors cursor-pointer ${
+                        active
+                          ? 'bg-brand-soft/60 border-brand'
+                          : 'bg-white border-line hover:border-brand/50'
+                      }`}
+                    >
+                      <div className="w-16 h-11 rounded-lg bg-white flex items-center justify-center shrink-0 overflow-hidden p-1">
+                        <CarVisual model={m} useCutout imgClassName="max-h-9 w-auto object-contain" />
                       </div>
-                    </div>
-                    <div className="text-right shrink-0">
-                      <div className="text-xs font-extrabold text-brand">{price(v.price)}</div>
-                      {used && <div className="text-[10px] text-muted">Added</div>}
-                    </div>
-                  </button>
-                );
-              })}
+                      <div className="min-w-0">
+                        <div className="text-xs sm:text-[13px] font-semibold text-text leading-snug">{m.full}</div>
+                        <div className="text-[11px] text-muted">{price(m.min)} onwards</div>
+                      </div>
+                    </button>
+                  );
+                })}
+                {!modelsForView.length && <p className="text-xs text-muted py-4">No matching models.</p>}
+              </div>
+            </div>
+
+            {/* Right: Variants List */}
+            <div className="md:col-span-7 md:border-l md:border-line md:pl-6">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-muted mb-2.5">
+                Variants {selectedModel ? `· ${selectedModel.full} (${selectedModel.variants.length})` : ''}
+              </div>
+              <div className="space-y-2">
+                {selectedModel?.variants.map((v) => {
+                  const used = existingIds.includes(v.id);
+                  const active = variantId === v.id;
+                  return (
+                    <button
+                      key={v.id}
+                      type="button"
+                      disabled={used}
+                      onClick={() => setVariantId(v.id)}
+                      className={`w-full flex items-center justify-between gap-3 px-4 py-3 rounded-xl border text-left transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed ${
+                        active
+                          ? 'bg-brand-soft/60 border-brand'
+                          : 'bg-white border-line hover:border-brand/50'
+                      }`}
+                    >
+                      <div className="min-w-0">
+                        <div className="text-xs sm:text-[13px] font-semibold text-text leading-snug">{v.name}</div>
+                        <div className="text-[11px] text-muted mt-0.5">
+                          {v.fuel} · {v.transName} · {v.engine.bhp} bhp · {v.mileageText}
+                        </div>
+                      </div>
+                      <div className="text-right shrink-0">
+                        <div className="text-xs sm:text-[13px] font-bold text-brand">{price(v.price)}</div>
+                        {used && <div className="text-[10px] text-muted">Added</div>}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </div>
         </div>
 
         {/* Footer */}
-        <div className="p-4 border-t border-line bg-surface-2/40 flex items-center justify-between gap-4">
+        <div className="px-6 py-3.5 border-t border-line bg-white flex items-center justify-between gap-4">
           <div className="text-xs text-muted truncate">
             {selectedModel && variantId ? (
               <>
-                Selected: <b className="text-text">{selectedModel.full} · {getVariant(variantId)?.name}</b>
+                Selected: <b className="text-text font-semibold">{selectedModel.full} · {getVariant(variantId)?.name}</b>
               </>
             ) : (
               'Select a variant to continue'
@@ -670,7 +672,7 @@ function CarPickerModal({ currentId, existingIds, onClose, onSelect }) {
             type="button"
             disabled={!variantId || existingIds.includes(variantId)}
             onClick={() => onSelect(variantId)}
-            className="px-5 py-2.5 rounded-xl bg-brand hover:bg-brand-dark disabled:opacity-50 text-white text-xs font-bold transition cursor-pointer shrink-0"
+            className={`${TYPO.btnPrimary} disabled:opacity-50 px-5 py-2.5 shrink-0`}
           >
             {currentId ? 'Update comparison' : 'Add to comparison'}
           </button>

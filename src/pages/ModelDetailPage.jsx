@@ -2,12 +2,12 @@ import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
   Star, Shield, Bookmark, MapPin, Check, X, ThumbsUp, ChevronDown, ChevronUp,
-  ExternalLink, Clock, Gift, Phone, Pencil, SlidersHorizontal
+  ExternalLink, Clock, Gift, Phone, Pencil
 } from 'lucide-react';
 import { getModel, getBrand, TIER_FEATURES, OFFERS } from '../data/cars';
 import { getDealersForModel, getOpenState, getDealerPhotos } from '../data/dealers';
 import { useApp } from '../context/AppContext';
-import { price, priceRange, lakh, inr, onRoadPrice } from '../utils/format';
+import { priceRange, lakh, inr, onRoadPrice } from '../utils/format';
 import { specGroups, analyseModel, getSampleReviews } from '../utils/specs';
 import { useLockBodyScroll } from '../utils/useLockBodyScroll';
 import CarMediaGallery from '../components/CarMediaGallery';
@@ -15,6 +15,10 @@ import BrandLogo from '../components/BrandLogo';
 import EmiOfferBox from '../components/EmiOfferBox';
 import CarVisual from '../components/CarVisual';
 import CustomSelect from '../components/CustomSelect';
+import VariantFilterBar, {
+  EMPTY_VARIANT_FILTERS,
+  variantMatchesAdvancedFilters
+} from '../components/VariantFilterBar';
 import { TYPO } from '../styles/typography';
 
 export default function ModelDetailPage() {
@@ -26,6 +30,7 @@ export default function ModelDetailPage() {
   const [breakupOpen, setBreakupOpen] = useState(false);
   const [engFilter, setEngFilter] = useState('');
   const [transFilter, setTransFilter] = useState('');
+  const [advFilters, setAdvFilters] = useState(EMPTY_VARIANT_FILTERS);
   const [activeSpecTab, setActiveSpecTab] = useState('engine');
   const [helpfulIds, setHelpfulIds] = useState({});
   const [selectedVariantId, setSelectedVariantId] = useState(model.variants[0]?.id || '');
@@ -39,6 +44,7 @@ export default function ModelDetailPage() {
     setExpandedTrims({});
     setEngFilter('');
     setTransFilter('');
+    setAdvFilters(EMPTY_VARIANT_FILTERS);
   }, [model.id]);
 
   useEffect(() => {
@@ -71,12 +77,16 @@ export default function ModelDetailPage() {
       if (engFilter && v.engine.key !== engFilter) return false;
       if (transFilter === 'MT' && v.trans !== 'MT') return false;
       if (transFilter === 'AUTO' && v.trans === 'MT') return false;
+      if (!variantMatchesAdvancedFilters(v, model, advFilters)) return false;
       return true;
     });
-  }, [model.variants, engFilter, transFilter]);
+  }, [model, engFilter, transFilter, advFilters]);
 
-  const hasAuto =
-    model.variants.some((v) => v.trans !== 'MT') && model.variants.some((v) => v.trans === 'MT');
+  const resetAllVariantFilters = () => {
+    setEngFilter('');
+    setTransFilter('');
+    setAdvFilters(EMPTY_VARIANT_FILTERS);
+  };
 
   const modelOffers = useMemo(
     () =>
@@ -215,92 +225,105 @@ export default function ModelDetailPage() {
       {/* Hero Section with CarWale-Style Categorized Gallery */}
       <div
         ref={heroCardRef}
-        className="grid grid-cols-1 lg:grid-cols-12 gap-8 bg-surface border border-line rounded-3xl p-5 sm:p-8"
+        className="grid grid-cols-1 lg:grid-cols-12 lg:items-center gap-6 lg:gap-8 bg-surface border border-line rounded-2xl p-5 sm:p-6"
       >
         <div className="lg:col-span-6">
           <CarMediaGallery car={model} />
         </div>
 
-        {/* Info */}
-        <div className="lg:col-span-6 flex flex-col justify-between gap-5">
-          <div>
-            <Link to={`/brand/${brand.slug}`} className="inline-flex items-center gap-2 text-xs font-bold text-muted hover:text-brand mb-2">
-              <BrandLogo brand={brand} size={28} />
+        {/* Info — Clean, Compact Senior UI Hierarchy */}
+        <div className="lg:col-span-6 flex flex-col justify-center">
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-muted mb-1">
+            <Link to={`/brand/${brand.slug}`} className="inline-flex items-center gap-1.5 font-medium text-muted hover:text-brand transition-colors">
+              <BrandLogo brand={brand} size={20} />
               <span>{brand.name}</span>
             </Link>
-
-            <h1 className={TYPO.pageTitle}>{model.full}</h1>
-
-            <div className="flex flex-wrap items-center gap-2.5 mt-2.5">
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 text-xs font-bold">
-                <Star className="w-3.5 h-3.5 fill-current" /> {model.rating}
-              </span>
-              <span className="text-xs text-muted">{model.reviews} owner reviews</span>
-              {model.ncap > 0 ? (
-                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-accent-soft text-accent text-xs font-bold">
-                  <Shield className="w-3.5 h-3.5" /> {model.ncap}-star NCAP
+            <span className="text-line">•</span>
+            <span className="inline-flex items-center gap-1 font-semibold text-text">
+              <Star className="w-3.5 h-3.5 text-amber-500 fill-current" /> {model.rating}
+            </span>
+            <span>({model.reviews} reviews)</span>
+            {model.ncap > 0 && (
+              <>
+                <span className="text-line">•</span>
+                <span className="inline-flex items-center gap-1 text-accent font-medium">
+                  <Shield className="w-3.5 h-3.5" /> {model.ncap}★ NCAP
                 </span>
-              ) : (
-                <span className="px-2.5 py-1 rounded-full bg-surface-2 text-muted text-xs">NCAP: not tested</span>
-              )}
-              {model.tag && (
-                <span className="px-2.5 py-1 rounded-full bg-brand text-white text-xs font-bold">{model.tag}</span>
-              )}
-            </div>
+              </>
+            )}
+            {model.tag && (
+              <span className="px-2 py-0.5 rounded bg-brand-soft text-brand text-[11px] font-semibold">
+                {model.tag}
+              </span>
+            )}
+          </div>
 
-            <div className="mt-5 p-4 rounded-2xl bg-surface-2/60 border border-line">
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <div className="text-2xl sm:text-3xl font-extrabold text-text">
-                  ₹ {lakh(onRoadMin)} – {lakh(onRoadMax)} Lakh
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setBreakupOpen(true)}
-                  className="text-xs font-semibold text-brand hover:underline cursor-pointer"
-                >
-                  View Price Breakup
-                </button>
-              </div>
+          <h1 className={TYPO.pageTitle}>{model.full}</h1>
+
+          {/* Price Block — Direct Clean Typography (No Nested Card) */}
+          <div className="mt-3">
+            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <span className="text-xl sm:text-[23px] font-bold text-text tracking-tight">
+                ₹ {lakh(onRoadMin)} – {lakh(onRoadMax)} Lakh
+              </span>
+              <button
+                type="button"
+                onClick={() => setBreakupOpen(true)}
+                className="text-xs sm:text-[13px] font-medium text-brand hover:underline cursor-pointer"
+              >
+                View Price Breakup
+              </button>
+            </div>
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted mt-1">
               <button
                 type="button"
                 onClick={() => setCityModalOpen(true)}
-                className="inline-flex items-center gap-1 text-xs font-semibold text-muted hover:text-brand mt-1 cursor-pointer"
+                className="inline-flex items-center gap-1 hover:text-brand cursor-pointer"
               >
-                <MapPin className="w-3.5 h-3.5 text-brand" /> On-Road Price, {city}
+                <span>On-Road Price,</span>
+                <span className="font-medium text-text underline decoration-dotted underline-offset-4">
+                  {city}
+                </span>
+                <Pencil className="w-3 h-3 text-muted" />
               </button>
-              <div className="text-xs text-muted mt-1">
-                Ex-showroom {priceRange(model)} · {model.variants.length} variants
-              </div>
-            </div>
-
-            <EmiOfferBox model={model} onRoadLakhs={onRoadMin} className="mt-4" />
-
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4">
-              {[
-                ['Fuel', model.fuels.join(' / ')],
-                [model.isEV ? 'Range' : 'Mileage', model.effText],
-                ['Power', model.powerText],
-                ['Seats', `${model.seats} seats`],
-              ].map(([k, v]) => (
-                <div key={k} className="p-3 rounded-xl bg-surface-2/40 border border-line text-xs">
-                  <span className="text-muted block">{k}</span>
-                  <b className="text-text mt-0.5 block truncate">{v}</b>
-                </div>
-              ))}
+              <span className="text-line">•</span>
+              <span>Ex-showroom {priceRange(model)} · {model.variants.length} variants</span>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 pt-2">
+          <EmiOfferBox model={model} onRoadLakhs={onRoadMin} compact className="mt-3.5" />
+
+          {/* Clean Inline Key Specs Strip */}
+          <div className="mt-3 pt-2.5 border-t border-line/70 flex flex-wrap items-center gap-x-3.5 gap-y-1 text-xs">
+            <span className="text-muted">
+              Fuel <b className="font-medium text-text ml-0.5">{model.fuels.join(' / ')}</b>
+            </span>
+            <span className="text-line">|</span>
+            <span className="text-muted">
+              {model.isEV ? 'Range' : 'Mileage'} <b className="font-medium text-text ml-0.5">{model.effText}</b>
+            </span>
+            <span className="text-line">|</span>
+            <span className="text-muted">
+              Power <b className="font-medium text-text ml-0.5">{model.powerText}</b>
+            </span>
+            <span className="text-line">|</span>
+            <span className="text-muted">
+              Seats <b className="font-medium text-text ml-0.5">{model.seats}</b>
+            </span>
+          </div>
+
+          {/* Sleek Compact Action Row */}
+          <div className="flex flex-wrap items-center gap-2.5 mt-4">
             <Link
               to={`/emi?m=${model.id}`}
-              className="flex-1 py-3 px-5 rounded-xl bg-brand hover:bg-brand-dark text-white text-center font-bold text-sm transition-colors"
+              className="px-5 py-2 rounded-lg bg-brand hover:bg-brand-dark text-white font-semibold text-[13px] transition-colors inline-flex items-center justify-center"
             >
               Calculate EMI
             </Link>
             <button
               type="button"
               onClick={() => toggleCompare(baseVariant.id, `${model.name} ${baseVariant.name}`)}
-              className={`px-4 py-3 rounded-xl border text-sm font-semibold transition-colors cursor-pointer ${
+              className={`px-4 py-2 rounded-lg border text-[13px] font-medium transition-colors cursor-pointer ${
                 isCmp ? 'border-brand bg-brand-soft text-brand' : 'border-line hover:border-brand text-text'
               }`}
             >
@@ -310,11 +333,12 @@ export default function ModelDetailPage() {
               type="button"
               onClick={() => toggleFav(model.id, model.name)}
               aria-label="Save car"
-              className={`p-3 rounded-xl border transition-colors cursor-pointer ${
+              title={isFav ? 'Saved' : 'Save car'}
+              className={`w-[36px] h-[36px] rounded-lg border flex items-center justify-center transition-colors cursor-pointer ${
                 isFav ? 'bg-brand text-white border-brand' : 'border-line text-muted hover:text-brand hover:border-brand'
               }`}
             >
-              <Bookmark className="w-5 h-5" fill={isFav ? 'currentColor' : 'none'} />
+              <Bookmark className="w-4 h-4" fill={isFav ? 'currentColor' : 'none'} />
             </button>
           </div>
         </div>
@@ -323,90 +347,34 @@ export default function ModelDetailPage() {
       {/* CarWale-Style Price, Variants & Sidebar */}
       <div id="variants" className="mt-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left Main Variants Column */}
-        <section className="lg:col-span-8 bg-surface border border-line rounded-3xl overflow-hidden">
-          {/* Filter Bar Top */}
-          <div className="p-5 sm:p-6 bg-surface-2/40 border-b border-line">
-            <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-              <div className="inline-flex items-center gap-2 text-xs font-bold text-text">
-                <SlidersHorizontal className="w-3.5 h-3.5 text-brand" />
-                <span>Filter by Fuel Type, Transmission &amp; Features</span>
-              </div>
-              {(engFilter || transFilter) && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setEngFilter('');
-                    setTransFilter('');
-                  }}
-                  className="text-xs font-semibold text-brand hover:underline cursor-pointer"
-                >
-                  Reset filters
-                </button>
-              )}
-            </div>
-
-            {/* Underline Fuel / Engine Tabs */}
-            <div className="flex flex-wrap items-center gap-5 border-b border-line">
-              <button
-                type="button"
-                onClick={() => setEngFilter('')}
-                className={`pb-2.5 text-sm font-semibold border-b-2 transition-colors cursor-pointer -mb-px ${
-                  !engFilter ? 'border-brand text-brand' : 'border-transparent text-muted hover:text-text'
-                }`}
-              >
-                All
-              </button>
-              {model.engines.map((e) => (
-                <button
-                  key={e.key}
-                  type="button"
-                  onClick={() => setEngFilter(e.key)}
-                  className={`pb-2.5 text-sm font-semibold border-b-2 transition-colors cursor-pointer -mb-px ${
-                    engFilter === e.key ? 'border-brand text-brand' : 'border-transparent text-muted hover:text-text'
-                  }`}
-                >
-                  {e.label}
-                </button>
-              ))}
-            </div>
-
-            {/* Transmission & Quick Chips */}
-            {hasAuto && (
-              <div className="flex flex-wrap items-center gap-2 pt-3.5">
-                {[
-                  ['', 'All Transmissions'],
-                  ['MT', 'Manual'],
-                  ['AUTO', 'Automatic'],
-                ].map(([k, l]) => (
-                  <button
-                    key={k}
-                    type="button"
-                    onClick={() => setTransFilter(k)}
-                    className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
-                      transFilter === k
-                        ? 'bg-brand-soft text-brand border-brand'
-                        : 'bg-surface text-muted border-line hover:text-text'
-                    }`}
-                  >
-                    {l}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
+        <section className="lg:col-span-8 bg-surface border border-line rounded-2xl overflow-hidden">
+          <VariantFilterBar
+            model={model}
+            engFilter={engFilter}
+            setEngFilter={setEngFilter}
+            transFilter={transFilter}
+            setTransFilter={setTransFilter}
+            filterState={advFilters}
+            setFilterState={setAdvFilters}
+            onReset={resetAllVariantFilters}
+          />
 
           {/* Variants Header Row */}
-          <div className="px-5 sm:px-6 py-4 border-b border-line flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-base sm:text-lg font-extrabold text-text">
-              {model.name} Variants ({filteredVariants.length})
+          <div className="px-4 sm:px-6 py-3.5 border-b border-line flex flex-wrap items-center justify-between gap-2 bg-surface">
+            <h2 className="text-sm sm:text-base font-semibold text-text">
+              {model.name} Variants{' '}
+              <span className="text-muted font-normal">
+                ({filteredVariants.length}
+                {filteredVariants.length !== model.variants.length ? ` of ${model.variants.length}` : ''})
+              </span>
             </h2>
             <button
               type="button"
               onClick={() => setCityModalOpen(true)}
-              className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-text hover:text-brand cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-medium text-muted hover:text-brand cursor-pointer"
             >
               <span>
-                On-Road Price, <span className="underline decoration-dotted">{city}</span>
+                On-Road Price, <span className="font-semibold text-text underline decoration-dotted underline-offset-4">{city}</span>
               </span>
               <Pencil className="w-3.5 h-3.5 text-brand" />
             </button>
@@ -414,135 +382,147 @@ export default function ModelDetailPage() {
 
           {/* CarWale-Style Trim & Variant List with LEFT-SIDE Checkboxes */}
           <div className="divide-y divide-line">
-            {trimGroups.map((grp, gi) => {
-              const primaryV = grp.variants[0];
-              const hasMulti = grp.variants.length > 1;
-              const isExpanded = expandedTrims[grp.trim] ?? (gi === 0 && hasMulti);
-              const isGroupCmp = compare.includes(primaryV.id);
-              const tierFeats = getTierAdds(grp.trimIdx);
-              const prevTrim = grp.trimIdx > 0 ? model.trims[grp.trimIdx - 1] : null;
-              const priceLabel =
-                grp.minOnRoad === grp.maxOnRoad
-                  ? `₹ ${lakh(grp.minOnRoad)} Lakh`
-                  : `₹ ${lakh(grp.minOnRoad)} – ${lakh(grp.maxOnRoad)} Lakh`;
+            {trimGroups.length === 0 ? (
+              <div className="px-6 py-10 text-center">
+                <p className="text-sm font-medium text-text">No variants match your selected filters.</p>
+                <p className="text-xs text-muted mt-1">Try removing one or more feature, fuel, or transmission filters.</p>
+                <button
+                  type="button"
+                  onClick={resetAllVariantFilters}
+                  className="mt-4 px-4 py-2 rounded-lg bg-brand hover:bg-brand-dark text-white text-xs font-semibold cursor-pointer transition-colors"
+                >
+                  Reset all filters
+                </button>
+              </div>
+            ) : (
+              trimGroups.map((grp, gi) => {
+                const primaryV = grp.variants[0];
+                const hasMulti = grp.variants.length > 1;
+                const isExpanded = expandedTrims[grp.trim] ?? (gi === 0 && hasMulti);
+                const isGroupCmp = compare.includes(primaryV.id);
+                const tierFeats = getTierAdds(grp.trimIdx);
+                const prevTrim = grp.trimIdx > 0 ? model.trims[grp.trimIdx - 1] : null;
+                const priceLabel =
+                  grp.minOnRoad === grp.maxOnRoad
+                    ? `₹ ${lakh(grp.minOnRoad)} Lakh`
+                    : `₹ ${lakh(grp.minOnRoad)} – ${lakh(grp.maxOnRoad)} Lakh`;
+                const powertrainSummary = [...new Set(grp.variants.map((v) => v.fuel))].join(', ');
 
-              return (
-                <div key={grp.trim} className="p-5 sm:p-6">
-                  {/* Top Header Row: Left Title + Right Price */}
-                  <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div>
-                      <Link
-                        to={`/variant/${primaryV.id}`}
-                        className="text-base sm:text-lg font-extrabold text-brand hover:underline"
-                      >
-                        {model.name} {grp.trim}
-                      </Link>
-
-                      {/* Left-Side Compare Checkbox directly below Title (CarWale Style) */}
-                      <div className="mt-2">
-                        <label className="inline-flex items-center gap-2 text-xs sm:text-sm cursor-pointer select-none">
-                          <input
-                            type="checkbox"
-                            checked={isGroupCmp}
-                            onChange={() => toggleCompare(primaryV.id, `${model.name} ${primaryV.name}`)}
-                            className="w-4 h-4 rounded accent-brand cursor-pointer"
-                          />
-                          <span className={isGroupCmp ? 'text-brand font-semibold' : 'text-muted hover:text-text'}>
-                            Compare
-                          </span>
-                        </label>
-                      </div>
-                    </div>
-
-                    <div className="text-right">
-                      <div className="text-base sm:text-lg font-extrabold text-text">{priceLabel}</div>
-                      <div className="mt-1 flex items-center justify-end gap-3 text-xs font-semibold">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            openLead(
-                              `${model.name} ${primaryV.name} offers`,
-                              `Get dealer offers & on-road quote for ${model.name} ${grp.trim} in ${city}.`
-                            )
-                          }
-                          className="text-brand hover:underline cursor-pointer"
+                return (
+                  <div key={grp.trim} className="p-4 sm:px-6 sm:py-5">
+                    {/* Top Header Row: Left Title + Compare | Right Price */}
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div>
+                        <Link
+                          to={`/variant/${primaryV.id}`}
+                          className="text-base font-semibold text-brand hover:underline"
                         >
-                          Get Offers
-                        </button>
-                        {!hasMulti && (
-                          <Link to={`/emi?v=${primaryV.id}`} className="text-muted hover:text-text">
-                            EMI
-                          </Link>
-                        )}
+                          {model.name} {grp.trim}
+                        </Link>
+
+                        <div className="mt-1.5">
+                          <label className="inline-flex items-center gap-2 text-xs cursor-pointer select-none">
+                            <input
+                              type="checkbox"
+                              checked={isGroupCmp}
+                              onChange={() => toggleCompare(primaryV.id, `${model.name} ${primaryV.name}`)}
+                              className="w-3.5 h-3.5 rounded accent-brand cursor-pointer"
+                            />
+                            <span className={isGroupCmp ? 'text-brand font-semibold' : 'text-muted hover:text-text'}>
+                              Compare
+                            </span>
+                          </label>
+                        </div>
+                      </div>
+
+                      <div className="text-right">
+                        <div className="text-base font-semibold text-text">{priceLabel}</div>
+                        <div className="mt-1 flex items-center justify-end gap-3 text-xs font-medium">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              openLead(
+                                `${model.name} ${primaryV.name} offers`,
+                                `Get dealer offers & on-road quote for ${model.name} ${grp.trim} in ${city}.`
+                              )
+                            }
+                            className="text-brand hover:underline cursor-pointer"
+                          >
+                            Get Offers
+                          </button>
+                          {!hasMulti && (
+                            <Link to={`/emi?v=${primaryV.id}`} className="text-muted hover:text-text">
+                              EMI
+                            </Link>
+                          )}
+                        </div>
                       </div>
                     </div>
-                  </div>
 
-                  {/* Key Features Summary */}
-                  {tierFeats.length > 0 && (
-                    <p className="mt-3 text-xs sm:text-[13px] text-muted leading-relaxed">
-                      <b className="text-text font-semibold">
-                        {prevTrim ? `Features over ${prevTrim}: ` : 'Key Features: '}
-                      </b>
-                      {tierFeats.join(' | ')}
-                    </p>
-                  )}
+                    {/* Key Features Summary */}
+                    {tierFeats.length > 0 && (
+                      <p className="mt-2.5 text-xs text-muted leading-relaxed">
+                        <span className="text-text font-medium">
+                          {prevTrim ? `Features over ${prevTrim}: ` : 'Key Features: '}
+                        </span>
+                        {tierFeats.join(' · ')}
+                      </p>
+                    )}
 
-                  {/* Single-Variant Quick Spec Row OR Multi-Variant Accordion */}
-                  {!hasMulti ? (
-                    <div className="mt-3.5 px-3.5 py-2.5 rounded-xl bg-surface-2/60 border border-line flex flex-wrap items-center justify-between gap-2 text-xs">
-                      <span className="font-medium text-text">
-                        {primaryV.fuel} {primaryV.engine.label} | {primaryV.transName} | {model.seats} STR ·{' '}
-                        <span className="text-muted">{primaryV.mileageText}</span>
-                      </span>
-                      <Link
-                        to={`/variant/${primaryV.id}`}
-                        className="font-bold text-brand hover:underline shrink-0"
-                      >
-                        View Specs →
-                      </Link>
-                    </div>
-                  ) : (
-                    <>
-                      {isExpanded && (
-                        <div className="mt-4 rounded-2xl border border-line bg-surface-2/35 divide-y divide-line overflow-hidden">
+                    {/* Single-Variant Quick Spec Row OR Multi-Variant Accordion */}
+                    {!hasMulti ? (
+                      <div className="mt-3 px-3.5 py-2 rounded-xl bg-surface-2/50 border border-line/80 flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <span className="text-text">
+                          {primaryV.fuel} {primaryV.engine.label} · {primaryV.transName} · {model.seats} STR ·{' '}
+                          <span className="text-muted">{primaryV.mileageText}</span>
+                        </span>
+                        <Link
+                          to={`/variant/${primaryV.id}`}
+                          className="font-semibold text-brand hover:underline shrink-0"
+                        >
+                          View Specs →
+                        </Link>
+                      </div>
+                    ) : isExpanded ? (
+                      <div className="mt-3.5 rounded-xl border border-line bg-surface overflow-hidden">
+                        <div className="divide-y divide-line">
                           {grp.variants.map((v) => {
                             const vOnRoad = onRoadPrice(v.price, model.isEV);
                             const vCmp = compare.includes(v.id);
                             return (
                               <div
                                 key={v.id}
-                                className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-surface/70 transition-colors"
+                                className="px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 hover:bg-surface-2/40 transition-colors"
                               >
-                                <div className="flex items-start gap-3">
-                                  {/* Left-Side Checkbox per Sub-Variant */}
+                                <div className="flex items-start gap-2.5">
                                   <input
                                     type="checkbox"
                                     checked={vCmp}
                                     aria-label={`Compare ${v.name}`}
                                     onChange={() => toggleCompare(v.id, `${model.name} ${v.name}`)}
-                                    className="mt-1 w-4 h-4 rounded accent-brand cursor-pointer shrink-0"
+                                    className="mt-0.5 w-3.5 h-3.5 rounded accent-brand cursor-pointer shrink-0"
                                   />
                                   <div>
                                     <Link
                                       to={`/variant/${v.id}`}
-                                      className="text-sm font-bold text-text hover:text-brand"
+                                      className="text-[13px] font-semibold text-text hover:text-brand"
                                     >
-                                      {v.name} · {v.engine.label} | {v.transName} | {model.seats} STR
+                                      {v.fuel} · {v.transName}
+                                      <span className="text-muted font-normal"> ({v.name})</span>
                                     </Link>
-                                    <div className="text-xs text-muted mt-1 flex flex-wrap items-center gap-2">
+                                    <div className="text-xs text-muted mt-0.5 flex flex-wrap items-center gap-2">
                                       <span>{v.engine.bhp} bhp</span>
-                                      <span>•</span>
+                                      <span>·</span>
                                       <span>{v.engine.nm} Nm</span>
-                                      <span>•</span>
+                                      <span>·</span>
                                       <span>{v.mileageText}</span>
                                     </div>
                                   </div>
                                 </div>
 
-                                <div className="sm:text-right pl-7 sm:pl-0 shrink-0">
-                                  <div className="text-sm font-extrabold text-text">₹ {lakh(vOnRoad)} Lakh</div>
-                                  <div className="mt-1 flex sm:justify-end items-center gap-3 text-xs font-semibold">
+                                <div className="sm:text-right pl-6 sm:pl-0 shrink-0">
+                                  <div className="text-[13px] font-semibold text-text">₹ {lakh(vOnRoad)} Lakh</div>
+                                  <div className="mt-0.5 flex sm:justify-end items-center gap-3 text-xs font-medium">
                                     <Link to={`/emi?v=${v.id}`} className="text-muted hover:text-text">
                                       EMI
                                     </Link>
@@ -567,32 +547,38 @@ export default function ModelDetailPage() {
                             );
                           })}
                         </div>
-                      )}
 
-                      <div className="mt-3 text-center">
                         <button
                           type="button"
                           onClick={() =>
-                            setExpandedTrims((prev) => ({ ...prev, [grp.trim]: !isExpanded }))
+                            setExpandedTrims((prev) => ({ ...prev, [grp.trim]: false }))
                           }
-                          className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-bold text-brand hover:bg-brand-soft transition-colors cursor-pointer"
+                          className="w-full py-2 bg-surface-2/60 hover:bg-brand-soft/60 border-t border-line text-xs font-semibold text-brand flex items-center justify-center gap-1 transition-colors cursor-pointer"
                         >
-                          {isExpanded ? (
-                            <>
-                              Collapse <ChevronUp className="w-4 h-4" />
-                            </>
-                          ) : (
-                            <>
-                              View {grp.variants.length} Variants <ChevronDown className="w-4 h-4" />
-                            </>
-                          )}
+                          Collapse <ChevronUp className="w-3.5 h-3.5" />
                         </button>
                       </div>
-                    </>
-                  )}
-                </div>
-              );
-            })}
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setExpandedTrims((prev) => ({ ...prev, [grp.trim]: true }))
+                        }
+                        className="w-full mt-3.5 py-2 px-3 rounded-xl border border-line/80 bg-surface-2/40 hover:bg-brand-soft/60 hover:border-brand/40 text-xs font-semibold text-text hover:text-brand flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                      >
+                        <span>
+                          View {grp.variants.length} Variants
+                          {powertrainSummary && (
+                            <span className="font-normal text-muted"> ({powertrainSummary})</span>
+                          )}
+                        </span>
+                        <ChevronDown className="w-3.5 h-3.5 text-brand" />
+                      </button>
+                    )}
+                  </div>
+                );
+              })
+            )}
           </div>
         </section>
 

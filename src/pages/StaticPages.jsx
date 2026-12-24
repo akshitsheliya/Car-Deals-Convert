@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
 import { ShieldCheck, Car, Store, Mail, Phone, MapPin } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { PageHeader } from '../components/SectionHeader';

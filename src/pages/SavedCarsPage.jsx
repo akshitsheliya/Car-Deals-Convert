@@ -1,12 +1,10 @@
-import React, { useState, useMemo } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useMemo } from 'react';
 import { Bookmark, ArrowRight } from 'lucide-react';
 import { MODELS } from '../data/cars';
 import { useApp } from '../context/AppContext';
 import ShowcaseCarCard from '../components/ShowcaseCarCard';
 import { useInfiniteList, InfiniteLoader } from '../components/InfiniteScroll';
-import { PageHeader } from '../components/SectionHeader';
-import { TYPO } from '../styles/typography';
+import { PageHeader, EmptyState } from '../components/SectionHeader';
 
 export default function SavedCarsPage() {
   const { favs, city } = useApp();
@@ -46,21 +44,17 @@ export default function SavedCarsPage() {
           />
         </>
       ) : (
-        <div className="bg-surface border border-line rounded-3xl p-12 text-center max-w-xl mx-auto my-8">
-          <div className="w-14 h-14 rounded-full bg-brand-soft text-brand flex items-center justify-center mx-auto mb-4">
-            <Bookmark className="w-7 h-7" />
-          </div>
-          <h2 className={TYPO.cardTitle}>No saved cars yet</h2>
-          <p className="text-sm text-muted mt-1.5 mb-6">
-            Tap the save icon on any car to save it here for quick comparison and price checks.
-          </p>
-          <Link
-            to="/new-cars"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand hover:bg-brand-dark text-white text-sm font-semibold transition"
-          >
-            Browse new cars <ArrowRight className="w-4 h-4" />
-          </Link>
-        </div>
+        <EmptyState
+          icon={Bookmark}
+          title="No saved cars yet"
+          description="Tap the save icon on any car to save it here for quick comparison and price checks."
+          actionTo="/new-cars"
+          actionLabel={
+            <>
+              Browse new cars <ArrowRight className="w-4 h-4" />
+            </>
+          }
+        />
       )}
     </div>
   );

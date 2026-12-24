@@ -20,9 +20,10 @@ export const TYPO = {
   itemLabel: 'text-xs sm:text-[13px] font-normal text-muted',
   // Text Action / View More Link ("View More Brands", "All dealers →")
   linkBtn: 'text-sm font-normal text-brand hover:text-brand-dark hover:underline transition-colors cursor-pointer',
-  // Unified Buttons
+  // Unified Cards & Buttons
+  card: 'bg-surface border border-line hover:border-brand/50 rounded-2xl transition-colors',
   btnPrimary:
-    'px-4 py-2 rounded-xl bg-brand hover:bg-brand-dark text-white text-xs sm:text-sm font-medium transition-colors cursor-pointer inline-flex items-center justify-center',
+    'px-4 py-2 rounded-lg bg-brand hover:bg-brand-dark text-white text-[13px] font-semibold transition-colors cursor-pointer inline-flex items-center justify-center gap-1.5',
   btnOutline:
-    'px-4 py-2 rounded-xl border border-line hover:border-brand text-text text-xs sm:text-sm font-medium transition-colors cursor-pointer inline-flex items-center justify-center',
+    'px-4 py-2 rounded-lg border border-line hover:border-brand text-text text-[13px] font-medium transition-colors cursor-pointer inline-flex items-center justify-center gap-1.5',
 };

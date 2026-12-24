@@ -29,19 +29,48 @@ const FUEL_ICONS = {
   Electric: { icon: Zap, color: 'text-brand' },
 };
 
-const CARWALE_BRAND_ORDER = [
+const BRAND_DISPLAY_ORDER = [
   'maruti-suzuki',
-  'mahindra',
-  'tata',
-  'hyundai',
-  'toyota',
-  'kia',
-  'honda',
-  'skoda',
-  'bmw',
-  'volkswagen',
-  'mg',
+  // Ultra-luxury & exotic high-segment brands first (high-to-low price tier)
+  'rolls-royce',
+  'ferrari',
+  'lamborghini',
+  'bentley',
+  'aston-martin',
+  'maserati',
+  'porsche',
+  'land-rover',
   'mercedes-benz',
+  'bmw',
+  'audi',
+  // Extended luxury, performance & premium brands
+  'mclaren',
+  'jaguar',
+  'lotus',
+  'lexus',
+  'volvo',
+  'tesla',
+  'mini',
+  'jeep',
+  'byd',
+  'denza',
+  'mg',
+  'volkswagen',
+  'skoda',
+  'isuzu',
+  'vinfast',
+  // Mainstream brands placed lower
+  'toyota',
+  'honda',
+  'mahindra',
+  'kia',
+  'hyundai',
+  'tata',
+  'citroen',
+  'nissan',
+  'force-motors',
+  'renault',
+  'jsw',
 ];
 
 export default function NewCarsPage() {
@@ -59,10 +88,11 @@ export default function NewCarsPage() {
   const activeBrands = useMemo(() => BRANDS.filter((b) => !b.hidden), []);
   const orderedBrands = useMemo(() => {
     const bySlug = Object.fromEntries(BRANDS.filter((b) => b.slug !== 'voltra').map((b) => [b.slug, b]));
-    const primary = CARWALE_BRAND_ORDER.map((slug) => bySlug[slug]).filter(Boolean);
-    const primarySet = new Set(CARWALE_BRAND_ORDER);
-    const extra = BRANDS.filter((b) => b.slug !== 'voltra' && !primarySet.has(b.slug));
-    return { primary, all: [...primary, ...extra] };
+    const ordered = BRAND_DISPLAY_ORDER.map((slug) => bySlug[slug]).filter(Boolean);
+    const orderedSet = new Set(BRAND_DISPLAY_ORDER);
+    const remaining = BRANDS.filter((b) => b.slug !== 'voltra' && !orderedSet.has(b.slug));
+    const all = [...ordered, ...remaining];
+    return { primary: all.slice(0, 12), all };
   }, []);
   const displayBrands = showAllBrands ? orderedBrands.all : orderedBrands.primary;
 

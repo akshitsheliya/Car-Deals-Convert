@@ -19,9 +19,9 @@
 }
 
 :root {
-  --bg: #f6f7f9;
+  --bg: #ffffff;
   --surface: #ffffff;
-  --surface-2: #f0f2f5;
+  --surface-2: #f8f9fb;
   --text: #333740;
   --muted: #6e737b;
   --line: #e4e7ec;
@@ -91,7 +91,7 @@ body {
 }
 
 .animate-hero-progress {
-  animation: heroProgress 6s linear forwards;
+  animation: heroProgress 3.2s linear forwards;
 }
 
 /* Custom range slider styling */
@@ -174,4 +174,13 @@ input[type="range"].c1-range::-moz-range-thumb {
   transform-box: fill-box;
   transform-origin: center;
   animation: c1WheelSpin 0.95s linear infinite;
+}
+
+/* Hide scrollbars cleanly where custom arrow buttons handle horizontal scrolling */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }

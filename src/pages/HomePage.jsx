@@ -17,6 +17,7 @@ import BrandLogo from '../components/BrandLogo';
 import SmoothImage from '../components/SmoothImage';
 import CustomSelect from '../components/CustomSelect';
 import HeroBanner from '../components/HeroBanner';
+import AutomotiveBackdrop from '../components/AutomotiveBackdrop';
 import { useFilterLoading } from '../utils/useSimulatedLoad';
 import { price, priceRange, inr, lakh, onRoadPrice } from '../utils/format';
 import { TYPO } from '../styles/typography';
@@ -116,12 +117,14 @@ export default function HomePage() {
   const spotlightModel = getModel('voltra-x7');
 
   return (
-    <div>
+    <div className="relative">
+      <AutomotiveBackdrop />
+
       {/* LUXURY APPLE / TESLA HERO BANNER */}
       <HeroBanner />
 
       {/* HERO SEARCH + QUICK TOOLS */}
-      <section className="bg-surface border-b border-line py-10 sm:py-14">
+      <section className="relative z-10 bg-transparent border-b border-line py-10 sm:py-14">
         <div className="max-w-[1060px] mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-8">
             <p className="text-xs font-bold uppercase tracking-widest text-brand mb-2">
@@ -133,7 +136,7 @@ export default function HomePage() {
 
             <form
               onSubmit={handleSearchSubmit}
-              className="relative mt-6 flex flex-col sm:flex-row gap-2 bg-surface-2 p-2 rounded-2xl border border-line"
+              className="relative mt-6 flex flex-col sm:flex-row gap-2 bg-white p-1.5 rounded-2xl border border-line shadow-xs"
             >
               <div className="relative flex-1 flex items-center">
                 <Search className="w-5 h-5 text-muted absolute left-3.5 pointer-events-none" />
@@ -268,14 +271,14 @@ export default function HomePage() {
               <Link
                 key={item.to}
                 to={item.to}
-                className="flex items-center justify-between gap-3 p-4 rounded-2xl border border-line bg-surface-2/40 hover:bg-surface hover:border-brand/60 transition-colors group"
+                className="flex items-center justify-between gap-3 p-3.5 rounded-2xl border border-line bg-surface hover:border-brand/55 transition-colors group"
               >
-                <div className="flex items-center gap-3.5">
-                  <span className="w-10 h-10 rounded-xl bg-surface border border-line flex items-center justify-center text-brand group-hover:bg-brand group-hover:text-white transition-colors">
-                    <item.icon className="w-5 h-5" />
+                <div className="flex items-center gap-3">
+                  <span className="w-9 h-9 rounded-xl bg-brand-soft/60 flex items-center justify-center text-brand group-hover:bg-brand group-hover:text-white transition-colors">
+                    <item.icon className="w-4 h-4" />
                   </span>
                   <div>
-                    <b className="block text-sm font-bold text-text">{item.title}</b>
+                    <b className="block text-sm font-semibold text-text">{item.title}</b>
                     <small className="text-xs text-muted">{item.sub}</small>
                   </div>
                 </div>
@@ -287,7 +290,7 @@ export default function HomePage() {
       </section>
 
       {/* POPULAR NEW CARS */}
-      <section className="max-w-[1060px] mx-auto px-4 sm:px-6 py-12" id="cars">
+      <section className="relative z-10 max-w-[1060px] mx-auto px-4 sm:px-6 py-12" id="cars">
         <SectionHeader
           eyebrow={
             <span className="inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-brand">
@@ -364,7 +367,7 @@ export default function HomePage() {
 
       {/* BRAND SPOTLIGHT AD */}
       {spotlightModel && (
-        <section className="max-w-[1060px] mx-auto px-4 sm:px-6 mb-12">
+        <section className="relative z-10 max-w-[1060px] mx-auto px-4 sm:px-6 mb-12">
           <div className="relative rounded-3xl overflow-hidden bg-gradient-to-r from-[#0a0c10] via-[#0e2622] to-[#080b0e] border border-emerald-500/20 text-white p-6 sm:p-10 flex flex-col md:flex-row items-center justify-between gap-8">
             <span className="absolute top-4 left-6 px-2.5 py-0.5 rounded-full bg-white/10 border border-white/10 text-[10px] font-bold uppercase tracking-widest">
               Sponsored · Brand Spotlight
@@ -402,7 +405,7 @@ export default function HomePage() {
       )}
 
       {/* SHOP BY BUDGET */}
-      <section className="bg-surface border-y border-line py-12">
+      <section className="relative z-10 bg-transparent border-y border-line py-12">
         <div className="max-w-[1060px] mx-auto px-4 sm:px-6">
           <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-brand mb-1">
             <Wallet className="w-3.5 h-3.5" /> Your budget
@@ -415,13 +418,13 @@ export default function HomePage() {
               <Link
                 key={b.range}
                 to={`/new-cars?budget=${b.range}`}
-                className="p-5 rounded-2xl border border-line bg-surface-2/40 hover:bg-surface hover:border-brand/60 transition-colors group"
+                className="p-5 rounded-2xl border border-line bg-surface hover:border-brand/55 transition-colors group"
               >
-                <div className="text-lg font-extrabold text-text group-hover:text-brand transition-colors">
+                <div className="text-base sm:text-lg font-semibold text-text group-hover:text-brand transition-colors">
                   {b.label}
                 </div>
                 <div className="text-xs text-muted mt-1">{b.sub}</div>
-                <div className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-brand">
+                <div className="mt-3.5 inline-flex items-center gap-1 text-xs font-semibold text-brand">
                   {b.count} models <ArrowRight className="w-3.5 h-3.5" />
                 </div>
               </Link>
@@ -431,7 +434,7 @@ export default function HomePage() {
       </section>
 
       {/* UPCOMING & JUST LAUNCHED */}
-      <section className="max-w-[1060px] mx-auto px-4 sm:px-6 py-12">
+      <section className="relative z-10 max-w-[1060px] mx-auto px-4 sm:px-6 py-12">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
           <div>
             <span className="inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-brand mb-1">
@@ -531,7 +534,7 @@ export default function HomePage() {
       </section>
 
       {/* POPULAR BRANDS */}
-      <section className="bg-surface border-y border-line py-12">
+      <section className="relative z-10 bg-transparent border-y border-line py-12">
         <div className="max-w-[1060px] mx-auto px-4 sm:px-6">
           <SectionHeader
             title="Popular car brands"
@@ -548,7 +551,7 @@ export default function HomePage() {
               <Link
                 key={b.slug}
                 to={`/brand/${b.slug}`}
-                className="flex flex-col items-center gap-2.5 p-4 rounded-2xl border border-line bg-surface-2/30 hover:bg-surface hover:border-brand/60 transition-colors text-center"
+                className="flex flex-col items-center gap-2.5 p-4 rounded-2xl border border-line bg-surface hover:border-brand/55 transition-colors text-center"
               >
                 <BrandLogo brand={b} size={64} height={42} framed={false} />
                 <span className={TYPO.itemLabel}>{b.name}</span>
@@ -559,7 +562,7 @@ export default function HomePage() {
       </section>
 
       {/* AUTHORIZED DEALERS IN CITY (No Get best price button, no Change city button, real showroom photo + rich details) */}
-      <section className="max-w-[1060px] mx-auto px-4 sm:px-6 py-12">
+      <section className="relative z-10 max-w-[1060px] mx-auto px-4 sm:px-6 py-12">
         <SectionHeader
           title={
             <>
@@ -610,7 +613,7 @@ export default function HomePage() {
                       <div className="flex items-center gap-2.5 min-w-0">
                         <BrandLogo brand={d.brand} size={34} />
                         <div className="min-w-0">
-                          <h3 className="text-sm font-bold text-text truncate">
+                          <h3 className="text-sm font-bold text-text leading-snug">
                             <Link to={d.url} className="hover:text-brand">
                               {d.name}
                             </Link>
@@ -625,7 +628,7 @@ export default function HomePage() {
                       </span>
                     </div>
 
-                    <p className="text-xs text-muted line-clamp-2 mt-1.5">{d.description}</p>
+                    <p className="text-xs text-muted mt-1.5 leading-relaxed">{d.description}</p>
 
                     <div className="mt-2.5 space-y-1 text-[11px] text-muted">
                       <div className="flex items-center gap-1.5">
@@ -673,7 +676,7 @@ export default function HomePage() {
       </section>
 
       {/* OFFERS & NEWS */}
-      <section className="bg-surface border-t border-line py-12">
+      <section className="relative z-10 bg-transparent border-t border-line py-12">
         <div className="max-w-[1060px] mx-auto px-4 sm:px-6 space-y-10">
           {/* Latest Dealer Offers (Rich cards with car photo, car details, offer breakdown) */}
           <div>
@@ -695,41 +698,38 @@ export default function HomePage() {
                 return (
                   <article
                     key={mid}
-                    className="p-4 rounded-2xl border border-line hover:border-brand/60 bg-surface-2/30 flex flex-col sm:flex-row gap-4 transition-colors"
+                    className="p-4 rounded-2xl border border-line hover:border-brand/55 bg-surface flex flex-col sm:flex-row sm:items-center gap-4 transition-colors"
                   >
                     <Link
                       to={`/model/${m.id}`}
-                      className="sm:w-36 h-28 rounded-xl bg-surface border border-line flex items-center justify-center p-2 shrink-0 overflow-hidden"
+                      className="sm:w-36 h-24 rounded-xl bg-white flex items-center justify-center p-2 shrink-0 overflow-hidden"
                     >
-                      <CarVisual model={m} useCutout imgClassName="max-h-24 w-auto object-contain" />
+                      <CarVisual model={m} useCutout imgClassName="max-h-22 w-auto object-contain" />
                     </Link>
                     <div className="flex-1 flex flex-col justify-between gap-2 min-w-0">
                       <div>
                         <div className="flex items-start justify-between gap-2">
                           <div>
-                            <Link to={`/model/${m.id}`} className="text-sm font-extrabold text-text hover:text-brand">
+                            <Link to={`/model/${m.id}`} className="text-sm font-semibold text-text hover:text-brand">
                               {m.full}
                             </Link>
                             <div className="text-[11px] text-muted">
                               {m.fuels.join(' / ')} · {m.effText} · {priceRange(m)}
                             </div>
                           </div>
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-accent-soft text-accent text-xs font-extrabold shrink-0">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-accent-soft text-accent text-xs font-semibold shrink-0">
                             <Gift className="w-3 h-3" /> {inr(total)}
                           </span>
                         </div>
-                        <div className="flex flex-wrap gap-1.5 mt-2">
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-2 text-[11px] text-muted">
                           {items.map(([type, label, amt]) => (
-                            <span
-                              key={`${type}-${label}`}
-                              className="px-2 py-0.5 rounded-md bg-surface border border-line text-[10px] font-medium text-text"
-                            >
-                              {label}: <b className="text-accent">{inr(amt)}</b>
+                            <span key={`${type}-${label}`}>
+                              {label}: <b className="text-accent font-semibold">{inr(amt)}</b>
                             </span>
                           ))}
                         </div>
                       </div>
-                      <div className="flex items-center justify-between text-[11px] text-muted pt-1.5 border-t border-line">
+                      <div className="flex items-center justify-between text-[11px] text-muted pt-2 border-t border-line/80">
                         <span>
                           {dealer} · {area} (till{' '}
                           {new Date(validTill + 'T00:00:00').toLocaleDateString('en-IN', {
@@ -738,7 +738,7 @@ export default function HomePage() {
                           })}
                           )
                         </span>
-                        <Link to={`/offers`} className="font-bold text-brand hover:underline shrink-0">
+                        <Link to={`/offers`} className="font-semibold text-brand hover:underline shrink-0">
                           View offer →
                         </Link>
                       </div>
@@ -759,7 +759,7 @@ export default function HomePage() {
                   <Link
                     key={n.title}
                     to={n.to}
-                    className="rounded-2xl border border-line hover:border-brand/60 bg-surface-2/30 overflow-hidden transition-colors flex flex-col"
+                    className="rounded-2xl border border-line hover:border-brand/55 bg-surface overflow-hidden transition-colors flex flex-col"
                   >
                     <div className="h-32 bg-surface-2 relative overflow-hidden flex items-center justify-center">
                       <span className="absolute top-2 left-2 z-10 px-2 py-0.5 rounded-full bg-surface/95 border border-line text-[10px] font-bold text-text">

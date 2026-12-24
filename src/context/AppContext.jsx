@@ -100,9 +100,9 @@ export function AppProvider({ children }) {
     setLeadModal({ title, subtitle });
   }, []);
 
-  const openImageViewer = useCallback((images, index = 0, title = '', model = null) => {
+  const openImageViewer = useCallback((images, index = 0, title = '', model = null, initialCat = null) => {
     if (!images || !images.length) return;
-    setImageViewer({ images, index, title, model });
+    setImageViewer({ images, index, title, model, initialCat });
   }, []);
 
   const closeImageViewer = useCallback(() => {

@@ -676,7 +676,129 @@ export const LAUNCH_SLIDES = [
   { car: 'dzire', type: 'studio' },
 ];
 
-import { getCarImageUrl, EXTERIOR_ANGLES, resolveCarApiQuery } from '../services/carImagesApi';
+import { getCarImageUrl, EXTERIOR_ANGLES, AVAILABLE_COLORS, resolveCarApiQuery } from '../services/carImagesApi';
+
+const carImg = (file) => `/assets/car%20img/${encodeURIComponent(file)}`;
+
+/**
+ * Curated studio part & interior example gallery mapped from `public/assets/car img/`.
+ * Shared consistently across every car so users can preview Dashboard, Infotainment,
+ * Seats, AC & Controls, Airbags, Boot, Highlights, Styling, and Colours cleanly.
+ */
+export const UNIVERSAL_PART_GALLERY = {
+  exterior: [
+    { src: carImg('punch-exterior-front-view.webp'), part: 'Front Stance & Grille Signature', cat: 'Exterior' },
+    { src: carImg('punch-exterior-left-front-three-quarter.webp'), part: 'Left Front Three Quarter View', cat: 'Exterior' },
+    { src: carImg('punch-exterior-left-side-view.webp'), part: 'Side Profile & Alloy Proportions', cat: 'Exterior' },
+    { src: carImg('punch-exterior-rear-view.webp'), part: 'Rear Tailgate & Bumper Design', cat: 'Exterior' },
+    { src: carImg('punch-exterior-right-rear-three-quarter.webp'), part: 'Right Rear Three Quarter View', cat: 'Exterior' },
+    { src: carImg('punch-exterior-car-roof.webp'), part: 'Top Roofline & Sunroof View', cat: 'Exterior' },
+  ],
+  dashboard: [
+    { src: carImg('punch-interior-dashboard-3.webp'), part: 'Dual-Tone Dashboard & Touchscreen Cockpit', cat: 'Dashboard' },
+    { src: carImg('punch-interior-dashboard-5.webp'), part: 'Driver Cockpit & Digital Cluster', cat: 'Dashboard' },
+    { src: carImg('punch-interior-dashboard-7.webp'), part: 'Silver Accent Fascia & Cabin View', cat: 'Dashboard' },
+    { src: carImg('punch-interior-dashboard-8.webp'), part: 'Ambient-Lit Cockpit Overview', cat: 'Dashboard' },
+    { src: '/assets/parts/dashboard-1.jpg', part: 'Real-World Dashboard & Centre Console', cat: 'Dashboard' },
+  ],
+  infotainment: [
+    { src: carImg('punch-facelift-interior-steering-mounted-controls-6.webp'), part: 'Digital MID Display & Audio Controls', cat: 'Infotainment' },
+    { src: carImg('punch-facelift-exterior-inner-rear-view-mirror.webp'), part: 'Floating HD Touchscreen & Cabin Display', cat: 'Infotainment' },
+    { src: '/assets/parts/infotainment-1.jpg', part: 'Wide Panoramic Connected Touchscreen', cat: 'Infotainment' },
+    { src: '/assets/rolls/rolls-28.jpg', part: 'Full Digital Instrument Cluster', cat: 'Infotainment' },
+  ],
+  seats: [
+    { src: carImg('punch-interior-front-row-seats-5.webp'), part: 'Front Bolstered Seats & Cabin Space', cat: 'Seats' },
+    { src: carImg('punch-interior-front-row-seats-7.webp'), part: 'Front Seats with Extended Thigh Support', cat: 'Seats' },
+    { src: carImg('punch-interior-rear-seats-5.webp'), part: 'Spacious 3-Passenger Rear Row Bench', cat: 'Seats' },
+    { src: carImg('punch-interior-rear-seats-7.webp'), part: 'Rear Row Headrests & Seatbelts', cat: 'Seats' },
+    { src: carImg('punch-facelift-interior-rear-row-centre-arm-rest-3.webp'), part: 'Rear Row Fold-Down Centre Armrest', cat: 'Seats' },
+    { src: carImg('punch-interior-isofix-child-seat-mounting-point-rear-row-5.webp'), part: 'ISOFIX Child Seat Anchorages', cat: 'Seats' },
+  ],
+  acAndControls: [
+    { src: carImg('punch-facelift-interior-front-passenger-air-vent.webp'), part: 'Front AC Vents & Touch Climate Control', cat: 'AC & Controls' },
+    { src: carImg('punch-facelift-interior-rear-row-air-vent.webp'), part: 'Rear Row AC Vents with Flow Control', cat: 'AC & Controls' },
+    { src: carImg('punch-interior-steering-wheel-5.webp'), part: 'Flat-Bottom Steering Wheel & Controls', cat: 'AC & Controls' },
+    { src: carImg('punch-facelift-interior-engine-start-button.webp'), part: 'Engine Start / Stop Push Button', cat: 'AC & Controls' },
+    { src: carImg('punch-facelift-interior-front-driver-power-window-switches.webp'), part: 'Door Armrest Power Window & ORVM Controls', cat: 'AC & Controls' },
+    { src: carImg('punch-interior-gear-shifter-gear-shifter-stalk-5.webp'), part: 'Transmission Gear Shifter & Console', cat: 'AC & Controls' },
+    { src: carImg('punch-interior-gear-shifter-gear-shifter-stalk-7.webp'), part: 'Centre Climate Control Dials & Console', cat: 'AC & Controls' },
+    { src: carImg('punch-facelift-interior-right-paddle-shifter.webp'), part: 'Steering-Mounted Paddle Shifters', cat: 'AC & Controls' },
+  ],
+  airbags: [
+    { src: carImg('punch-facelift-interior-driver-side-airbag.webp'), part: '6-Airbag Cabin Safety Architecture', cat: 'Airbags' },
+    { src: carImg('punch-interior-isofix-child-seat-mounting-point-rear-row-7.webp'), part: 'ISOFIX Mounts & Three-Point Seatbelts', cat: 'Airbags' },
+  ],
+  boot: [
+    { src: '/assets/parts/boot-1.jpg', part: 'Deep Flat-Floor Boot Space & Parcel Tray', cat: 'Boot' },
+    { src: carImg('punch-facelift-interior-glove-box.webp'), part: 'Cooled Dual-Tier Glove Box Storage', cat: 'Boot' },
+    { src: carImg('punch-interior-gear-shifter-gear-shifter-stalk-8.webp'), part: 'Centre Console Cupholders & Utility Tray', cat: 'Boot' },
+  ],
+  highlights: [
+    { src: carImg('punch-interior-sunroof-moonroof-3.webp'), part: 'Voice-Assisted Electric Sunroof', cat: 'Highlights' },
+    { src: carImg('punch-interior-inner-car-roof-2.webp'), part: 'Roof Liner & LED Cabin Reading Lamps', cat: 'Highlights' },
+    { src: carImg('punch-facelift-exterior-headlight-2.webp'), part: 'LED Projector Headlamps & DRLs', cat: 'Highlights' },
+    { src: carImg('punch-facelift-exterior-orvm-blinker-4.webp'), part: 'Auto-Folding ORVM with Turn Indicator', cat: 'Highlights' },
+    { src: '/assets/parts/sunroof-1.jpg', part: 'Panoramic Sunroof Cabin Lighting', cat: 'Highlights' },
+  ],
+  styling: [
+    { src: carImg('punch-facelift-exterior-wheel-2.webp'), part: '16-Inch Diamond-Cut Alloy Wheels', cat: 'Styling' },
+    { src: carImg('punch-facelift-exterior-rear-logo.webp'), part: 'Connected LED Tail-Lamp Bar & Emblem', cat: 'Styling' },
+    { src: carImg('punch-facelift-exterior-rear-spoiler-2.webp'), part: 'Aerodynamic Rear Spoiler & Shark-Fin Antenna', cat: 'Styling' },
+    { src: carImg('punch-facelift-exterior-antenna.webp'), part: 'Roof Rails & Integrated Rear Spoiler', cat: 'Styling' },
+    { src: '/assets/cars/fronx/grille.jpg', part: 'Signature Sculpted Front Grille', cat: 'Styling' },
+  ],
+};
+
+const STUDIO_COLOR_SAMPLES = [
+  { name: 'Pristine White', slug: 'white', hex: '#E5E7EB', localSrc: carImg('punch-exterior-right-front-three-quarter-204.webp') },
+  { name: 'Bengal Rouge', slug: 'red', hex: '#991B1B', localSrc: carImg('punch-exterior-right-front-three-quarter-257.webp') },
+  { name: 'Cyantafic Blue', slug: 'blue', hex: '#0284C7', localSrc: carImg('punch-exterior-right-front-three-quarter-251.webp') },
+  { name: 'Daytona Grey', slug: 'grey', hex: '#3F3F46', localSrc: carImg('punch-exterior-right-front-three-quarter-249.webp') },
+  { name: 'Midnight Black', slug: 'black', hex: '#18181B', localSrc: carImg('punch-exterior-left-front-three-quarter.webp') },
+  { name: 'Titan Silver', slug: 'silver', hex: '#CBD5E1', localSrc: carImg('punch-exterior-right-side-view-254.webp') },
+];
+
+export function getModelColorShots(model) {
+  const photo = CAR_PHOTOS[model?.id];
+  const fallback = BODY_FALLBACK_PHOTOS[model?.body] || BODY_FALLBACK_PHOTOS.suv;
+  const mainSrc = photo?.src || fallback.src;
+  const query = resolveCarApiQuery(model);
+
+  const apiColors = AVAILABLE_COLORS.filter((c) => c.slug).map((c, idx) => {
+    const sample = STUDIO_COLOR_SAMPLES[idx % STUDIO_COLOR_SAMPLES.length];
+    return {
+      src: getCarImageUrl({ make: query.make, model: query.model, year: query.year, view: 'front34', color: c.slug, width: 1200 }),
+      fallbackSrc: sample.localSrc || mainSrc,
+      part: `${model?.name || 'Car'} — ${c.name}`,
+      cat: 'Colours',
+      colorName: c.name,
+      hex: c.hex,
+      credit: 'CarImagesAPI Multi-Colour Render',
+    };
+  });
+
+  const modelColors = (model?.colors || []).slice(0, 6).map(([cName, cHex], idx) => {
+    const sample = STUDIO_COLOR_SAMPLES[idx % STUDIO_COLOR_SAMPLES.length];
+    return {
+      src: sample.localSrc,
+      fallbackSrc: mainSrc,
+      part: `${model?.name || 'Car'} — ${cName}`,
+      cat: 'Colours',
+      colorName: cName,
+      hex: cHex,
+      credit: 'Studio Colour Preview',
+    };
+  });
+
+  const seen = new Set();
+  return [...modelColors, ...apiColors].filter((item) => {
+    const k = item.colorName?.toLowerCase();
+    if (!k || seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
+}
 
 export function getModelGallery(model) {
   if (!model) return [];
@@ -687,7 +809,6 @@ export function getModelGallery(model) {
   const cutSrc = photo?.cut || fallback.cut || mainSrc;
   const credit = photo ? `Photo: ${photo.artist} · ${photo.license}` : 'CarOne gallery';
   const query = resolveCarApiQuery(model);
-  const g = model.gallery || {};
 
   const apiExterior = EXTERIOR_ANGLES.map((ang) => ({
     src: getCarImageUrl({ make: query.make, model: query.model, year: query.year, view: ang.view, width: 1200 }),
@@ -698,42 +819,45 @@ export function getModelGallery(model) {
   }));
 
   const exterior = custom.filter((item) => item.cat === 'Exterior');
+  const studioExterior = UNIVERSAL_PART_GALLERY.exterior.map((item) => ({
+    ...item,
+    fallbackSrc: mainSrc,
+    part: `${model.name} — ${item.part}`,
+    credit: 'Studio Exterior Angles',
+  }));
+
   const exteriorList = exterior.length
     ? [
         ...exterior.map((item) => ({ ...item, fallbackSrc: mainSrc })),
-        ...apiExterior.slice(1, 6),
+        ...apiExterior.slice(1, 5),
+        ...studioExterior.slice(0, 4),
       ]
     : [
         { src: mainSrc, fallbackSrc: cutSrc, part: `${model.full} — Right Front Three Quarter`, cat: 'Exterior', credit },
-        ...apiExterior.slice(1),
+        ...apiExterior.slice(1, 6),
+        ...studioExterior,
       ];
 
-  const mapRich = (arr, catName) =>
-    (arr || []).map((item) => ({
-      src: item.url,
+  const withFallback = (items, catCredit) =>
+    items.map((item) => ({
+      ...item,
       fallbackSrc: mainSrc,
-      part: `${model.name} — ${item.title}`,
-      cat: catName,
-      credit: 'Curated Interior & Feature Gallery',
+      part: `${model.name} — ${item.part}`,
+      credit: catCredit,
     }));
 
-  const highlightsCustom = custom.filter((item) => item.cat === 'Highlights').map((item) => ({ ...item, fallbackSrc: mainSrc }));
-  const stylingCustom = custom.filter((item) => item.cat === 'Styling').map((item) => ({ ...item, fallbackSrc: mainSrc }));
+  const colorShots = getModelColorShots(model);
 
   return [
     ...exteriorList,
-    ...mapRich(g.dashboard, 'Dashboard'),
-    ...mapRich(g.infotainment, 'Infotainment'),
-    ...mapRich(g.seats, 'Seats'),
-    ...mapRich(g.acAndControls, 'AC & Controls'),
-    ...highlightsCustom,
-    ...mapRich(g.highlights, 'Highlights'),
-    ...(stylingCustom.length
-      ? stylingCustom
-      : [
-          { src: '/assets/cars/fronx/grille.jpg', fallbackSrc: mainSrc, part: `${model.name} — Signature Front Grille`, cat: 'Styling', credit: 'Example Styling Gallery' },
-          { src: '/assets/cars/fronx/front-wheel.jpg', fallbackSrc: mainSrc, part: `${model.name} — Alloy Wheel Design`, cat: 'Styling', credit: 'Example Styling Gallery' },
-          { src: '/assets/cars/fronx/headlamp.jpg', fallbackSrc: mainSrc, part: `${model.name} — LED Headlamp & DRL`, cat: 'Styling', credit: 'Example Styling Gallery' },
-        ]),
+    ...withFallback(UNIVERSAL_PART_GALLERY.dashboard, 'Dashboard & Cockpit Showcase'),
+    ...withFallback(UNIVERSAL_PART_GALLERY.infotainment, 'Infotainment & Cluster Showcase'),
+    ...withFallback(UNIVERSAL_PART_GALLERY.seats, 'Seats & Cabin Comfort'),
+    ...withFallback(UNIVERSAL_PART_GALLERY.acAndControls, 'AC & Controls Showcase'),
+    ...withFallback(UNIVERSAL_PART_GALLERY.airbags, 'Airbags & Safety Showcase'),
+    ...withFallback(UNIVERSAL_PART_GALLERY.boot, 'Boot & Storage Space'),
+    ...withFallback(UNIVERSAL_PART_GALLERY.highlights, 'Key Features & Sunroof'),
+    ...withFallback(UNIVERSAL_PART_GALLERY.styling, 'Exterior Styling Details'),
+    ...colorShots,
   ];
 }

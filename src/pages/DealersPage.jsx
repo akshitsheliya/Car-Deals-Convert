@@ -75,12 +75,12 @@ export default function DealersPage() {
               return (
                 <article
                   key={`${d.brand.slug}-${d.id}-${idx}`}
-                  className="group bg-surface border border-line hover:border-brand/60 rounded-3xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 transition-colors"
+                  className="group bg-surface border border-line hover:border-brand/55 rounded-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 lg:items-center transition-colors"
                 >
                   {/* Showroom image before dealer name */}
                   {primaryPhoto && (
                     <div
-                      className="lg:col-span-5 relative h-60 lg:h-auto min-h-[220px] bg-surface-2 overflow-hidden cursor-pointer"
+                      className="lg:col-span-5 relative h-56 lg:h-full min-h-[210px] bg-white lg:border-r border-line/70 overflow-hidden cursor-pointer"
                       onClick={() =>
                         openImageViewer(
                           photos.map((p) => ({
@@ -94,7 +94,7 @@ export default function DealersPage() {
                         )
                       }
                     >
-                      <span className="absolute top-4 left-4 z-10 px-3 py-1 rounded-full bg-brand text-white text-[11px] font-bold">
+                      <span className="absolute top-3.5 left-3.5 z-10 px-2.5 py-0.5 rounded-full bg-brand text-white text-[11px] font-semibold">
                         {d.distanceKm} km away
                       </span>
                       <SmoothImage
@@ -103,19 +103,19 @@ export default function DealersPage() {
                         wrapperClassName="w-full h-full"
                         className="w-full h-full object-cover"
                       />
-                      <span className="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-surface/95 border border-line text-[11px] font-semibold text-text inline-flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                      <span className="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-white/95 border border-line text-[11px] font-medium text-text inline-flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                         <Maximize2 className="w-3 h-3" /> View showroom
                       </span>
                     </div>
                   )}
 
                   {/* Dealer Details */}
-                  <div className="lg:col-span-7 p-6 flex flex-col justify-between gap-4">
+                  <div className="lg:col-span-7 p-5 sm:px-6 sm:py-5 flex flex-col justify-center gap-3">
                     <div>
-                      <div className="flex items-center gap-3 mb-2">
-                        <BrandLogo brand={d.brand} size={42} />
+                      <div className="flex items-center gap-3 mb-1.5">
+                        <BrandLogo brand={d.brand} size={38} />
                         <div>
-                          <div className="text-xs font-bold uppercase tracking-wider text-muted">
+                          <div className="text-[11px] font-medium uppercase tracking-wider text-muted">
                             {d.brand.name} {d.channel}
                           </div>
                           <h2 className={TYPO.cardTitle}>
@@ -129,26 +129,26 @@ export default function DealersPage() {
                         </div>
                       </div>
 
-                      <p className="text-xs text-muted mt-2 leading-relaxed">{d.description}</p>
+                      <p className="text-xs text-muted mt-1.5 leading-relaxed">{d.description}</p>
 
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 py-3 my-3 border-y border-line text-xs">
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 py-2.5 my-2.5 border-y border-line/80 text-xs">
                         <div>
-                          <span className="text-muted block">Location</span>
-                          <b className="text-text inline-flex items-center gap-1 mt-0.5">
+                          <span className="text-[11px] text-muted block">Location</span>
+                          <b className="text-text font-medium inline-flex items-center gap-1 mt-0.5">
                             <MapPin className="w-3.5 h-3.5 text-brand shrink-0" />
                             {d.area}, {d.city}
                           </b>
                         </div>
                         <div>
-                          <span className="text-muted block">Contact</span>
-                          <b className="text-text inline-flex items-center gap-1 mt-0.5">
+                          <span className="text-[11px] text-muted block">Contact</span>
+                          <b className="text-text font-medium inline-flex items-center gap-1 mt-0.5">
                             <Phone className="w-3.5 h-3.5 shrink-0" />
                             {d.phone}
                           </b>
                         </div>
                         <div>
-                          <span className="text-muted block">Hours</span>
-                          <b className={`inline-flex items-center gap-1 mt-0.5 ${hrs.open ? 'text-accent' : 'text-text'}`}>
+                          <span className="text-[11px] text-muted block">Hours</span>
+                          <b className={`font-medium inline-flex items-center gap-1 mt-0.5 ${hrs.open ? 'text-accent' : 'text-text'}`}>
                             <Clock className="w-3.5 h-3.5 shrink-0" />
                             {hrs.text}
                           </b>
@@ -161,13 +161,13 @@ export default function DealersPage() {
                         {d.services.map((s) => (
                           <span
                             key={s}
-                            className="px-2.5 py-1 rounded-full bg-surface-2 border border-line text-[11px] font-semibold text-text"
+                            className="px-2.5 py-1 rounded-full bg-surface-2 border border-line/80 text-[11px] font-medium text-text"
                           >
                             {s}
                           </span>
                         ))}
                         {stockCount > 0 && (
-                          <span className="px-2.5 py-1 rounded-full bg-brand-soft text-brand text-[11px] font-bold">
+                          <span className="px-2.5 py-1 rounded-full bg-brand-soft text-brand text-[11px] font-semibold">
                             {stockCount} models
                           </span>
                         )}
@@ -178,14 +178,11 @@ export default function DealersPage() {
                           href={d.maps}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-line hover:border-brand text-xs font-semibold text-text transition-colors"
+                          className={TYPO.btnOutline}
                         >
                           Directions <ExternalLink className="w-3.5 h-3.5" />
                         </a>
-                        <Link
-                          to={d.url}
-                          className="px-4 py-2 rounded-xl bg-brand hover:bg-brand-dark text-white text-xs font-semibold transition-colors"
-                        >
+                        <Link to={d.url} className={TYPO.btnPrimary}>
                           View storefront →
                         </Link>
                       </div>
