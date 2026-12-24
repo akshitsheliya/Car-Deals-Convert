@@ -4,7 +4,7 @@ import {
   Search, SlidersHorizontal, RotateCcw, Car, Fuel, Zap, Flame, Leaf, Layers, ChevronRight
 } from 'lucide-react';
 import CarLoader from '../components/CarLoader';
-import { BRANDS, MODELS, BODY } from '../data/cars';
+import { BRANDS, MODELS, BODY, getOrderedBrands } from '../data/cars';
 import { useApp } from '../context/AppContext';
 import ShowcaseCarCard from '../components/ShowcaseCarCard';
 import BrandLogo from '../components/BrandLogo';
@@ -29,50 +29,6 @@ const FUEL_ICONS = {
   Electric: { icon: Zap, color: 'text-brand' },
 };
 
-const BRAND_DISPLAY_ORDER = [
-  'maruti-suzuki',
-  // Ultra-luxury & exotic high-segment brands first (high-to-low price tier)
-  'rolls-royce',
-  'ferrari',
-  'lamborghini',
-  'bentley',
-  'aston-martin',
-  'maserati',
-  'porsche',
-  'land-rover',
-  'mercedes-benz',
-  'bmw',
-  'audi',
-  // Extended luxury, performance & premium brands
-  'mclaren',
-  'jaguar',
-  'lotus',
-  'lexus',
-  'volvo',
-  'tesla',
-  'mini',
-  'jeep',
-  'byd',
-  'denza',
-  'mg',
-  'volkswagen',
-  'skoda',
-  'isuzu',
-  'vinfast',
-  // Mainstream brands placed lower
-  'toyota',
-  'honda',
-  'mahindra',
-  'kia',
-  'hyundai',
-  'tata',
-  'citroen',
-  'nissan',
-  'force-motors',
-  'renault',
-  'jsw',
-];
-
 export default function NewCarsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const { city, openLead } = useApp();
@@ -87,11 +43,7 @@ export default function NewCarsPage() {
 
   const activeBrands = useMemo(() => BRANDS.filter((b) => !b.hidden), []);
   const orderedBrands = useMemo(() => {
-    const bySlug = Object.fromEntries(BRANDS.filter((b) => b.slug !== 'voltra').map((b) => [b.slug, b]));
-    const ordered = BRAND_DISPLAY_ORDER.map((slug) => bySlug[slug]).filter(Boolean);
-    const orderedSet = new Set(BRAND_DISPLAY_ORDER);
-    const remaining = BRANDS.filter((b) => b.slug !== 'voltra' && !orderedSet.has(b.slug));
-    const all = [...ordered, ...remaining];
+    const all = getOrderedBrands();
     return { primary: all.slice(0, 12), all };
   }, []);
   const displayBrands = showAllBrands ? orderedBrands.all : orderedBrands.primary;

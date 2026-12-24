@@ -2,19 +2,18 @@ import React, { useState, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   Search, ShieldCheck, Car, Store, GitCompare, Calculator, Tag, Sparkles,
-  Star, Wallet, Calendar, ArrowRight,
-  MapPin, CheckCircle2, Clock, Phone, Navigation, Gift
+  Star, Wallet, Calendar, ArrowRight, Gift
 } from 'lucide-react';
 import CarLoader from '../components/CarLoader';
-import { BRANDS, MODELS, UPCOMING, OFFERS, getModel } from '../data/cars';
+import { BRANDS, MODELS, UPCOMING, OFFERS, getModel, getOrderedBrands } from '../data/cars';
 import { getModelGallery } from '../data/media';
-import { getRoster, getOpenState, getDealerPhotos } from '../data/dealers';
+import { getRoster, getOpenState } from '../data/dealers';
 import { useApp } from '../context/AppContext';
 import ShowcaseCarCard from '../components/ShowcaseCarCard';
+import DealerCard from '../components/DealerCard';
 import { useInfiniteList, InfiniteLoader, repeatSlice } from '../components/InfiniteScroll';
 import CarVisual from '../components/CarVisual';
 import BrandLogo from '../components/BrandLogo';
-import SmoothImage from '../components/SmoothImage';
 import CustomSelect from '../components/CustomSelect';
 import HeroBanner from '../components/HeroBanner';
 import AutomotiveBackdrop from '../components/AutomotiveBackdrop';
@@ -96,7 +95,7 @@ export default function HomePage() {
 
   const shownCars = useMemo(() => repeatSlice(filteredCars, visibleCount), [filteredCars, visibleCount]);
 
-  const popularBrands = useMemo(() => BRANDS.filter((b) => !b.hidden).slice(0, 12), []);
+  const popularBrands = useMemo(() => getOrderedBrands().slice(0, 12), []);
 
   const cityDealers = useMemo(() => {
     const brands = ['hyundai', 'tata', 'maruti-suzuki', 'mahindra', 'kia', 'honda'];
@@ -578,100 +577,10 @@ export default function HomePage() {
           }
         />
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {cityDealers.map((d) => {
-            const photos = getDealerPhotos(d);
-            const photo = photos[0];
-            return (
-              <article
-                key={d.id}
-                className="bg-surface border border-line hover:border-brand/60 rounded-2xl overflow-hidden flex flex-col sm:flex-row transition-colors"
-              >
-                {photo && (
-                  <div
-                    onClick={() =>
-                      openImageViewer(
-                        photos.map((p) => ({ src: p.src, part: `${d.name} — ${p.place}`, cat: 'Showroom' })),
-                        0,
-                        d.name
-                      )
-                    }
-                    className="sm:w-44 h-44 sm:h-auto shrink-0 bg-surface-2 cursor-pointer overflow-hidden"
-                  >
-                    <SmoothImage
-                      src={photo.src}
-                      alt={`${d.name} showroom`}
-                      wrapperClassName="w-full h-full"
-                      className="w-full h-full object-cover"
-                    />
-                  </div>
-                )}
-
-                <div className="flex-1 p-4 flex flex-col justify-between gap-3">
-                  <div>
-                    <div className="flex items-center justify-between gap-2 mb-1.5">
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <BrandLogo brand={d.brand} size={34} />
-                        <div className="min-w-0">
-                          <h3 className="text-sm font-bold text-text leading-snug">
-                            <Link to={d.url} className="hover:text-brand">
-                              {d.name}
-                            </Link>
-                          </h3>
-                          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-accent">
-                            <CheckCircle2 className="w-3 h-3" /> Authorized {d.brand.name} {d.channel}
-                          </span>
-                        </div>
-                      </div>
-                      <span className="px-2 py-0.5 rounded-full bg-brand-soft text-brand text-[10px] font-bold shrink-0">
-                        {d.distanceKm} km away
-                      </span>
-                    </div>
-
-                    <p className="text-xs text-muted mt-1.5 leading-relaxed">{d.description}</p>
-
-                    <div className="mt-2.5 space-y-1 text-[11px] text-muted">
-                      <div className="flex items-center gap-1.5">
-                        <MapPin className="w-3.5 h-3.5 text-brand shrink-0" />
-                        <span>{d.area}, {d.city}</span>
-                      </div>
-                      <div className="flex items-center gap-1.5">
-                        <Phone className="w-3.5 h-3.5 shrink-0" />
-                        <span>{d.phone}</span>
-                      </div>
-                      <div className={`flex items-center gap-1.5 ${hrs.open ? 'text-accent font-medium' : 'text-muted'}`}>
-                        <Clock className="w-3.5 h-3.5 shrink-0" />
-                        <span>{hrs.text}</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center justify-between gap-2 pt-2 border-t border-line">
-                    <div className="flex flex-wrap gap-1">
-                      {d.services.map((s) => (
-                        <span key={s} className="px-2 py-0.5 rounded-md bg-surface-2 text-[10px] font-semibold text-text">
-                          {s}
-                        </span>
-                      ))}
-                    </div>
-                    <div className="flex items-center gap-2 shrink-0">
-                      <a
-                        href={d.maps}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-muted hover:text-text"
-                      >
-                        <Navigation className="w-3 h-3" /> Map
-                      </a>
-                      <Link to={d.url} className="text-xs font-bold text-brand hover:underline">
-                        Showroom →
-                      </Link>
-                    </div>
-                  </div>
-                </div>
-              </article>
-            );
-          })}
+        <div className="space-y-4">
+          {cityDealers.slice(0, 4).map((d) => (
+            <DealerCard key={d.id} dealer={d} hrs={hrs} />
+          ))}
         </div>
       </section>
 

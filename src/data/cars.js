@@ -349,6 +349,56 @@
   ];
 
   
+export const BRAND_DISPLAY_ORDER = [
+  'maruti-suzuki',
+  'rolls-royce',
+  'ferrari',
+  'lamborghini',
+  'bentley',
+  'aston-martin',
+  'maserati',
+  'porsche',
+  'land-rover',
+  'mercedes-benz',
+  'bmw',
+  'audi',
+  'mclaren',
+  'jaguar',
+  'lotus',
+  'lexus',
+  'volvo',
+  'tesla',
+  'mini',
+  'jeep',
+  'byd',
+  'denza',
+  'mg',
+  'volkswagen',
+  'skoda',
+  'isuzu',
+  'vinfast',
+  'toyota',
+  'honda',
+  'mahindra',
+  'kia',
+  'hyundai',
+  'tata',
+  'citroen',
+  'nissan',
+  'force-motors',
+  'renault',
+  'jsw',
+];
+
+export const getOrderedBrands = () => {
+  const publicBrands = BRANDS.filter((b) => b.slug !== 'voltra');
+  const bySlug = Object.fromEntries(publicBrands.map((b) => [b.slug, b]));
+  const ordered = BRAND_DISPLAY_ORDER.map((slug) => bySlug[slug]).filter(Boolean);
+  const seen = new Set(BRAND_DISPLAY_ORDER);
+  const remaining = publicBrands.filter((b) => !seen.has(b.slug));
+  return [...ordered, ...remaining];
+};
+
 export { BRANDS, MODELS, UPCOMING, TIER_FEATURES, TRANS, BODY, VARIANTS, OFFERS, OFFER_TYPES };
 export const getBrand = (s) => brandBySlug[s];
 export const getModel = (id) => MODELS.find((m) => m.id === id);
