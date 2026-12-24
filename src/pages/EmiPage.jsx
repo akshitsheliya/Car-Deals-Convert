@@ -6,6 +6,7 @@ import { useApp } from '../context/AppContext';
 import { inr, price, clamp, onRoadPct, emiOf } from '../utils/format';
 import CarVisual from '../components/CarVisual';
 import CustomSelect from '../components/CustomSelect';
+import { PageHeader } from '../components/SectionHeader';
 
 const TENURES = [1, 2, 3, 4, 5, 6, 7];
 const BANK_RATES = [
@@ -145,20 +146,15 @@ export default function EmiPage() {
 
   return (
     <div className="max-w-[1060px] mx-auto px-4 sm:px-6 py-8">
-      <div className="mb-6">
-        <div className="text-xs text-muted mb-2 flex items-center gap-1.5">
-          <Link to="/" className="hover:text-brand">Home</Link>
-          <span>›</span>
-          <b className="text-text">EMI calculator</b>
-        </div>
-        <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-brand mb-1">
-          <Calculator className="w-3.5 h-3.5" /> Car loan planner
-        </span>
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-text">Car EMI Calculator</h1>
-        <p className="text-sm text-muted mt-1">
-          Pick a car or enter any price to estimate your monthly EMI, down payment, tenure comparison and repayment schedule.
-        </p>
-      </div>
+      <PageHeader
+        eyebrow={
+          <span className="inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-brand">
+            <Calculator className="w-3.5 h-3.5" /> Car loan planner
+          </span>
+        }
+        title="Car EMI Calculator"
+        description="Pick a car or enter any price to estimate your monthly EMI, down payment, tenure comparison and repayment schedule."
+      />
 
       {/* Selected Car Banner if a model is chosen */}
       {selectedModel && selectedVariant && (

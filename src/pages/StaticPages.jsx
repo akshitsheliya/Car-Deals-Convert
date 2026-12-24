@@ -2,19 +2,17 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ShieldCheck, Car, Store, Mail, Phone, MapPin } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { PageHeader } from '../components/SectionHeader';
+import { TYPO } from '../styles/typography';
 
 export function AboutPage() {
   return (
     <div className="max-w-4xl mx-auto px-4 py-10 space-y-8">
-      <div>
-        <div className="text-xs text-muted mb-2">
-          <Link to="/" className="hover:text-brand">Home</Link> › <b className="text-text">About</b>
-        </div>
-        <h1 className="text-3xl font-extrabold text-text">About CarOne</h1>
-        <p className="text-base text-muted mt-2 leading-relaxed">
-          CarOne is a focused new-car discovery platform built to make researching, comparing and buying a brand-new car in India simple and transparent.
-        </p>
-      </div>
+      <PageHeader
+        title="About CarOne"
+        description="CarOne is a focused new-car discovery platform built to make researching, comparing and buying a brand-new car in India simple and transparent."
+        className="mb-0"
+      />
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         {[
@@ -49,11 +47,11 @@ export function ContactPage() {
 
   return (
     <div className="max-w-4xl mx-auto px-4 py-10">
-      <div className="text-xs text-muted mb-2">
-        <Link to="/" className="hover:text-brand">Home</Link> › <b className="text-text">Contact</b>
-      </div>
-      <h1 className="text-3xl font-extrabold text-text mb-2">Contact CarOne</h1>
-      <p className="text-sm text-muted mb-8">Questions about listings, dealer partnerships or advertising? Reach out below.</p>
+      <PageHeader
+        title="Contact CarOne"
+        description="Questions about listings, dealer partnerships or advertising? Reach out below."
+        className="mb-8"
+      />
 
       <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
         <form onSubmit={handleSubmit} className="md:col-span-7 bg-surface border border-line rounded-2xl p-6 space-y-4">
@@ -115,7 +113,7 @@ export function ContactPage() {
 export function PrivacyPage() {
   return (
     <div className="max-w-3xl mx-auto px-4 py-10 space-y-4 text-sm text-muted leading-relaxed">
-      <h1 className="text-3xl font-extrabold text-text">Privacy Policy</h1>
+      <h1 className={TYPO.pageTitle}>Privacy Policy</h1>
       <p>
         CarOne stores your selected city, saved cars, comparison list and preferences locally in your browser&apos;s{' '}
         <code className="px-1.5 py-0.5 rounded bg-surface-2 text-text">localStorage</code>.
@@ -130,7 +128,7 @@ export function PrivacyPage() {
 export function TermsPage() {
   return (
     <div className="max-w-3xl mx-auto px-4 py-10 space-y-4 text-sm text-muted leading-relaxed">
-      <h1 className="text-3xl font-extrabold text-text">Terms of Use</h1>
+      <h1 className={TYPO.pageTitle}>Terms of Use</h1>
       <p>
         All prices, specifications, mileage figures and dealer offers displayed on CarOne are indicative. Final ex-showroom and on-road prices are confirmed by the respective authorised dealership at the time of booking.
       </p>

@@ -1,10 +1,12 @@
-import React, { useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { Bookmark, ArrowRight } from 'lucide-react';
 import { MODELS } from '../data/cars';
 import { useApp } from '../context/AppContext';
 import ShowcaseCarCard from '../components/ShowcaseCarCard';
 import { useInfiniteList, InfiniteLoader } from '../components/InfiniteScroll';
+import { PageHeader } from '../components/SectionHeader';
+import { TYPO } from '../styles/typography';
 
 export default function SavedCarsPage() {
   const { favs, city } = useApp();
@@ -18,22 +20,15 @@ export default function SavedCarsPage() {
 
   return (
     <div className="max-w-[1060px] mx-auto px-4 sm:px-6 py-8">
-      <div className="mb-6">
-        <div className="text-xs text-muted mb-2 flex items-center gap-1.5">
-          <Link to="/" className="hover:text-brand">Home</Link>
-          <span>›</span>
-          <b className="text-text">Saved cars</b>
-        </div>
-        <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-brand mb-1">
-          <Bookmark className="w-3.5 h-3.5 fill-brand" /> Shortlist
-        </span>
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-text">
-          Saved cars ({savedModels.length})
-        </h1>
-        <p className="text-sm text-muted mt-1">
-          Your shortlisted new cars in {city}. Compare specs or request dealer quotes anytime.
-        </p>
-      </div>
+      <PageHeader
+        eyebrow={
+          <span className="inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-brand">
+            <Bookmark className="w-3.5 h-3.5 fill-brand" /> Shortlist
+          </span>
+        }
+        title={`Saved cars (${savedModels.length})`}
+        description={`Your shortlisted new cars in ${city}. Compare specs or request dealer quotes anytime.`}
+      />
 
       {savedModels.length > 0 ? (
         <>
@@ -55,7 +50,7 @@ export default function SavedCarsPage() {
           <div className="w-14 h-14 rounded-full bg-brand-soft text-brand flex items-center justify-center mx-auto mb-4">
             <Bookmark className="w-7 h-7" />
           </div>
-          <h2 className="text-xl font-extrabold text-text">No saved cars yet</h2>
+          <h2 className={TYPO.cardTitle}>No saved cars yet</h2>
           <p className="text-sm text-muted mt-1.5 mb-6">
             Tap the save icon on any car to save it here for quick comparison and price checks.
           </p>

@@ -19,24 +19,24 @@ export default function Header() {
 
   return (
     <header className="sticky top-0 z-40 bg-surface/95 backdrop-blur-xl border-b border-line">
-      <div className="max-w-[1060px] mx-auto px-4 sm:px-6 h-15 flex items-center justify-between gap-4">
+      <div className="max-w-[1160px] mx-auto px-4 sm:px-6 h-[68px] flex items-center justify-between gap-4">
         <Link to="/" className="flex items-center gap-2.5 shrink-0" aria-label="CarOne Home">
-          <img src="/assets/favicon.svg" alt="" className="w-7 h-7" />
-          <span className="text-lg font-extrabold tracking-tight text-text">
+          <img src="/assets/favicon.svg" alt="" className="w-8 h-8" />
+          <span className="text-[21px] font-extrabold tracking-tight text-text">
             Car<span className="text-brand">One</span>
           </span>
         </Link>
 
-        <nav className="hidden lg:flex items-center gap-1" aria-label="Main navigation">
+        <nav className="hidden lg:flex items-center gap-1.5" aria-label="Main navigation">
           {NAV_LINKS.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
               className={({ isActive }) =>
-                `px-3 py-1.5 rounded-xl text-[13px] font-medium transition-colors whitespace-nowrap ${
+                `px-3.5 py-2 rounded-xl text-[15px] font-semibold transition-colors whitespace-nowrap ${
                   isActive
-                    ? 'bg-brand-soft text-brand font-semibold'
-                    : 'text-muted hover:text-text hover:bg-surface-2'
+                    ? 'bg-brand-soft text-brand font-bold'
+                    : 'text-text/80 hover:text-text hover:bg-surface-2'
                 }`
               }
             >
@@ -45,28 +45,28 @@ export default function Header() {
           ))}
         </nav>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2.5">
           <button
             type="button"
             onClick={() => setCityModalOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-line bg-surface hover:border-brand/50 text-xs font-medium text-text transition cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-line bg-surface hover:border-brand/50 text-sm font-medium text-text transition cursor-pointer"
           >
-            <MapPin className="w-3.5 h-3.5 text-brand shrink-0" />
-            <span className="max-w-[95px] truncate">{city}</span>
+            <MapPin className="w-4 h-4 text-brand shrink-0" />
+            <span className="max-w-[110px] truncate">{city}</span>
           </button>
 
           <NavLink
             to="/saved"
             title="Saved cars"
             className={({ isActive }) =>
-              `relative inline-flex items-center justify-center w-9 h-9 rounded-full border transition ${
+              `relative inline-flex items-center justify-center w-10 h-10 rounded-full border transition ${
                 isActive
                   ? 'border-brand bg-brand-soft text-brand'
                   : 'border-line bg-surface hover:bg-surface-2 text-muted hover:text-brand'
               }`
             }
           >
-            <Bookmark className="w-4 h-4" />
+            <Bookmark className="w-[18px] h-[18px]" />
             {favs.size > 0 && (
               <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-brand text-white text-[10px] font-bold flex items-center justify-center">
                 {favs.size}
@@ -78,7 +78,7 @@ export default function Header() {
             type="button"
             onClick={() => setMobileOpen((v) => !v)}
             aria-label="Toggle menu"
-            className="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-xl border border-line bg-surface hover:bg-surface-2 text-text transition cursor-pointer"
+            className="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-xl border border-line bg-surface hover:bg-surface-2 text-text transition cursor-pointer"
           >
             {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
@@ -93,8 +93,8 @@ export default function Header() {
               to={item.to}
               onClick={() => setMobileOpen(false)}
               className={({ isActive }) =>
-                `block px-3.5 py-2 rounded-xl text-sm font-medium transition-colors ${
-                  isActive ? 'bg-brand-soft text-brand font-semibold' : 'text-text hover:bg-surface-2'
+                `block px-3.5 py-2.5 rounded-xl text-[15px] font-semibold transition-colors ${
+                  isActive ? 'bg-brand-soft text-brand font-bold' : 'text-text hover:bg-surface-2'
                 }`
               }
             >

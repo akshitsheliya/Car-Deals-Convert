@@ -15,6 +15,7 @@ import { useApp } from '../context/AppContext';
 import { useInfiniteList, InfiniteLoader, repeatSlice } from '../components/InfiniteScroll';
 import { useFilterLoading } from '../utils/useSimulatedLoad';
 import ShowcaseCarCard from '../components/ShowcaseCarCard';
+import { SectionHeader } from '../components/SectionHeader';
 
 const BATCH_SIZE = 4;
 
@@ -298,32 +299,32 @@ export default function NewLaunchesPage() {
 
       {/* Launch List */}
       <section id="launched-cars" className="max-w-[1060px] mx-auto px-4 sm:px-6 py-10">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
-          <div>
-            <h2 className="text-2xl font-extrabold text-text">Recently launched in India</h2>
-            <p className="text-sm text-muted mt-0.5">
-              *Indicative expected &amp; on-road ranges shown; explore each model for full variant breakup.
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-1.5">
-            {[
-              ['all', 'All'],
-              ['suv', 'SUV'],
-              ['sedan', 'Sedan'],
-              ['ev', 'Electric'],
-            ].map(([k, l]) => (
-              <button
-                key={k}
-                type="button"
-                onClick={() => setTab(k)}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${tab === k ? 'bg-text text-surface' : 'bg-surface border border-line text-muted hover:text-text'
+        <SectionHeader
+          title="Recently launched in India"
+          description="*Indicative expected & on-road ranges shown; explore each model for full variant breakup."
+          className="mb-6"
+          right={
+            <div className="flex flex-wrap gap-1.5">
+              {[
+                ['all', 'All'],
+                ['suv', 'SUV'],
+                ['sedan', 'Sedan'],
+                ['ev', 'Electric'],
+              ].map(([k, l]) => (
+                <button
+                  key={k}
+                  type="button"
+                  onClick={() => setTab(k)}
+                  className={`px-3.5 py-1.5 rounded-xl text-xs font-medium transition-colors cursor-pointer ${
+                    tab === k ? 'bg-text text-surface' : 'bg-surface border border-line text-muted hover:text-text'
                   }`}
-              >
-                {l}
-              </button>
-            ))}
-          </div>
-        </div>
+                >
+                  {l}
+                </button>
+              ))}
+            </div>
+          }
+        />
 
         {isFiltering ? (
           <div className="bg-surface border border-line rounded-3xl p-12 flex items-center justify-center">

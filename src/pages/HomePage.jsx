@@ -19,6 +19,8 @@ import CustomSelect from '../components/CustomSelect';
 import HeroBanner from '../components/HeroBanner';
 import { useFilterLoading } from '../utils/useSimulatedLoad';
 import { price, priceRange, inr, lakh, onRoadPrice } from '../utils/format';
+import { TYPO } from '../styles/typography';
+import { SectionHeader } from '../components/SectionHeader';
 
 const FEATURED_IDS = [
   'voltra-x7', 'creta', 'nexon', 'swift', 'nexon-ev', 'city', 'xuv3xo', 'dzire',
@@ -286,33 +288,36 @@ export default function HomePage() {
 
       {/* POPULAR NEW CARS */}
       <section className="max-w-[1060px] mx-auto px-4 sm:px-6 py-12" id="cars">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
-          <div>
-            <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-brand mb-1">
+        <SectionHeader
+          eyebrow={
+            <span className="inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-brand">
               <Star className="w-3.5 h-3.5 fill-brand" /> Most viewed
             </span>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-text">Popular new cars</h2>
-            <p className="text-sm text-muted mt-0.5">On-road &amp; ex-showroom prices in {city}.</p>
-          </div>
-          <div className="flex flex-wrap gap-1.5" role="tablist">
-            {TABS.map(([k, l]) => (
-              <button
-                key={k}
-                type="button"
-                role="tab"
-                aria-selected={carTab === k}
-                onClick={() => setCarTab(k)}
-                className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
-                  carTab === k
-                    ? 'bg-text text-surface'
-                    : 'bg-surface border border-line text-muted hover:border-brand/50 hover:text-text'
-                }`}
-              >
-                {l}
-              </button>
-            ))}
-          </div>
-        </div>
+          }
+          title="Popular new cars"
+          description={`On-road & ex-showroom prices in ${city}.`}
+          className="mb-6"
+          right={
+            <div className="flex flex-wrap gap-1.5" role="tablist">
+              {TABS.map(([k, l]) => (
+                <button
+                  key={k}
+                  type="button"
+                  role="tab"
+                  aria-selected={carTab === k}
+                  onClick={() => setCarTab(k)}
+                  className={`px-3.5 py-2 rounded-xl text-xs font-medium transition-colors cursor-pointer ${
+                    carTab === k
+                      ? 'bg-text text-surface'
+                      : 'bg-surface border border-line text-muted hover:border-brand/50 hover:text-text'
+                  }`}
+                >
+                  {l}
+                </button>
+              ))}
+            </div>
+          }
+        />
 
         {tabLoading ? (
           <div className="bg-surface border border-line rounded-3xl p-12 flex items-center justify-center">
@@ -351,10 +356,7 @@ export default function HomePage() {
         )}
 
         <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
-          <Link
-            to="/new-cars"
-            className="px-5 py-2.5 rounded-xl bg-brand hover:bg-brand-dark text-white text-sm font-semibold transition-colors"
-          >
+          <Link to="/new-cars" className={TYPO.btnPrimary}>
             Browse all new cars →
           </Link>
         </div>
@@ -405,8 +407,8 @@ export default function HomePage() {
           <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-brand mb-1">
             <Wallet className="w-3.5 h-3.5" /> Your budget
           </span>
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-text">Shop by budget</h2>
-          <p className="text-sm text-muted mt-0.5 mb-6">Pick a price range to see every new car that fits it.</p>
+          <h2 className={TYPO.sectionTitle}>Shop by budget</h2>
+          <p className={`${TYPO.sectionDesc} mb-6`}>Pick a price range to see every new car that fits it.</p>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {BUDGET_BUCKETS.map((b) => (
@@ -432,18 +434,18 @@ export default function HomePage() {
       <section className="max-w-[1060px] mx-auto px-4 sm:px-6 py-12">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
           <div>
-            <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-brand mb-1">
+            <span className="inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-brand mb-1">
               <Calendar className="w-3.5 h-3.5" /> Coming soon
             </span>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-text">Upcoming &amp; just launched</h2>
-            <p className="text-sm text-muted mt-0.5">Latest launches and upcoming models in India.</p>
+            <h2 className={TYPO.sectionTitle}>Upcoming &amp; just launched</h2>
+            <p className={TYPO.sectionDesc}>Latest launches and upcoming models in India.</p>
           </div>
           <div className="flex items-center gap-3">
             <div className="flex gap-1.5 bg-surface border border-line p-1 rounded-xl">
               <button
                 type="button"
                 onClick={() => setUpTab('launched')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
+                className={`px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition-colors ${
                   upTab === 'launched' ? 'bg-text text-surface' : 'text-muted hover:text-text'
                 }`}
               >
@@ -452,7 +454,7 @@ export default function HomePage() {
               <button
                 type="button"
                 onClick={() => setUpTab('upcoming')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
+                className={`px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition-colors ${
                   upTab === 'upcoming' ? 'bg-text text-surface' : 'text-muted hover:text-text'
                 }`}
               >
@@ -461,7 +463,7 @@ export default function HomePage() {
             </div>
             <Link
               to={upTab === 'launched' ? '/new-launches' : '/upcoming'}
-              className="text-sm font-semibold text-brand hover:underline whitespace-nowrap"
+              className={`${TYPO.linkBtn} whitespace-nowrap`}
             >
               View all →
             </Link>
@@ -531,15 +533,16 @@ export default function HomePage() {
       {/* POPULAR BRANDS */}
       <section className="bg-surface border-y border-line py-12">
         <div className="max-w-[1060px] mx-auto px-4 sm:px-6">
-          <div className="flex items-end justify-between gap-4 mb-6">
-            <div>
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-text">Popular car brands</h2>
-              <p className="text-sm text-muted mt-0.5">Browse new cars, prices and authorized dealers by brand.</p>
-            </div>
-            <Link to="/brands" className="text-sm font-semibold text-brand hover:underline whitespace-nowrap">
-              All {BRANDS.length - 1} brands →
-            </Link>
-          </div>
+          <SectionHeader
+            title="Popular car brands"
+            description="Browse new cars, prices and authorized dealers by brand."
+            className="mb-6"
+            right={
+              <Link to="/brands" className={`${TYPO.linkBtn} whitespace-nowrap`}>
+                All {BRANDS.length - 1} brands →
+              </Link>
+            }
+          />
           <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-3.5">
             {popularBrands.map((b) => (
               <Link
@@ -547,8 +550,8 @@ export default function HomePage() {
                 to={`/brand/${b.slug}`}
                 className="flex flex-col items-center gap-2.5 p-4 rounded-2xl border border-line bg-surface-2/30 hover:bg-surface hover:border-brand/60 transition-colors text-center"
               >
-                <BrandLogo brand={b} size={56} />
-                <span className="text-xs font-bold text-text">{b.name}</span>
+                <BrandLogo brand={b} size={64} height={42} framed={false} />
+                <span className={TYPO.itemLabel}>{b.name}</span>
               </Link>
             ))}
           </div>
@@ -557,17 +560,20 @@ export default function HomePage() {
 
       {/* AUTHORIZED DEALERS IN CITY (No Get best price button, no Change city button, real showroom photo + rich details) */}
       <section className="max-w-[1060px] mx-auto px-4 sm:px-6 py-12">
-        <div className="flex items-end justify-between gap-4 mb-6">
-          <div>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-text">
+        <SectionHeader
+          title={
+            <>
               Authorized dealers in <span className="text-brand">{city}</span>
-            </h2>
-            <p className="text-sm text-muted mt-0.5">Verified showrooms near you with distance, hours &amp; services.</p>
-          </div>
-          <Link to="/dealers" className="text-sm font-semibold text-brand hover:underline whitespace-nowrap">
-            All dealers →
-          </Link>
-        </div>
+            </>
+          }
+          description="Verified showrooms near you with distance, hours & services."
+          className="mb-6"
+          right={
+            <Link to="/dealers" className={`${TYPO.linkBtn} whitespace-nowrap`}>
+              All dealers →
+            </Link>
+          }
+        />
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {cityDealers.map((d) => {
@@ -671,15 +677,16 @@ export default function HomePage() {
         <div className="max-w-[1060px] mx-auto px-4 sm:px-6 space-y-10">
           {/* Latest Dealer Offers (Rich cards with car photo, car details, offer breakdown) */}
           <div>
-            <div className="flex items-center justify-between mb-5">
-              <div>
-                <h2 className="text-xl sm:text-2xl font-extrabold text-text">Latest dealer offers</h2>
-                <p className="text-xs text-muted mt-0.5">Verified discounts, exchange bonuses and festive deals.</p>
-              </div>
-              <Link to="/offers" className="text-xs font-semibold text-brand hover:underline">
-                All offers →
-              </Link>
-            </div>
+            <SectionHeader
+              title="Latest dealer offers"
+              description="Verified discounts, exchange bonuses and festive deals."
+              className="mb-5"
+              right={
+                <Link to="/offers" className={TYPO.linkBtn}>
+                  All offers →
+                </Link>
+              }
+            />
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {OFFERS.slice(0, 4).map(([mid, dealer, area, validTill, items]) => {
                 const m = getModel(mid);
@@ -744,7 +751,7 @@ export default function HomePage() {
 
           {/* Auto News & Reviews */}
           <div>
-            <h2 className="text-xl sm:text-2xl font-extrabold text-text mb-4">Auto news &amp; reviews</h2>
+            <h2 className={`${TYPO.sectionTitle} mb-4`}>Auto news &amp; reviews</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {NEWS.map((n) => {
                 const m = getModel(n.modelId);

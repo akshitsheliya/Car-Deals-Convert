@@ -7,6 +7,8 @@ import { useApp } from '../context/AppContext';
 import BrandLogo from '../components/BrandLogo';
 import ShowcaseCarCard from '../components/ShowcaseCarCard';
 import { useInfiniteList, InfiniteLoader, repeatSlice } from '../components/InfiniteScroll';
+import { TYPO } from '../styles/typography';
+import { SectionHeader } from '../components/SectionHeader';
 
 export default function BrandDetailPage() {
   const { slug } = useParams();
@@ -40,25 +42,17 @@ export default function BrandDetailPage() {
 
   return (
     <div className="max-w-[1060px] mx-auto px-4 sm:px-6 py-8">
-      <nav className="text-xs text-muted mb-5 flex items-center gap-1.5">
-        <Link to="/" className="hover:text-brand">Home</Link>
-        <span>›</span>
-        <Link to="/brands" className="hover:text-brand">Brands</Link>
-        <span>›</span>
-        <b className="text-text">{brand.name}</b>
-      </nav>
-
       <div className="bg-surface border border-line rounded-3xl p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center gap-5 mb-8">
-        <BrandLogo brand={brand} size={72} />
+        <BrandLogo brand={brand} size={72} framed={false} />
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-text">{brand.name} Cars</h1>
-          <p className="text-sm text-muted mt-1 max-w-2xl">{brand.about}</p>
+          <h1 className={TYPO.pageTitle}>{brand.name} Cars</h1>
+          <p className={`${TYPO.pageDesc} max-w-2xl`}>{brand.about}</p>
         </div>
       </div>
 
       {models.length > 0 ? (
         <section className="space-y-6 mb-12">
-          <h2 className="text-xl font-extrabold text-text">{brand.name} models ({models.length})</h2>
+          <SectionHeader title={`${brand.name} models (${models.length})`} className="mb-2" />
           {shownModels.map((m, idx) => (
             <ShowcaseCarCard key={`${m.id}-${idx}`} model={m} />
           ))}
@@ -80,12 +74,15 @@ export default function BrandDetailPage() {
 
       {dealers.length > 0 && (
         <section>
-          <div className="mb-5">
-            <h2 className="text-xl font-extrabold text-text">
-              {brand.name} dealers in <span className="text-brand">{city}</span>
-            </h2>
-            <p className="text-xs text-muted mt-0.5">{dealers.length} authorized showrooms</p>
-          </div>
+          <SectionHeader
+            title={
+              <>
+                {brand.name} dealers in <span className="text-brand">{city}</span>
+              </>
+            }
+            description={`${dealers.length} authorized showrooms`}
+            className="mb-5"
+          />
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {dealers.map((d) => {
               const photo = getDealerPhotos(d)[0];

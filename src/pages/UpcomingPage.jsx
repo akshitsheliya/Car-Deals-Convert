@@ -7,6 +7,8 @@ import CarVisual from '../components/CarVisual';
 import CustomSelect from '../components/CustomSelect';
 import { useInfiniteList, InfiniteLoader, repeatSlice } from '../components/InfiniteScroll';
 import { useFilterLoading } from '../utils/useSimulatedLoad';
+import { TYPO } from '../styles/typography';
+import { PageHeader } from '../components/SectionHeader';
 
 const KIND_LABELS = {
   all: 'All upcoming',
@@ -38,15 +40,15 @@ export default function UpcomingPage() {
 
   return (
     <div className="max-w-[1060px] mx-auto px-4 sm:px-6 py-8">
-      <div className="mb-6">
-        <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-brand mb-1">
-          <Calendar className="w-3.5 h-3.5" /> Launch calendar
-        </span>
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-text">Upcoming cars in India</h1>
-        <p className="text-sm text-muted mt-1">
-          Expected launch dates and indicative starting prices. Set an alert to hear when bookings open in {city}.
-        </p>
-      </div>
+      <PageHeader
+        eyebrow={
+          <span className="inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-brand">
+            <Calendar className="w-3.5 h-3.5" /> Launch calendar
+          </span>
+        }
+        title="Upcoming cars in India"
+        description={`Expected launch dates and indicative starting prices. Set an alert to hear when bookings open in ${city}.`}
+      />
 
       <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
         <div className="flex flex-wrap gap-1.5">
@@ -116,8 +118,8 @@ export default function UpcomingPage() {
                     {brand?.name} · {BODY[u.body]}
                   </div>
                   <div className="flex flex-wrap items-baseline justify-between gap-2 mt-1">
-                    <h2 className="text-2xl font-extrabold text-text">{u.name}</h2>
-                    <div className="text-lg font-extrabold text-brand">{u.price}</div>
+                    <h2 className={TYPO.cardTitle}>{u.name}</h2>
+                    <div className="text-base sm:text-lg font-semibold text-brand">{u.price}</div>
                   </div>
                   <p className="text-sm text-muted mt-2 leading-relaxed">{u.note}</p>
                 </div>

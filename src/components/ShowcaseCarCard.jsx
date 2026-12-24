@@ -6,6 +6,8 @@ import { getModelGallery } from '../data/media';
 import { useApp } from '../context/AppContext';
 import { priceRange, lakh, onRoadPrice } from '../utils/format';
 import CarVisual from './CarVisual';
+import EmiOfferBox from './EmiOfferBox';
+import { TYPO } from '../styles/typography';
 
 const PAINT = {
   be6: '#e0532c',
@@ -95,13 +97,13 @@ export default function ShowcaseCarCard({
           </div>
 
           <div className="flex flex-wrap items-baseline justify-between gap-2 mt-1">
-            <h3 className="text-2xl font-extrabold text-text">
+            <h3 className={TYPO.cardTitle}>
               <Link to={`/model/${model.id}`} className="hover:text-brand transition-colors">
                 {model.name}
               </Link>
             </h3>
             <div className="text-right">
-              <div className="text-lg font-extrabold text-brand">
+              <div className="text-base sm:text-lg font-semibold text-brand">
                 {priceText || `₹ ${lakh(onRoadMin)} – ${lakh(onRoadMax)} Lakh`}
               </div>
               <div className="text-[11px] text-muted">
@@ -148,6 +150,8 @@ export default function ShowcaseCarCard({
           </div>
         </div>
 
+        <EmiOfferBox model={model} onRoadLakhs={onRoadMin} compact />
+
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <div className="flex items-center gap-1.5">
@@ -174,13 +178,13 @@ export default function ShowcaseCarCard({
           <div className="flex items-center gap-2.5">
             <Link
               to={`/emi?m=${model.id}`}
-              className="px-4 py-2 rounded-xl border border-line hover:border-brand text-xs font-semibold text-text transition-colors"
+              className={TYPO.btnOutline}
             >
               Calculate EMI
             </Link>
             <Link
               to={`/model/${model.id}`}
-              className="px-4 py-2 rounded-xl bg-brand hover:bg-brand-dark text-white text-xs font-semibold transition-colors"
+              className={TYPO.btnPrimary}
             >
               Explore model →
             </Link>

@@ -101,8 +101,8 @@ export default function ImageViewerModal() {
       aria-label="Full image viewer"
     >
       {/* Top Category Bar */}
-      <div className="flex items-center justify-between gap-4 px-4 sm:px-6 py-3 border-b border-line bg-white">
-        <div className="flex items-center gap-2 overflow-x-auto pb-0.5">
+      <div className="flex items-center justify-between gap-4 px-5 sm:px-8 py-4 border-b border-line bg-white">
+        <div className="flex items-center gap-2.5 sm:gap-3 overflow-x-auto pb-0.5">
           {categories.length > 0 ? (
             categories.map((cat) => {
               const IconComp = CAT_ICONS[cat] || ImageIcon;
@@ -112,19 +112,19 @@ export default function ImageViewerModal() {
                   key={cat}
                   type="button"
                   onClick={() => handleCatClick(cat)}
-                  className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
+                  className={`inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-lg text-xs sm:text-sm font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
                     active
                       ? 'bg-brand-soft text-brand border-brand'
                       : 'bg-white text-muted border-line hover:border-text/30 hover:text-text'
                   }`}
                 >
-                  <IconComp className="w-3.5 h-3.5" />
+                  <IconComp className="w-[18px] h-[18px] shrink-0" />
                   {cat === 'All' ? 'Gallery' : cat}
                 </button>
               );
             })
           ) : (
-            <span className="text-sm font-bold text-text truncate">
+            <span className="text-base font-bold text-text truncate">
               {imageViewer.title || current.part || 'Image preview'}
             </span>
           )}
@@ -134,7 +134,7 @@ export default function ImageViewerModal() {
           type="button"
           onClick={closeImageViewer}
           aria-label="Close image viewer"
-          className="w-9 h-9 rounded-full border border-line bg-white hover:bg-surface-2 text-text flex items-center justify-center transition-colors cursor-pointer shrink-0"
+          className="w-10 h-10 rounded-full border border-line bg-white hover:bg-surface-2 text-text flex items-center justify-center transition-colors cursor-pointer shrink-0"
         >
           <X className="w-5 h-5" />
         </button>

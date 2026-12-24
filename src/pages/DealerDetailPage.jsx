@@ -7,6 +7,8 @@ import BrandLogo from '../components/BrandLogo';
 import SmoothImage from '../components/SmoothImage';
 import ShowcaseCarCard from '../components/ShowcaseCarCard';
 import { useInfiniteList, InfiniteLoader, repeatSlice } from '../components/InfiniteScroll';
+import { TYPO } from '../styles/typography';
+import { SectionHeader } from '../components/SectionHeader';
 
 export default function DealerDetailPage() {
   const [searchParams] = useSearchParams();
@@ -49,14 +51,6 @@ export default function DealerDetailPage() {
 
   return (
     <div className="max-w-[1060px] mx-auto px-4 sm:px-6 py-8">
-      <nav className="text-xs text-muted mb-5 flex flex-wrap items-center gap-1.5">
-        <Link to="/" className="hover:text-brand">Home</Link>
-        <span>›</span>
-        <Link to="/dealers" className="hover:text-brand">Dealers</Link>
-        <span>›</span>
-        <b className="text-text">{dealer.name}</b>
-      </nav>
-
       {/* Showroom Hero */}
       <div className="bg-surface border border-line rounded-3xl overflow-hidden">
         {photos.length > 0 && (
@@ -97,7 +91,7 @@ export default function DealerDetailPage() {
               <span className="inline-flex items-center gap-1 text-xs font-semibold text-accent mb-1">
                 <CheckCircle2 className="w-3.5 h-3.5" /> Authorized {dealer.brand.name} {dealer.channel} Dealer
               </span>
-              <h1 className="text-2xl sm:text-3xl font-extrabold text-text">{dealer.name}</h1>
+              <h1 className={TYPO.pageTitle}>{dealer.name}</h1>
               <p className="text-xs text-muted mt-1 max-w-xl">{dealer.description}</p>
               <div className="flex flex-wrap items-center gap-4 mt-3 text-xs text-muted">
                 <span className="inline-flex items-center gap-1">
@@ -135,12 +129,13 @@ export default function DealerDetailPage() {
 
       {/* Inventory in New Launches-style single-row cards */}
       <section className="mt-10">
-        <div className="flex items-center gap-2 mb-5">
-          <Car className="w-5 h-5 text-brand" />
-          <h2 className="text-xl font-extrabold text-text">
-            Cars available at {dealer.name} ({stock.length})
-          </h2>
-        </div>
+        <SectionHeader
+          title={
+            <span className="inline-flex items-center gap-2">
+              <Car className="w-5 h-5 text-brand" /> Cars available at {dealer.name} ({stock.length})
+            </span>
+          }
+        />
         <div className="space-y-6">
           {shownStock.map((m, idx) => (
             <ShowcaseCarCard key={`${m.id}-${idx}`} model={m} />

@@ -7,6 +7,7 @@ import { useApp } from '../context/AppContext';
 import { price, inr, onRoadPrice } from '../utils/format';
 import { specGroups } from '../utils/specs';
 import CarVisual from '../components/CarVisual';
+import { TYPO } from '../styles/typography';
 
 export default function VariantDetailPage() {
   const { id } = useParams();
@@ -20,16 +21,6 @@ export default function VariantDetailPage() {
 
   return (
     <div className="max-w-[1060px] mx-auto px-4 sm:px-6 py-8">
-      <nav className="text-xs text-muted mb-5 flex flex-wrap items-center gap-1.5">
-        <Link to="/" className="hover:text-brand">Home</Link>
-        <span>›</span>
-        <Link to={`/brand/${model.brand}`} className="hover:text-brand">{model.brandName}</Link>
-        <span>›</span>
-        <Link to={`/model/${model.id}`} className="hover:text-brand">{model.name}</Link>
-        <span>›</span>
-        <b className="text-text">{variant.name}</b>
-      </nav>
-
       <div className="bg-surface border border-line rounded-3xl p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
         <div
           onClick={() => openImageViewer(getModelGallery(model), 0, model.full)}
@@ -41,7 +32,7 @@ export default function VariantDetailPage() {
         <div className="lg:col-span-7 space-y-4">
           <div>
             <div className="text-xs font-bold uppercase tracking-wider text-muted">{model.brandName} · {variant.trim} trim</div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-text mt-1">
+            <h1 className={`${TYPO.pageTitle} mt-1`}>
               {model.full} {variant.name}
             </h1>
           </div>
@@ -87,7 +78,7 @@ export default function VariantDetailPage() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
         {groups.map((g) => (
           <section key={g.key} className="bg-surface border border-line rounded-2xl p-5">
-            <h2 className="text-base font-extrabold text-text mb-3 pb-2 border-b border-line">{g.title}</h2>
+            <h2 className="text-base font-semibold text-text mb-3 pb-2 border-b border-line">{g.title}</h2>
             <dl className="divide-y divide-line/60 text-xs">
               {g.rows.map((r) => (
                 <div key={r.label} className="py-2.5 flex items-center justify-between gap-4">

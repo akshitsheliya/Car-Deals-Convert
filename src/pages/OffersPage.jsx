@@ -9,6 +9,8 @@ import { inr, priceRange, lakh, onRoadPrice } from '../utils/format';
 import CarVisual from '../components/CarVisual';
 import { useInfiniteList, InfiniteLoader, repeatSlice } from '../components/InfiniteScroll';
 import { useFilterLoading } from '../utils/useSimulatedLoad';
+import { TYPO } from '../styles/typography';
+import { PageHeader } from '../components/SectionHeader';
 
 export default function OffersPage() {
   const { city, openImageViewer } = useApp();
@@ -37,22 +39,19 @@ export default function OffersPage() {
 
   return (
     <div className="max-w-[1060px] mx-auto px-4 sm:px-6 py-8">
-      <div className="mb-6">
-        <div className="text-xs text-muted mb-2 flex items-center gap-1.5">
-          <Link to="/" className="hover:text-brand">Home</Link>
-          <span>›</span>
-          <b className="text-text">Offers</b>
-        </div>
-        <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-accent mb-1">
-          <Tag className="w-3.5 h-3.5" /> Verified deals
-        </span>
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-text">
-          New car dealer offers in <span className="text-brand">{city}</span>
-        </h1>
-        <p className="text-sm text-muted mt-1">
-          Cash discounts, exchange bonuses, corporate benefits and EV charging perks from authorized dealerships.
-        </p>
-      </div>
+      <PageHeader
+        eyebrow={
+          <span className="inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-accent">
+            <Tag className="w-3.5 h-3.5" /> Verified deals
+          </span>
+        }
+        title={
+          <>
+            New car dealer offers in <span className="text-brand">{city}</span>
+          </>
+        }
+        description="Cash discounts, exchange bonuses, corporate benefits and EV charging perks from authorized dealerships."
+      />
 
       <div className="flex flex-wrap gap-1.5 mb-6">
         <button
@@ -116,13 +115,13 @@ export default function OffersPage() {
                         {o.model.brandName} · {BODY[o.model.body]}
                       </div>
                       <div className="flex flex-wrap items-baseline justify-between gap-2 mt-1">
-                        <h2 className="text-2xl font-extrabold text-text">
+                        <h2 className={TYPO.cardTitle}>
                           <Link to={`/model/${o.model.id}`} className="hover:text-brand transition-colors">
                             {o.model.name}
                           </Link>
                         </h2>
                         <div className="text-right">
-                          <div className="text-lg font-extrabold text-brand">
+                          <div className="text-base sm:text-lg font-semibold text-brand">
                             ₹ {lakh(onRoadMin)} – {lakh(onRoadMax)} Lakh
                           </div>
                           <div className="text-[11px] text-muted">

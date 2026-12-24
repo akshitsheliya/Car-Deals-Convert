@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
-  Search, SlidersHorizontal, RotateCcw, Car, Fuel, Zap, Flame, Leaf, Layers
+  Search, SlidersHorizontal, RotateCcw, Car, Fuel, Zap, Flame, Leaf, Layers, ChevronRight
 } from 'lucide-react';
 import CarLoader from '../components/CarLoader';
 import { BRANDS, MODELS, BODY } from '../data/cars';
@@ -11,6 +11,8 @@ import BrandLogo from '../components/BrandLogo';
 import CustomSelect from '../components/CustomSelect';
 import { useInfiniteList, InfiniteLoader, repeatSlice } from '../components/InfiniteScroll';
 import { useFilterLoading } from '../utils/useSimulatedLoad';
+import { TYPO } from '../styles/typography';
+import { PageHeader, SectionHeader } from '../components/SectionHeader';
 
 const BODY_ICONS = {
   hatchback: Car,
@@ -27,9 +29,24 @@ const FUEL_ICONS = {
   Electric: { icon: Zap, color: 'text-brand' },
 };
 
+const CARWALE_BRAND_ORDER = [
+  'maruti-suzuki',
+  'mahindra',
+  'tata',
+  'hyundai',
+  'toyota',
+  'kia',
+  'honda',
+  'skoda',
+  'bmw',
+  'volkswagen',
+  'mg',
+  'mercedes-benz',
+];
+
 export default function NewCarsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const { city } = useApp();
+  const { city, openLead } = useApp();
 
   const [q, setQ] = useState(searchParams.get('q') || '');
   const [brand, setBrand] = useState(searchParams.get('brand') || '');
@@ -40,7 +57,14 @@ export default function NewCarsPage() {
   const [showAllBrands, setShowAllBrands] = useState(false);
 
   const activeBrands = useMemo(() => BRANDS.filter((b) => !b.hidden), []);
-  const displayBrands = showAllBrands ? BRANDS.filter((b) => b.slug !== 'voltra') : activeBrands;
+  const orderedBrands = useMemo(() => {
+    const bySlug = Object.fromEntries(BRANDS.filter((b) => b.slug !== 'voltra').map((b) => [b.slug, b]));
+    const primary = CARWALE_BRAND_ORDER.map((slug) => bySlug[slug]).filter(Boolean);
+    const primarySet = new Set(CARWALE_BRAND_ORDER);
+    const extra = BRANDS.filter((b) => b.slug !== 'voltra' && !primarySet.has(b.slug));
+    return { primary, all: [...primary, ...extra] };
+  }, []);
+  const displayBrands = showAllBrands ? orderedBrands.all : orderedBrands.primary;
 
   const filterKey = `${q}-${brand}-${body}-${fuel}-${budget}-${sort}`;
   const isFiltering = useFilterLoading(filterKey, 320);
@@ -81,46 +105,113 @@ export default function NewCarsPage() {
 
   return (
     <div className="max-w-[1060px] mx-auto px-4 sm:px-6 py-8">
-      <div className="mb-6">
-        <div className="text-xs text-muted mb-2 flex items-center gap-1.5">
-          <Link to="/" className="hover:text-brand">Home</Link>
-          <span>›</span>
-          <b className="text-text">New cars</b>
-        </div>
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-text">
-          New cars in India ({filtered.length})
-        </h1>
-        <p className="text-sm text-muted mt-1">
-          On-road &amp; ex-showroom prices in {city}. Browse by brand or filter by budget, body type &amp; fuel.
-        </p>
-      </div>
+      <PageHeader
+        title={`New cars in India (${filtered.length})`}
+        description={`On-road & ex-showroom prices in ${city}. Browse by brand or filter by budget, body type & fuel.`}
+      />
 
-      {/* Browse by brand FIRST */}
-      <section className="mb-8 bg-surface border border-line rounded-3xl p-5 sm:p-6">
-        <div className="flex items-end justify-between gap-4 mb-4">
-          <div>
-            <h2 className="text-lg font-extrabold text-text">Browse by brand</h2>
-            <p className="text-xs text-muted">Click a carmaker to filter or explore its models and authorized dealers.</p>
+      {/* All Brands Grid (CarWale Style) */}
+      <section className="mb-8">
+        <SectionHeader
+          title="All Brands"
+          className="mb-3"
+          right={<p className="text-xs font-normal text-muted hidden sm:block">Select a brand to view its cars &amp; dealers</p>}
+        />
+        <div className="bg-surface border border-line rounded-2xl overflow-hidden">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 bg-surface -mr-px -mb-px">
+            {displayBrands.map((b) => (
+              <Link
+                key={b.slug}
+                to={`/brand/${b.slug}`}
+                className="bg-surface hover:bg-surface-2/60 border-r border-b border-line py-6 px-3 flex flex-col items-center justify-center gap-3 text-center transition-colors"
+              >
+                <BrandLogo brand={b} size={88} height={48} framed={false} />
+                <span className={TYPO.itemLabel}>{b.name}</span>
+              </Link>
+            ))}
           </div>
           <button
             type="button"
             onClick={() => setShowAllBrands((s) => !s)}
-            className="text-xs font-semibold text-brand hover:underline cursor-pointer shrink-0"
+            className={`relative z-10 w-full py-3.5 bg-surface hover:bg-surface-2/70 border-t border-line text-center ${TYPO.linkBtn}`}
           >
-            {showAllBrands ? 'Show fewer brands' : `Show all ${BRANDS.length - 1} brands →`}
+            {showAllBrands ? 'View Less Brands' : 'View More Brands'}
           </button>
         </div>
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
-          {displayBrands.map((b) => (
-            <Link
-              key={b.slug}
-              to={`/brand/${b.slug}`}
-              className="flex flex-col items-center gap-2.5 p-4 rounded-2xl border border-line bg-surface-2/30 hover:bg-surface hover:border-brand/60 transition-colors text-center"
-            >
-              <BrandLogo brand={b} size={72} />
-              <span className="text-xs font-bold text-text">{b.name}</span>
-            </Link>
-          ))}
+      </section>
+
+      {/* Sponsored Leaderboard Ad Banner (CarWale Proportions) */}
+      <section className="mb-8" aria-label="Sponsored advertisement">
+        <div
+          onClick={() =>
+            openLead(
+              'Mahindra BE 6 — Festive Celebration Offer',
+              `Unlock special price & exchange bonus in ${city}. Limited period offer.`
+            )
+          }
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              openLead(
+                'Mahindra BE 6 — Festive Celebration Offer',
+                `Unlock special price & exchange bonus in ${city}. Limited period offer.`
+              );
+            }
+          }}
+          className="relative rounded-xl overflow-hidden border border-amber-500/25 bg-gradient-to-r from-[#1a0b0f] via-[#2b141a] to-[#19110a] text-white px-5 sm:px-7 py-4 sm:py-0 sm:h-[112px] flex flex-col sm:flex-row items-center justify-between gap-4 cursor-pointer group"
+        >
+          {/* Ambient studio glow */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(245,158,11,0.16),transparent_65%)]"
+          />
+
+          {/* Left Copy */}
+          <div className="relative z-10 text-center sm:text-left">
+            <div className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-amber-300 mb-0.5">
+              <span>✦</span> Mahindra Electric · Special Offer
+            </div>
+            <div className="text-lg sm:text-xl font-black tracking-tight text-amber-100 leading-tight">
+              MORE TO CELEBRATE
+            </div>
+            <div className="text-xs text-white/75 mt-0.5">
+              Drive home the born-electric BE 6 with instant festive benefits
+            </div>
+          </div>
+
+          {/* Center Cutout Car */}
+          <div className="relative z-10 shrink-0 flex items-center justify-center">
+            <img
+              src="/assets/cars/cut/be6.webp"
+              alt="Mahindra BE 6 Offer"
+              className="h-20 sm:h-24 w-auto object-contain drop-shadow-[0_10px_18px_rgba(0,0,0,0.65)]"
+            />
+          </div>
+
+          {/* Right Offer Chips & CTA */}
+          <div className="relative z-10 flex flex-wrap items-center justify-center gap-3 shrink-0">
+            <div className="flex items-center rounded-lg bg-amber-400/15 border border-amber-400/35 px-3 py-1.5 divide-x divide-amber-400/25">
+              <div className="pr-3">
+                <span className="block text-[9px] uppercase tracking-wider text-amber-200/80">Special Price</span>
+                <b className="text-xs sm:text-sm font-extrabold text-amber-300">₹ 18.90 Lakh*</b>
+              </div>
+              <div className="pl-3">
+                <span className="block text-[9px] uppercase tracking-wider text-amber-200/80">Cashback Benefit</span>
+                <b className="text-xs sm:text-sm font-extrabold text-amber-300">Up to ₹ 75,000</b>
+              </div>
+            </div>
+
+            <span className="inline-flex items-center gap-1 px-4 py-2 rounded-full bg-amber-400 group-hover:bg-amber-300 text-zinc-950 text-xs font-extrabold tracking-wide transition-colors">
+              BOOK NOW <ChevronRight className="w-3.5 h-3.5" />
+            </span>
+          </div>
+
+          {/* Ad Indicator Tag */}
+          <span className="absolute bottom-1.5 right-2.5 z-10 px-1.5 py-0.5 rounded bg-black/55 border border-white/15 text-[9px] font-semibold text-white/75 uppercase tracking-wider">
+            Ad
+          </span>
         </div>
       </section>
 

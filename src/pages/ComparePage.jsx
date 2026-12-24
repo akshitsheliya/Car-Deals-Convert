@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Plus, X, Check, Minus, RefreshCw, Search, Trophy, Shield, Gauge, Fuel, MapPin } from 'lucide-react';
 import { BRANDS, MODELS, getModel, getVariant } from '../data/cars';
@@ -8,6 +8,7 @@ import { specGroups, analyseModel } from '../utils/specs';
 import { price, lakh, onRoadPrice } from '../utils/format';
 import { useLockBodyScroll } from '../utils/useLockBodyScroll';
 import CarVisual from '../components/CarVisual';
+import { TYPO } from '../styles/typography';
 
 export default function ComparePage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -27,6 +28,21 @@ export default function ComparePage() {
   const [onlyDiff, setOnlyDiff] = useState(false);
   const [hiDiff, setHiDiff] = useState(true);
   const [pickerIdx, setPickerIdx] = useState(null); // null = closed, -1 = add, >=0 = replace
+  const [stickyVisible, setStickyVisible] = useState(false);
+  const compareHeaderRef = useRef(null);
+
+  useEffect(() => {
+    const el = compareHeaderRef.current;
+    if (!el) return;
+    const obs = new IntersectionObserver(
+      ([entry]) => {
+        setStickyVisible(!entry.isIntersecting && entry.boundingClientRect.top < 140);
+      },
+      { threshold: 0, rootMargin: '-120px 0px 0px 0px' }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, [variants.length]);
 
   useEffect(() => {
     setCompare(ids);
@@ -71,12 +87,7 @@ export default function ComparePage() {
     <div className="max-w-[1060px] mx-auto px-4 sm:px-6 py-8">
       <div className="mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <div className="text-xs text-muted mb-2 flex items-center gap-1.5">
-            <Link to="/" className="hover:text-brand">Home</Link>
-            <span>›</span>
-            <b className="text-text">Compare cars</b>
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-text">
+          <h1 className={TYPO.pageTitle}>
             {variants.length > 0 ? (
               variants.map((v, i) => (
                 <React.Fragment key={v.id}>
@@ -196,10 +207,84 @@ export default function ComparePage() {
         )}
       </div>
 
+      {/* Sticky Scrolled Header showing compared cars with small thumbnail */}
+      {stickyVisible && variants.length > 0 && (
+        <div className="fixed top-[68px] inset-x-0 z-30 bg-surface/95 backdrop-blur-md border-b border-line shadow-sm">
+          <div className="max-w-[1060px] mx-auto px-4 sm:px-6 py-2.5 flex items-center gap-3 overflow-x-auto">
+            <div className="hidden lg:flex flex-col gap-1.5 w-44 shrink-0 text-[11px] font-medium text-text">
+              <label className="flex items-center gap-1.5 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={onlyDiff}
+                  onChange={(e) => setOnlyDiff(e.target.checked)}
+                  className="accent-brand rounded"
+                />
+                Hide common
+              </label>
+              <label className="flex items-center gap-1.5 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={hiDiff}
+                  onChange={(e) => setHiDiff(e.target.checked)}
+                  className="accent-brand rounded"
+                />
+                Highlight diff
+              </label>
+            </div>
+
+            <div className="flex items-center gap-2.5 flex-1 min-w-0">
+              {variants.map((v, i) => {
+                const orp = onRoadPrice(v.price, v.model.isEV);
+                return (
+                  <div
+                    key={`sticky-${v.id}`}
+                    className="flex-1 min-w-[175px] flex items-center gap-2.5 p-2 rounded-xl bg-surface-2/70 border border-line relative"
+                  >
+                    <div className="w-14 h-10 rounded-lg bg-surface overflow-hidden shrink-0 flex items-center justify-center border border-line/60">
+                      <CarVisual model={v.model} useCutout imgClassName="w-full h-full object-contain p-0.5" />
+                    </div>
+                    <div className="min-w-0 flex-1 pr-4">
+                      <Link
+                        to={`/model/${v.model.id}`}
+                        className="text-xs font-extrabold text-text hover:text-brand truncate block"
+                      >
+                        {v.model.name}
+                      </Link>
+                      <div className="text-[11px] text-muted truncate">{v.name}</div>
+                      <div className="text-[11px] font-bold text-brand">₹ {lakh(orp)} L</div>
+                    </div>
+                    {variants.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={() => removeCar(i)}
+                        aria-label={`Remove ${v.model.name} ${v.name}`}
+                        className="absolute top-1.5 right-1.5 w-4 h-4 rounded-full bg-surface hover:bg-brand hover:text-white text-muted flex items-center justify-center cursor-pointer transition-colors"
+                      >
+                        <X className="w-3 h-3" />
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
+
+              {variants.length < MAX_COMPARE && (
+                <button
+                  type="button"
+                  onClick={() => setPickerIdx(-1)}
+                  className="shrink-0 h-14 px-3.5 rounded-xl border border-dashed border-line hover:border-brand text-xs font-semibold text-muted hover:text-brand inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                >
+                  <Plus className="w-4 h-4" /> Select Car
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Comparison Table */}
       <div className="bg-surface border border-line rounded-2xl overflow-x-auto">
         <table className="w-full border-collapse min-w-[680px]">
-          <thead>
+          <thead ref={compareHeaderRef}>
             <tr className="border-b border-line align-top">
               <th className="w-52 p-4 text-left bg-surface-2/40 align-bottom">
                 <div className="space-y-2.5 text-xs font-medium text-text">

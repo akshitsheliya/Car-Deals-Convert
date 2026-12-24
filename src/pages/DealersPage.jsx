@@ -10,6 +10,8 @@ import SmoothImage from '../components/SmoothImage';
 import CustomSelect from '../components/CustomSelect';
 import { useInfiniteList, InfiniteLoader, repeatSlice } from '../components/InfiniteScroll';
 import { useFilterLoading } from '../utils/useSimulatedLoad';
+import { TYPO } from '../styles/typography';
+import { PageHeader } from '../components/SectionHeader';
 
 export default function DealersPage() {
   const { city, openImageViewer } = useApp();
@@ -31,38 +33,32 @@ export default function DealersPage() {
 
   return (
     <div className="max-w-[1060px] mx-auto px-4 sm:px-6 py-8">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
-        <div>
-          <div className="text-xs text-muted mb-2 flex items-center gap-1.5">
-            <Link to="/" className="hover:text-brand">Home</Link>
-            <span>›</span>
-            <b className="text-text">Dealers</b>
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-text">
+      <PageHeader
+        title={
+          <>
             Authorized car dealers in <span className="text-brand">{city}</span>
-          </h1>
-          <p className="text-sm text-muted mt-1">
-            {dealers.length} verified showrooms with distance, hours, models in stock &amp; directions.
-          </p>
-        </div>
-
-        <CustomSelect
-          value={brandFilter}
-          onChange={setBrandFilter}
-          searchable
-          ariaLabel="Filter dealers by brand"
-          className="w-52"
-          buttonClassName="py-2 bg-surface text-xs font-semibold"
-          options={[
-            { value: '', label: 'All brands', icon: <Layers className="w-4 h-4 text-muted" /> },
-            ...activeBrands.map((b) => ({
-              value: b.slug,
-              label: b.name,
-              icon: <BrandLogo brand={b} size={20} />,
-            })),
-          ]}
-        />
-      </div>
+          </>
+        }
+        description={`${dealers.length} verified showrooms with distance, hours, models in stock & directions.`}
+        right={
+          <CustomSelect
+            value={brandFilter}
+            onChange={setBrandFilter}
+            searchable
+            ariaLabel="Filter dealers by brand"
+            className="w-52"
+            buttonClassName="py-2 bg-surface text-xs font-medium"
+            options={[
+              { value: '', label: 'All brands', icon: <Layers className="w-4 h-4 text-muted" /> },
+              ...activeBrands.map((b) => ({
+                value: b.slug,
+                label: b.name,
+                icon: <BrandLogo brand={b} size={20} />,
+              })),
+            ]}
+          />
+        }
+      />
 
       {isFiltering ? (
         <div className="bg-surface border border-line rounded-3xl p-12 flex items-center justify-center">
@@ -122,7 +118,7 @@ export default function DealersPage() {
                           <div className="text-xs font-bold uppercase tracking-wider text-muted">
                             {d.brand.name} {d.channel}
                           </div>
-                          <h2 className="text-xl font-extrabold text-text">
+                          <h2 className={TYPO.cardTitle}>
                             <Link to={d.url} className="hover:text-brand transition-colors">
                               {d.name}
                             </Link>
